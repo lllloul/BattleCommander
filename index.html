@@ -100,11 +100,13 @@
     <span id="zoom"><button id="zo">−</button><span id="zv">1×</span><button id="zi">＋</button></span>
     <span id="gRoom"></span><button id="sndBtn" title="音效开关">音效:开</button><button id="gSur">投降</button><button id="gEnd" class="primary">结束回合</button>
     <div id="tutTip" class="tut-tip hidden"><span id="tutStep"></span><span id="tutText"></span><button id="tutExit">退出教学</button></div>
+    <div id="tpTip" class="hidden"></div>
   </div>
   <div class="tabs"><button data-tab="own" class="on">我方</button><button data-tab="enemy">敌方</button></div>
   <div class="boards"><canvas id="oc"></canvas><canvas id="ec"></canvas></div>
   <div class="dock">
     <select id="gUnits"></select>
+    <button id="gPick" class="g-pick" type="button" aria-haspopup="dialog" aria-controls="gUnitPanel">选择单位</button>
 <div class="acts"><button id="aDir" class="hidden">方向</button><button id="aScout" class="hidden">侦察</button><button id="aRepair">修理</button><button id="aSpeed" class="hidden">加速</button><button id="aJam" class="hidden">干扰</button><button id="aSuicide" class="hidden">自杀攻击 2K</button></div>
     <div id="gLog"></div>
   </div>
@@ -137,6 +139,7 @@
 <div id="bar2" class="hidden"></div>
 <div id="bar3" class="hidden"></div>
 <div id="pbar" class="hidden"></div>
+<div id="gUnitPanel" class="g-unit-panel" aria-hidden="true"><div class="gup-box" role="dialog" aria-modal="true" aria-labelledby="gupTitle"><div class="gup-h"><span id="gupTitle">选择单位</span><button id="gupClose" type="button">关闭</button></div><div id="gupBody" class="gup-body"></div></div></div>
 <div id="toast"></div>
 <div id="overlay" class="hidden"><div class="box" id="obox"></div></div>
 <div id="inviteLayer" class="hidden" aria-live="polite"><div class="invite-box" id="inviteBox"></div></div>

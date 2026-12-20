@@ -227,7 +227,7 @@ function tryRememberedLogin(){
   }).catch(function(e){
     Store.online=false;
     if(e&&e.message==='bad_remember')clearRememberedLogin();
-    if($('loginInfo'))$('loginInfo').textContent=(e&&e.message==='bad_remember')?'已保存的登录已失效，请重新输入密码':'自动登录失败，请检查网络后重试';
+    if($('loginInfo'))$('loginInfo').textContent=(e&&e.message==='bad_remember')?'已保存的登录已失效，请重新输入密码':(e&&e.message==='rate_limited')?'自动登录尝试过多，请稍后再试':'自动登录失败，请检查网络后重试';
   });
   return true;
 }
@@ -243,8 +243,8 @@ function doLogin(){
     finishLogin(u,pw);
   }).catch(function(e){
     if(desktopLogin&&!S.user)Store.online=false;
-    var msg=(e&&e.message==='bad_password')?'密码错误':(e&&e.message==='already_online')?'该账号已在另一个页面登录':'登录失败：请确认已运行 server.py，并用 http://电脑IP:8000 打开';
-    if(desktopLogin&&!(e&&(e.message==='bad_password'||e.message==='already_online')))msg='登录失败：无法连接服务器，请检查网络后重试';
+    var msg=(e&&e.message==='bad_password')?'密码错误':(e&&e.message==='already_online')?'该账号已在另一个页面登录':(e&&e.message==='rate_limited')?'登录尝试过于频繁，请稍后再试':'登录失败：请确认已运行 server.py，并用 http://电脑IP:8000 打开';
+    if(desktopLogin&&!(e&&(e.message==='bad_password'||e.message==='already_online'||e.message==='rate_limited')))msg='登录失败：无法连接服务器，请检查网络后重试';
     $('loginInfo').textContent=msg;
   });
 }

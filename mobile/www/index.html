@@ -126,6 +126,8 @@ html:lang(ru) #home .home-title{font-size:22px;letter-spacing:.08em;text-indent:
 #zoom{border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:13px;color:var(--muted)}
 #zoom button{padding:2px 6px;font-size:15px;border:none;background:none}
 #gUnits{width:100%;font-size:14px;padding:9px}
+.g-pick{display:none}
+.g-unit-panel{display:none}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .acts button{padding:9px 6px;font-size:13px}
 .acts button.on{background:#3a2f14;border-color:var(--gold);color:var(--gold)}
@@ -134,6 +136,10 @@ html:lang(ru) #home .home-title{font-size:22px;letter-spacing:.08em;text-indent:
 
 #bar2{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;background:#3a2a12;border:1px solid #b8862f;border-radius:10px;padding:8px 12px;font-size:13px;max-width:94vw}
 #bar2 b{color:var(--gold)}
+#tpTip{display:flex;align-items:center;gap:8px;flex:1 0 100%;flex-wrap:wrap;box-sizing:border-box;min-width:0;font-size:12.5px;line-height:1.5;color:var(--ink);background:#1c2c12;border:1px solid #b8862f;border-radius:7px;padding:5px 8px;margin-top:2px}
+#tpTip.hidden{display:none!important}
+#tpTip>span{flex:1;min-width:160px}
+#tpTip button{flex:none;white-space:nowrap;padding:4px 9px;font-size:12px;min-height:0}
 #pbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:66;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:center;background:#12303a;border:1px solid #2f8fa8;border-radius:10px;padding:8px 12px;font-size:13px;max-width:94vw}
 #pbar span{white-space:nowrap}
 #pbar button{white-space:nowrap}
@@ -154,9 +160,22 @@ html:lang(ru) #home .home-title{font-size:22px;letter-spacing:.08em;text-indent:
   #game .boards canvas.on{display:block}
   .tabs{display:flex;width:100%;min-width:0}
   #game .dock{grid-column:auto;grid-row:auto;border-left:none;border-top:1px solid var(--line);max-height:34vh;padding:8px;width:100%;min-width:0}
+  #gUnits{display:none}
+  .g-pick{display:block;width:100%;min-height:44px;text-align:left;white-space:normal;line-height:1.4;font-size:15px;padding:10px 30px 10px 12px;position:relative}
+  .g-pick::after{content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--gold);pointer-events:none}
+  .g-pick.on{border-color:var(--gold);color:var(--gold)}
+  .g-unit-panel.open{display:flex;position:fixed;inset:0;z-index:96;background:rgba(5,8,13,.72);align-items:flex-end;justify-content:center;padding:10px 10px max(10px,env(safe-area-inset-bottom));box-sizing:border-box}
+  .gup-box{width:min(560px,100%);max-height:64vh;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
+  .gup-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--gold);font-weight:700;flex:none}
+  .gup-h button{padding:5px 10px;font-size:12px;min-height:0;flex:none}
+  .gup-body{display:flex;flex-direction:column;gap:6px;padding:8px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;min-height:0}
+  .gup-item{display:block;width:100%;min-height:42px;padding:9px 12px;font-size:14px;text-align:left;flex:none}
+  .gup-item.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
   #gLog{min-height:40px;max-height:70px}
   .acts button{padding:10px 4px}
   #bar2{top:auto;bottom:120px}
+  #tpTip{font-size:11.5px;gap:6px;padding:4px 6px}
+  #tpTip>span{min-width:0}
 }
 #banner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:95;opacity:0;transition:opacity .18s}
 #banner.on{opacity:1}
@@ -613,7 +632,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
   .online-tools{justify-content:flex-start}
 }
 </style>
-<script>window.BattleDesktop={desktop:true,platform:"android",apiBase:"",version:"3.34.0-android"};</script><script>(function(){function install(){if(window.BattleLAN)return true;var C=window.Capacitor;if(!C)return false;var P=(C.Plugins&&C.Plugins.BattleLAN)||(C.registerPlugin&&C.registerPlugin("BattleLAN"));if(!P)return false;window.BattleLAN={available:true,host:function(){return P.host();},stop:function(){return P.stop();},discover:function(room,address){return P.discover({room:String(room==null?"":room),address:String(address==null?"":address)});}};return true;}if(!install()){document.addEventListener("DOMContentLoaded",install);window.addEventListener("load",install);}})();</script><style>@media(max-width:900px){#userBar:has(#ubLogin){left:auto!important;right:10px!important;text-align:right!important}}</style>
+<script>window.BattleDesktop={desktop:true,platform:"android",apiBase:"",version:"3.34.3-android"};</script><script>(function(){function install(){if(window.BattleLAN)return true;var C=window.Capacitor;if(!C)return false;var P=(C.Plugins&&C.Plugins.BattleLAN)||(C.registerPlugin&&C.registerPlugin("BattleLAN"));if(!P)return false;window.BattleLAN={available:true,host:function(){return P.host();},stop:function(){return P.stop();},discover:function(room,address){return P.discover({room:String(room==null?"":room),address:String(address==null?"":address)});}};return true;}if(!install()){document.addEventListener("DOMContentLoaded",install);window.addEventListener("load",install);}})();</script><style>@media(max-width:900px){#userBar:has(#ubLogin){left:auto!important;right:10px!important;text-align:right!important}}</style>
 </head>
 <body data-theme="default">
 
@@ -697,11 +716,13 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     <span id="zoom"><button id="zo">−</button><span id="zv">1×</span><button id="zi">＋</button></span>
     <span id="gRoom"></span><button id="sndBtn" title="音效开关">音效:开</button><button id="gSur">投降</button><button id="gEnd" class="primary">结束回合</button>
     <div id="tutTip" class="tut-tip hidden"><span id="tutStep"></span><span id="tutText"></span><button id="tutExit">退出教学</button></div>
+    <div id="tpTip" class="hidden"></div>
   </div>
   <div class="tabs"><button data-tab="own" class="on">我方</button><button data-tab="enemy">敌方</button></div>
   <div class="boards"><canvas id="oc"></canvas><canvas id="ec"></canvas></div>
   <div class="dock">
     <select id="gUnits"></select>
+    <button id="gPick" class="g-pick" type="button" aria-haspopup="dialog" aria-controls="gUnitPanel">选择单位</button>
 <div class="acts"><button id="aDir" class="hidden">方向</button><button id="aScout" class="hidden">侦察</button><button id="aRepair">修理</button><button id="aSpeed" class="hidden">加速</button><button id="aJam" class="hidden">干扰</button><button id="aSuicide" class="hidden">自杀攻击 2K</button></div>
     <div id="gLog"></div>
   </div>
@@ -734,6 +755,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
 <div id="bar2" class="hidden"></div>
 <div id="bar3" class="hidden"></div>
 <div id="pbar" class="hidden"></div>
+<div id="gUnitPanel" class="g-unit-panel" aria-hidden="true"><div class="gup-box" role="dialog" aria-modal="true" aria-labelledby="gupTitle"><div class="gup-h"><span id="gupTitle">选择单位</span><button id="gupClose" type="button">关闭</button></div><div id="gupBody" class="gup-body"></div></div></div>
 <div id="toast"></div>
 <div id="overlay" class="hidden"><div class="box" id="obox"></div></div>
 <div id="inviteLayer" class="hidden" aria-live="polite"><div class="invite-box" id="inviteBox"></div></div>
@@ -1194,7 +1216,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
       '<li><b>Suicide attack (new):</b> Transport and Strategic Bomber may spend 2K on a suicide attack covering the full 7×7 (49 cells, corners included, clipped at board edge) centered on the chosen cell; the strategic bomber does NOT need to be prepared. Select the unit → click 「自杀攻击 2K」 → pick the enemy center (7×7 preview) → confirm in the popup (Cancel costs nothing and executes nothing) → resolve the 7×7 hits as usual (SAM/balloon/counters apply) → the transport/strategic bomber then vanishes without leaving a wreck, and the opponent gets K−1 on their next turn. If it was your last attack unit (strat), you lose after it vanishes. Transport can no longer make normal attacks; only suicide. Only transport and strat can use it.</li>',
       '<li><b>AI &amp; AI wait:</b> four difficulties. AI wait (Settings or AI map screen) adds a random 0–2 s pause per AI action (0–1 s ~70%). Saved per account.</li>',
       '<li><b>Settings &amp; account:</b> language (简体中文 / 繁體中文 / English / Русский), 5 themes (military green, deep sea blue, night violet, lava orange, crimson), volume, AI wait, reset, change password (no old password; enter new twice), logout (password + two confirmations; account data kept), plus top-right Switch Account. Saved per account.</li>',
-      '<li><b>Online:</b> online count refreshes every second; leaderboard lists all players sorted by PvP wins. Custom PvE uses custom width/height and budget cap, and is unranked. PvP forfeit: closing or reloading the page during a live PvP game counts as surrender (opponent wins; both players get the same match result recorded). Five consecutive own turns without a successful action also auto-forfeit; simply ending the turn or the 30 s timeout counts as inactivity, while any successful attack, scout, move, repair, jam or counter resets the counter. The turn timer shows “idle n/5”.</li>',
+      '<li><b>Online:</b> online count refreshes every second; leaderboard lists all players sorted by PvP wins. Custom PvE uses custom width/height and budget cap, and is unranked. PvP forfeit: closing or reloading the page during a live PvP game counts as surrender (opponent wins; both players get the same match result recorded). Five consecutive own turns without a successful action also auto-forfeit; simply ending the turn or the 45 s timeout counts as inactivity, while any successful attack, scout, move, repair, jam or counter resets the counter. The turn timer shows “idle n/5”.</li>',
       '</ul>',
       '<p style="color:var(--muted)">Tips: the Tutorial (26 steps) and detailed battle log remain in Chinese for now. Switch to 简体中文 for the complete rule book.</p>'
     ].join(''),
@@ -1211,7 +1233,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
       '<li><b>Самоуничтожение (новое):</b> Транспорт и стратегический бомбардировщик могут за 2K провести атаку-самоуничтожение по полному квадрату 7×7 (49 клеток, включая углы; за краем поля обрезается) с центром в выбранной клетке; стратегу НЕ нужна подготовка. Выберите машину → 「自杀攻击 2K」 → выберите центр у врага (предпросмотр 7×7) → подтвердите в окне (Отмена не тратит K и не выполняет атаку) → обычное попадание по 7×7 (ЗРК/аэростат/контратаки работают) → транспорт/стратег исчезает без обломков, а противник получает K−1 в свой следующий ход. Если это был последняя атакующая единица (стратег), после исчезновения вы проигрываете. Транспорт больше не может обычную атаку — только самоуничтожение. Доступно только транспорту и стратегу.</li>',
       '<li><b>ИИ и задержка:</b> четыре сложности. «Задержка ИИ» (в настройках или на экране карты) — случайная пауза 0–2 с перед действием ИИ (0–1 с ≈70%). Хранится в аккаунте.</li>',
       '<li><b>Настройки и аккаунт:</b> язык (简体中文 / 繁體中文 / English / Русский), 5 тем (хаки, глубокое море, ночной фиолет, лава, багрянец), громкость, задержка ИИ, сброс, смена пароля (без старого, новый дважды), выход (пароль + два подтверждения; данные сохраняются) и кнопка «Сменить аккаунт» справа вверху. Всё сохраняется в аккаунте.</li>',
-      '<li><b>Онлайн:</b> число игроков обновляется каждую секунду; рейтинг показывает всех по победам PvP. Своя PvE: свои размеры и лимит бюджета, без рейтинга. PvP-сдача: закрытие или перезагрузка страницы во время идущего PvP-боя считается сдачей (противник побеждает, обоим записывается результат этой партии). Пять своих ходов подряд без успешного действия — тоже автоматическая сдача; просто нажатие «завершить ход» и таймаут 30 с считаются бездействием, а успешная атака, разведка, ход, ремонт, глушение или контратака сбрасывают счётчик. В таймере отображается «простой n/5».</li>',
+      '<li><b>Онлайн:</b> число игроков обновляется каждую секунду; рейтинг показывает всех по победам PvP. Своя PvE: свои размеры и лимит бюджета, без рейтинга. PvP-сдача: закрытие или перезагрузка страницы во время идущего PvP-боя считается сдачей (противник побеждает, обоим записывается результат этой партии). Пять своих ходов подряд без успешного действия — тоже автоматическая сдача; просто нажатие «завершить ход» и таймаут 45 с считаются бездействием, а успешная атака, разведка, ход, ремонт, глушение или контратака сбрасывают счётчик. В таймере отображается «простой n/5».</li>',
       '</ul>',
       '<p style="color:var(--muted)">Примечание: пошаговое обучение (26 шагов) и подробный журнал боя пока на китайском. Переключитесь на 简体中文 для полной книги правил.</p>'
     ].join('')
@@ -2149,7 +2171,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     return { ok: true };
   };
 
-  // PvP 回合超时（30s）：自动放弃待处理反击 / 预警反击 / 运输机，并结束当前回合
+  // PvP 回合超时（45s）：自动放弃待处理反击 / 预警反击 / 运输机，并结束当前回合
   Game.prototype.timeout = function () {
     if (this.winner) return { ok: false, error: '对局已结束' };
     var pid = this.turn, guard = 0;
@@ -2548,13 +2570,14 @@ var IS_PHONE=(function(){try{
 
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2200);try{if(typeof Sfx!=='undefined'&&Sfx.play&&/(不可|不能|不足|超过|至少|请先|请按|错误|失败|正在|没有|无法|未|需|休整|无效|请选择|请放)/.test(String(t)))Sfx.play('error')}catch(e2){}}
 var prevScreen=null;
-function hideGameBars(){['bar2','bar3','pbar'].forEach(function(k){var e=$(k);if(e){e.classList.add('hidden');e.innerHTML=''}})}
+function hideGameBars(){['bar2','bar3','pbar','tpTip'].forEach(function(k){var e=$(k);if(e){e.classList.add('hidden');e.innerHTML=''}})}
 function clearGamePrompts(){
   // 清掉对局中的临时选择/弹窗状态：反击选格、预警机反击、运输机放置、手机预览等。
   // 用于投降、结算、退出对局、离开画面，防止全局底部条（反击/预览）残留到结算/主页。
   S.counterNeed=0;S.counterPick=[];S.counterWait=false;
   S.awacsTarget=null;S.awacsModal=false;
   S.tp=null;S.tpPrompted=false;
+  if(typeof closeUnitPanel==='function')closeUnitPanel();
   S.preview=null;S.sel=null;S.hover=null;S.repair=false;S.suicide=false;S.move=false;S.jam=false;S.awacsMode=null;
   hideGameBars();
 }
@@ -2875,7 +2898,7 @@ function tryRememberedLogin(){
   }).catch(function(e){
     Store.online=false;
     if(e&&e.message==='bad_remember')clearRememberedLogin();
-    if($('loginInfo'))$('loginInfo').textContent=(e&&e.message==='bad_remember')?'已保存的登录已失效，请重新输入密码':'自动登录失败，请检查网络后重试';
+    if($('loginInfo'))$('loginInfo').textContent=(e&&e.message==='bad_remember')?'已保存的登录已失效，请重新输入密码':(e&&e.message==='rate_limited')?'自动登录尝试过多，请稍后再试':'自动登录失败，请检查网络后重试';
   });
   return true;
 }
@@ -2891,8 +2914,8 @@ function doLogin(){
     finishLogin(u,pw);
   }).catch(function(e){
     if(desktopLogin&&!S.user)Store.online=false;
-    var msg=(e&&e.message==='bad_password')?'密码错误':(e&&e.message==='already_online')?'该账号已在另一个页面登录':'登录失败：请确认已运行 server.py，并用 http://电脑IP:8000 打开';
-    if(desktopLogin&&!(e&&(e.message==='bad_password'||e.message==='already_online')))msg='登录失败：无法连接服务器，请检查网络后重试';
+    var msg=(e&&e.message==='bad_password')?'密码错误':(e&&e.message==='already_online')?'该账号已在另一个页面登录':(e&&e.message==='rate_limited')?'登录尝试过于频繁，请稍后再试':'登录失败：请确认已运行 server.py，并用 http://电脑IP:8000 打开';
+    if(desktopLogin&&!(e&&(e.message==='bad_password'||e.message==='already_online'||e.message==='rate_limited')))msg='登录失败：无法连接服务器，请检查网络后重试';
     $('loginInfo').textContent=msg;
   });
 }
@@ -3022,8 +3045,8 @@ function startOnlineLoop(){refreshOnline();clearInterval(onlineTimer);onlineTime
 document.addEventListener('visibilitychange',function(){if(!document.hidden){if(S.user)Store.ping();refreshOnline()}});
 window.addEventListener('focus',function(){refreshOnline()});
 
-/* PvP 计时器：电脑 30 秒 / 2 分钟；手机端 45 秒 / 3 分钟（按设备识别） */
-var ROSTER_MS=IS_PHONE?45000:30000,PLACE_MS=IS_PHONE?180000:120000,TURN_MS=30000,timerRoster=null,timerPlace=null,timerTurn=null,turnKey='',turnDeadline=0,timerOverride=false;
+/* PvP 计时器：电脑选机 30 秒 / 布阵 2 分钟；手机端 45 秒 / 3 分钟（按设备识别）；每回合固定 45 秒 */
+var ROSTER_MS=IS_PHONE?45000:30000,PLACE_MS=IS_PHONE?180000:120000,TURN_MS=45000,timerRoster=null,timerPlace=null,timerTurn=null,turnKey='',turnDeadline=0,timerOverride=false;
 function applyDevice(mobile){
   var was=IS_PHONE;
   if(mobile)IS_PHONE=true;
@@ -3083,7 +3106,7 @@ function autoPlaceConfirm(){
   else toast('时间到：已自动确认布阵');
   confirmPlace();
 }
-/* PvP 每回合 30 秒：房主权威计时；超时自动放弃反击/预警/运输机并结束回合 */
+/* PvP 每回合 45 秒：房主权威计时；超时自动放弃反击/预警/运输机并结束回合 */
 function stopTurnTimer(){if(timerTurn){clearInterval(timerTurn);timerTurn=null}turnKey='';turnDeadline=0;var el=$('gTimer');if(el)el.classList.add('hidden')}
 function hostTurnTimeout(){
   if(S.mode!=='host'||!S.game||S.game.winner)return;
@@ -3618,6 +3641,8 @@ function renderGame(){
   $('gOpp').textContent=S.mode==='ai'?((S.custom?TT('自定义 PvE')+' · ':'AI ')+TT((AI_POINTS[S.aiLevel||S.level]||AI_POINTS.normal).name)+(S.custom?' · '+TT('不计分'):(S.aiScored?' · '+TT('积分'):' · '+TT('练习')))):(S.oppName?(TT('对手')+' '+S.oppName):'');
   $('gRoom').textContent=Net.room?('房间 '+Net.room):'';
   updateTurnTimer(v);
+  // 先更新顶部栏（含运输机提示/其他提示条）再按可用高度计算棋盘尺寸，避免提示出现后第一帧压住棋盘。
+  renderUnits(v);renderLog(v);renderActs(v);
   var cs=boardCS(!isMobile());
   var co=setCanvas($('oc'),cs), ce=setCanvas($('ec'),cs);
   drawOwn(co,cs,v);FX.draw(co,cs,'own',performance.now());
@@ -3639,7 +3664,6 @@ function renderGame(){
     S._hitN=hitCells.length;
   }
   $('zv').textContent=(S.zoom||1)+'×';
-  renderUnits(v);renderLog(v);renderActs(v);
   if(!v.reaction){S.awacsModal=false;S.awacsTarget=null}
   if(v.reaction&&!v.winner&&!S.awacsModal&&!S.awacsTarget){S.awacsModal=true;showAwacsPrompt(v);return}
   if(v.pending&&v.pending.owner==='you'&&!v.winner&&!S.counterNeed&&!S.counterWait){S.counterWait=true;startCounter(v.pending.remaining);return}
@@ -3652,7 +3676,23 @@ function renderUnits(v){
 var st=(u.noAct?TT('本回合不可行动'):u.acted?TT('已行动'):u.key==='bomber'&&u.cooldown>0?TT('休整 1 回合'):u.key==='strat'&&u.prep>0?TT('准备')+' '+u.prep:TT('可用'))+(u.key==='awacs'&&u.awacsCd>0?' · '+TT('预警冷却'):'');
     var o=document.createElement('option');o.value=u.id;o.textContent=TT(u.name)+(i?' '+(i+1):'')+' · '+st;if(S.sel===u.id)o.selected=true;sel.appendChild(o);
   })});
-  sel.onchange=function(){var u=v.units.filter(function(z){return z.id===sel.value})[0];if(u)pick(u,v)};
+  if(S.sel)sel.value=S.sel;else sel.value='';
+  sel.onchange=function(){closeUnitPanel();var u=v.units.filter(function(z){return z.id===sel.value})[0];if(u)pick(u,v)};
+  var gp=$('gPick');if(gp){var chosen=sel.options[sel.selectedIndex];gp.textContent=(sel.value&&chosen)?chosen.textContent:TT('选择单位');gp.classList.toggle('on',!!sel.value)}
+}
+function closeUnitPanel(){
+  var p=$('gUnitPanel');if(p){p.classList.remove('open');p.setAttribute('aria-hidden','true')}
+}
+function openUnitPanel(){
+  if(!isMobile())return;
+  var s=$('gUnits'),p=$('gUnitPanel'),body=$('gupBody');if(!s||!p||!body)return;
+  var h='';
+  for(var i=0;i<s.options.length;i++){var o=s.options[i];if(!o.value)continue;h+='<button type="button" class="gup-item'+(o.selected?' on':'')+'" data-guid="'+escS(o.value)+'">'+escS(o.textContent)+'</button>'}
+  body.innerHTML=h;body.scrollTop=0;
+  Array.prototype.forEach.call(body.querySelectorAll('.gup-item'),function(b){
+    b.onclick=function(){var uid=b.getAttribute('data-guid');closeUnitPanel();s.value=uid;s.dispatchEvent(new Event('change',{bubbles:true}))};
+  });
+  p.classList.add('open');p.setAttribute('aria-hidden','false');
 }
 function renderLog(v){var box=$('gLog');box.innerHTML='';v.log.slice(-12).forEach(function(e){var d=document.createElement('div');d.className=e.kind;d.textContent=e.text;box.appendChild(d)});box.scrollTop=box.scrollHeight}
 function renderActs(v){
@@ -3676,8 +3716,17 @@ function renderActs(v){
   $('aSpeed').disabled=!showSpeed||u.prep<=0||!v.canAct||u.acted||u.noAct;
   $('aSuicide').disabled=!showSuicide||!v.canAct||u.acted||u.noAct||v.k<2;$('aSuicide').textContent='自杀攻击 2K';$('aSuicide').classList.toggle('on',!!S.suicide);
   $('gEnd').disabled=!v.canAct;
+  var tip=$('tpTip');
+  if(tip){
+    if(S.tp&&S.mode!=='tutorial'){
+      tip.classList.remove('hidden');
+      tip.innerHTML='<span>放置运输机：点自己棋盘选择位置（可覆盖残骸）</span><button id="tpRot">旋转</button><button id="tpSkip2">跳过</button>';
+      $('tpRot').onclick=function(){S.tp.rot=(S.tp.rot+90)%360;renderGame()};
+      $('tpSkip2').onclick=function(){sendTransport(null)};
+    }else{tip.classList.add('hidden');tip.innerHTML=''}
+  }
   if(S.counterNeed){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>反击 <b>'+S.counterNeed+'</b> 格（已选 '+S.counterPick.length+'）</span><button id="bSkip">放弃</button>';$('bSkip').onclick=function(){finishCounter([])}}
-  else if(S.tp){$('bar2').classList.remove('hidden');if(S.mode==='tutorial'){$('bar2').innerHTML='<span>放置运输机：点我方高亮区域中心 (18,18)（保持默认方向）</span>'}else{$('bar2').innerHTML='<span>放置运输机：点自己棋盘选择位置（可覆盖残骸）</span><button id="tpRot">旋转</button><button id="tpSkip2">跳过</button>';$('tpRot').onclick=function(){S.tp.rot=(S.tp.rot+90)%360;renderGame()};$('tpSkip2').onclick=function(){sendTransport(null)}}}
+  else if(S.tp){$('bar2').classList.add('hidden');$('bar2').innerHTML=''}
   else if(S.awacsTarget){var tutR=(S.mode==='tutorial'&&Tut.active&&tutCurrent()&&tutCurrent().kind==='awacsReact');$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>预警机反击：点击敌方棋盘选择 1 格目标</span>'+(tutR?'':'<button id="bAwSkip">放弃</button>');if(!tutR)$('bAwSkip').onclick=function(){awacsSkip()}}
   else if(S.suicide&&u&&(u.key==='strat'||u.key==='transport')){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>自杀式攻击：点敌方棋盘选择 7×7 中心（消耗 2K，该单位攻击后消失）</span><button id="bSuicideOff">取消</button>';$('bSuicideOff').onclick=function(){S.suicide=false;S.preview=null;renderGame()}}
   else if(S.repair){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>修理：点击受损格'+(repairMin===1?'（维修车 7×7 范围内 1K，其余 2K）':'（2K）')+'</span>'}
@@ -4334,8 +4383,8 @@ function renderGuide() {
       '自杀式攻击：选中运输机或战略轰炸机 → 点「自杀攻击 2K」→ 点敌方棋盘选择 7×7 中心（会显示 49 格预览）→ 在弹窗中确认（取消不扣 K、不执行）→ 结算后该机消失，并使敌方下个回合 K−1。',
       '投降需确认；结算后可看双方布阵与完整战报（不截断），支持「一键复制」战报文本；点「退出」回主页面（保持登录）。',
       'PvP 联机：电脑端选机限时 30 秒、布阵 2 分钟；手机端按设备自动放宽为 45 秒 / 3 分钟。选机超时自动用默认编队，布阵超时会把剩余单位随机放置。',
-      'PvP 每回合限时 30 秒：从轮到你开始倒计时，超时自动结束当前回合；若正在选择普通反击 / 预警反击目标，超时自动放弃并结束回合；第 10 回合运输机未放超时自动跳过。AI、自定义 PvE 与教学不计时。',
-      'PvP 投降与挂机：对局进行中关闭或刷新页面即视为投降（对手获胜，双方本局战绩都会记录）；连续 5 个自己的回合没有成功行动也会自动判负。直接点「结束回合」或 30 秒超时都算没有行动；成功攻击、侦察、移动、修理、干扰、反击等会清零计数。顶部倒计时旁显示「挂机 n/5」。',
+      'PvP 每回合限时 45 秒：从轮到你开始倒计时，超时自动结束当前回合；若正在选择普通反击 / 预警反击目标，超时自动放弃并结束回合；第 10 回合运输机未放超时自动跳过。AI、自定义 PvE 与教学不计时。',
+      'PvP 投降与挂机：对局进行中关闭或刷新页面即视为投降（对手获胜，双方本局战绩都会记录）；连续 5 个自己的回合没有成功行动也会自动判负。直接点「结束回合」或 45 秒超时都算没有行动；成功攻击、侦察、移动、修理、干扰、反击等会清零计数。顶部倒计时旁显示「挂机 n/5」。',
       '首页会显示当前在线人数（联机模式下）。']);
   h('AI 难度与积分');
   ul(['人机对战流程：主页点「人机对战」→ 选择地图 → 选择难度 → 编队；编队页可配置双方编队：至少 4 架、至少 1 轰炸机 + 1 侦察机，总价不得超预算，且 AI 总价需与玩家相差 ≤ $30。',
@@ -5071,6 +5120,9 @@ $('aSuicide').onclick=function(){var v=S.view,u=v&&v.units.filter(function(z){re
 $('gEnd').onclick=function(){humanAct({type:'endTurn'})};
 $('zi').onclick=function(){S.zoom=Math.min(3,(S.zoom||1)+1);renderGame()};
 $('zo').onclick=function(){S.zoom=Math.max(1,(S.zoom||1)-1);renderGame()};
+$('gPick').onclick=function(){if(isMobile())openUnitPanel()};
+$('gupClose').onclick=closeUnitPanel;
+$('gUnitPanel').onclick=function(e){if(e.target===this)closeUnitPanel()};
 
 var pc=$('pc');
 pc.addEventListener('pointerdown',function(e){
@@ -5166,6 +5218,7 @@ window.addEventListener('keydown',function(e){
     if(!$('game').classList.contains('hidden')){S.dir=S.dir==='H'?'V':'H';S.preview=null;renderGame();return}
   }
   if(k==='Escape'&&!$('place').classList.contains('hidden')){if(S.place.panel){closePlacePanel();return}if(S.placePreview){S.placePreview=null;renderPlace();return}}
+  if(k==='Escape'&&$('gUnitPanel')&&$('gUnitPanel').classList.contains('open')){closeUnitPanel();return}
   if(k==='Escape'&&S.counterNeed)finishCounter([]);
   if(k==='Escape'&&S.awacsTarget)awacsSkip();
   if(k==='Escape'&&S.suicide){S.suicide=false;S.preview=null;renderGame()}
@@ -5626,13 +5679,11 @@ function renderAdmin(){
     body.innerHTML = '<div class="adm-empty">' + (ADMIN.users.length ? '没有匹配的玩家。' : '还没有玩家数据。') + '</div>';
     return;
   }
-  var html = '<table class="adm-table"><thead><tr><th>UID</th><th>账号</th><th>密码</th><th>游戏数据</th><th>创建时间</th><th>最后登录</th><th>操作</th></tr></thead><tbody>';
+  var html = '<table class="adm-table"><thead><tr><th>UID</th><th>账号</th><th>密码状态</th><th>游戏数据</th><th>创建时间</th><th>最后登录</th><th>操作</th></tr></thead><tbody>';
   list.forEach(function(u){
     var isSelf = !!(S.user && u.name === S.user.name);
     var ai = u.ai || {}, pv = u.pvp || {};
-    var pw = u.pwSet ? (u.pwViewable ? ('<span class="adm-pw">密码：<b class="adm-pwval" data-no-i18n>' + escS(u.password) + '</b></span><div class="adm-sub">仅管理员可见 · 请勿外传</div>')
-                                      : ('<span class="adm-pw none">暂不可查看（旧哈希）</span><div class="adm-sub">玩家下次登录或重置密码后可查看</div>'))
-                     : '<span class="adm-pw none">未设置</span>';
+    var pw = u.pwSet ? '<span class="adm-pw">已设置（不可查看）</span>' : '<span class="adm-pw none">未设置</span>';
     var stats = '<div>AI 积分 <b>' + Number(u.aiPoints || 0) + '</b></div><div class="adm-sub">AI ' + Number(ai.wins || 0) + ' 胜 / ' + Number(ai.games || 0) + ' 场 · PvP ' + Number(pv.wins || 0) + ' 胜 / ' + Number(pv.games || 0) + ' 场</div><div class="adm-sub">' + escS(adminFmtPrefs(u.prefs)) + '</div>';
     var ops = '<button type="button" data-adm="history" data-name="' + escS(u.name) + '">战绩</button><button type="button" data-adm="edit" data-name="' + escS(u.name) + '">更改</button>';
     if(u.isAdmin || isSelf) ops += '<span class="adm-sub" style="align-self:center">管理员</span>';
@@ -5778,7 +5829,6 @@ function adminOpenEdit(name){
   }
   var html = '<h2>更改玩家数据</h2>' +
     '<div class="adm-hint">账号：<b data-no-i18n>' + escS(u.name) + '</b>' + (u.isAdmin ? '（管理员账号不能改名，也不能被删除）' : '') + '</div>' +
-    (u.pwViewable ? ('<div class="adm-hint">当前密码：<b class="adm-pwval" data-no-i18n>' + escS(u.password) + '</b>（仅管理员可见；下方留空则不修改）</div>') : '') +
     '<div class="adm-form">' +
       '<label>账号（用户名 1–16 字符）<input id="admName" maxlength="16" value="' + escS(u.name) + '"' + (u.isAdmin ? ' disabled title="管理员账号不能改名"' : '') + '></label>' +
       '<label>UID（正整数）<input id="admUid" type="number" min="1" step="1" value="' + Number(u.uid || 0) + '"></label>' +

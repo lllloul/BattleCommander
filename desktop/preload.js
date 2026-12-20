@@ -11,7 +11,7 @@ if (!/^https?:\/\//i.test(apiBase)) apiBase = DEFAULT_API_BASE;
 contextBridge.exposeInMainWorld('BattleDesktop', Object.freeze({
   desktop: true,
   apiBase,
-  version: '3.34.0'
+  version: '3.34.3'
 }));
 
 // 局域网联机桥：只能调用主进程提供的三个受限操作，不暴露 Node/Electron。

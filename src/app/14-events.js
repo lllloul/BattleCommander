@@ -152,6 +152,9 @@ $('aSuicide').onclick=function(){var v=S.view,u=v&&v.units.filter(function(z){re
 $('gEnd').onclick=function(){humanAct({type:'endTurn'})};
 $('zi').onclick=function(){S.zoom=Math.min(3,(S.zoom||1)+1);renderGame()};
 $('zo').onclick=function(){S.zoom=Math.max(1,(S.zoom||1)-1);renderGame()};
+$('gPick').onclick=function(){if(isMobile())openUnitPanel()};
+$('gupClose').onclick=closeUnitPanel;
+$('gUnitPanel').onclick=function(e){if(e.target===this)closeUnitPanel()};
 
 var pc=$('pc');
 pc.addEventListener('pointerdown',function(e){
@@ -247,6 +250,7 @@ window.addEventListener('keydown',function(e){
     if(!$('game').classList.contains('hidden')){S.dir=S.dir==='H'?'V':'H';S.preview=null;renderGame();return}
   }
   if(k==='Escape'&&!$('place').classList.contains('hidden')){if(S.place.panel){closePlacePanel();return}if(S.placePreview){S.placePreview=null;renderPlace();return}}
+  if(k==='Escape'&&$('gUnitPanel')&&$('gUnitPanel').classList.contains('open')){closeUnitPanel();return}
   if(k==='Escape'&&S.counterNeed)finishCounter([]);
   if(k==='Escape'&&S.awacsTarget)awacsSkip();
   if(k==='Escape'&&S.suicide){S.suicide=false;S.preview=null;renderGame()}

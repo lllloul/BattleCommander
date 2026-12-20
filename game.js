@@ -917,7 +917,7 @@
     return { ok: true };
   };
 
-  // PvP 回合超时（30s）：自动放弃待处理反击 / 预警反击 / 运输机，并结束当前回合
+  // PvP 回合超时（45s）：自动放弃待处理反击 / 预警反击 / 运输机，并结束当前回合
   Game.prototype.timeout = function () {
     if (this.winner) return { ok: false, error: '对局已结束' };
     var pid = this.turn, guard = 0;

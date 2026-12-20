@@ -101,6 +101,8 @@ function renderGame(){
   $('gOpp').textContent=S.mode==='ai'?((S.custom?TT('自定义 PvE')+' · ':'AI ')+TT((AI_POINTS[S.aiLevel||S.level]||AI_POINTS.normal).name)+(S.custom?' · '+TT('不计分'):(S.aiScored?' · '+TT('积分'):' · '+TT('练习')))):(S.oppName?(TT('对手')+' '+S.oppName):'');
   $('gRoom').textContent=Net.room?('房间 '+Net.room):'';
   updateTurnTimer(v);
+  // 先更新顶部栏（含运输机提示/其他提示条）再按可用高度计算棋盘尺寸，避免提示出现后第一帧压住棋盘。
+  renderUnits(v);renderLog(v);renderActs(v);
   var cs=boardCS(!isMobile());
   var co=setCanvas($('oc'),cs), ce=setCanvas($('ec'),cs);
   drawOwn(co,cs,v);FX.draw(co,cs,'own',performance.now());
@@ -122,7 +124,6 @@ function renderGame(){
     S._hitN=hitCells.length;
   }
   $('zv').textContent=(S.zoom||1)+'×';
-  renderUnits(v);renderLog(v);renderActs(v);
   if(!v.reaction){S.awacsModal=false;S.awacsTarget=null}
   if(v.reaction&&!v.winner&&!S.awacsModal&&!S.awacsTarget){S.awacsModal=true;showAwacsPrompt(v);return}
   if(v.pending&&v.pending.owner==='you'&&!v.winner&&!S.counterNeed&&!S.counterWait){S.counterWait=true;startCounter(v.pending.remaining);return}
@@ -135,7 +136,23 @@ function renderUnits(v){
 var st=(u.noAct?TT('本回合不可行动'):u.acted?TT('已行动'):u.key==='bomber'&&u.cooldown>0?TT('休整 1 回合'):u.key==='strat'&&u.prep>0?TT('准备')+' '+u.prep:TT('可用'))+(u.key==='awacs'&&u.awacsCd>0?' · '+TT('预警冷却'):'');
     var o=document.createElement('option');o.value=u.id;o.textContent=TT(u.name)+(i?' '+(i+1):'')+' · '+st;if(S.sel===u.id)o.selected=true;sel.appendChild(o);
   })});
-  sel.onchange=function(){var u=v.units.filter(function(z){return z.id===sel.value})[0];if(u)pick(u,v)};
+  if(S.sel)sel.value=S.sel;else sel.value='';
+  sel.onchange=function(){closeUnitPanel();var u=v.units.filter(function(z){return z.id===sel.value})[0];if(u)pick(u,v)};
+  var gp=$('gPick');if(gp){var chosen=sel.options[sel.selectedIndex];gp.textContent=(sel.value&&chosen)?chosen.textContent:TT('选择单位');gp.classList.toggle('on',!!sel.value)}
+}
+function closeUnitPanel(){
+  var p=$('gUnitPanel');if(p){p.classList.remove('open');p.setAttribute('aria-hidden','true')}
+}
+function openUnitPanel(){
+  if(!isMobile())return;
+  var s=$('gUnits'),p=$('gUnitPanel'),body=$('gupBody');if(!s||!p||!body)return;
+  var h='';
+  for(var i=0;i<s.options.length;i++){var o=s.options[i];if(!o.value)continue;h+='<button type="button" class="gup-item'+(o.selected?' on':'')+'" data-guid="'+escS(o.value)+'">'+escS(o.textContent)+'</button>'}
+  body.innerHTML=h;body.scrollTop=0;
+  Array.prototype.forEach.call(body.querySelectorAll('.gup-item'),function(b){
+    b.onclick=function(){var uid=b.getAttribute('data-guid');closeUnitPanel();s.value=uid;s.dispatchEvent(new Event('change',{bubbles:true}))};
+  });
+  p.classList.add('open');p.setAttribute('aria-hidden','false');
 }
 function renderLog(v){var box=$('gLog');box.innerHTML='';v.log.slice(-12).forEach(function(e){var d=document.createElement('div');d.className=e.kind;d.textContent=e.text;box.appendChild(d)});box.scrollTop=box.scrollHeight}
 function renderActs(v){
@@ -159,8 +176,17 @@ function renderActs(v){
   $('aSpeed').disabled=!showSpeed||u.prep<=0||!v.canAct||u.acted||u.noAct;
   $('aSuicide').disabled=!showSuicide||!v.canAct||u.acted||u.noAct||v.k<2;$('aSuicide').textContent='自杀攻击 2K';$('aSuicide').classList.toggle('on',!!S.suicide);
   $('gEnd').disabled=!v.canAct;
+  var tip=$('tpTip');
+  if(tip){
+    if(S.tp&&S.mode!=='tutorial'){
+      tip.classList.remove('hidden');
+      tip.innerHTML='<span>放置运输机：点自己棋盘选择位置（可覆盖残骸）</span><button id="tpRot">旋转</button><button id="tpSkip2">跳过</button>';
+      $('tpRot').onclick=function(){S.tp.rot=(S.tp.rot+90)%360;renderGame()};
+      $('tpSkip2').onclick=function(){sendTransport(null)};
+    }else{tip.classList.add('hidden');tip.innerHTML=''}
+  }
   if(S.counterNeed){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>反击 <b>'+S.counterNeed+'</b> 格（已选 '+S.counterPick.length+'）</span><button id="bSkip">放弃</button>';$('bSkip').onclick=function(){finishCounter([])}}
-  else if(S.tp){$('bar2').classList.remove('hidden');if(S.mode==='tutorial'){$('bar2').innerHTML='<span>放置运输机：点我方高亮区域中心 (18,18)（保持默认方向）</span>'}else{$('bar2').innerHTML='<span>放置运输机：点自己棋盘选择位置（可覆盖残骸）</span><button id="tpRot">旋转</button><button id="tpSkip2">跳过</button>';$('tpRot').onclick=function(){S.tp.rot=(S.tp.rot+90)%360;renderGame()};$('tpSkip2').onclick=function(){sendTransport(null)}}}
+  else if(S.tp){$('bar2').classList.add('hidden');$('bar2').innerHTML=''}
   else if(S.awacsTarget){var tutR=(S.mode==='tutorial'&&Tut.active&&tutCurrent()&&tutCurrent().kind==='awacsReact');$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>预警机反击：点击敌方棋盘选择 1 格目标</span>'+(tutR?'':'<button id="bAwSkip">放弃</button>');if(!tutR)$('bAwSkip').onclick=function(){awacsSkip()}}
   else if(S.suicide&&u&&(u.key==='strat'||u.key==='transport')){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>自杀式攻击：点敌方棋盘选择 7×7 中心（消耗 2K，该单位攻击后消失）</span><button id="bSuicideOff">取消</button>';$('bSuicideOff').onclick=function(){S.suicide=false;S.preview=null;renderGame()}}
   else if(S.repair){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>修理：点击受损格'+(repairMin===1?'（维修车 7×7 范围内 1K，其余 2K）':'（2K）')+'</span>'}

@@ -101,8 +101,8 @@ function startOnlineLoop(){refreshOnline();clearInterval(onlineTimer);onlineTime
 document.addEventListener('visibilitychange',function(){if(!document.hidden){if(S.user)Store.ping();refreshOnline()}});
 window.addEventListener('focus',function(){refreshOnline()});
 
-/* PvP 计时器：电脑 30 秒 / 2 分钟；手机端 45 秒 / 3 分钟（按设备识别） */
-var ROSTER_MS=IS_PHONE?45000:30000,PLACE_MS=IS_PHONE?180000:120000,TURN_MS=30000,timerRoster=null,timerPlace=null,timerTurn=null,turnKey='',turnDeadline=0,timerOverride=false;
+/* PvP 计时器：电脑选机 30 秒 / 布阵 2 分钟；手机端 45 秒 / 3 分钟（按设备识别）；每回合固定 45 秒 */
+var ROSTER_MS=IS_PHONE?45000:30000,PLACE_MS=IS_PHONE?180000:120000,TURN_MS=45000,timerRoster=null,timerPlace=null,timerTurn=null,turnKey='',turnDeadline=0,timerOverride=false;
 function applyDevice(mobile){
   var was=IS_PHONE;
   if(mobile)IS_PHONE=true;
@@ -162,7 +162,7 @@ function autoPlaceConfirm(){
   else toast('时间到：已自动确认布阵');
   confirmPlace();
 }
-/* PvP 每回合 30 秒：房主权威计时；超时自动放弃反击/预警/运输机并结束回合 */
+/* PvP 每回合 45 秒：房主权威计时；超时自动放弃反击/预警/运输机并结束回合 */
 function stopTurnTimer(){if(timerTurn){clearInterval(timerTurn);timerTurn=null}turnKey='';turnDeadline=0;var el=$('gTimer');if(el)el.classList.add('hidden')}
 function hostTurnTimeout(){
   if(S.mode!=='host'||!S.game||S.game.winner)return;

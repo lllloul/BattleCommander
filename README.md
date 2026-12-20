@@ -1,6 +1,6 @@
 # 空战指挥官 · BattleCommander
 
-《空战指挥官》是一款支持 AI 人机、局域网 / IPv6 直连与在线对战的跨平台回合制空战策略游戏，提供 **Windows 桌面版** 和 **Android 客户端**。仓库包含客户端源码、网页版构建和 Android 安装包。
+《空战指挥官》是一款支持 AI 人机、局域网 / IPv6 直连与在线对战的跨平台回合制空战策略游戏，提供 **Windows 桌面版** 和 **Android 客户端**。仓库包含客户端源码、网页版构建和 Android 离线安装包。
 
 > **公开仓库范围**：为安全起见，本仓库不包含线上服务器程序、线上服务器地址、账号数据库、部署脚本、运维凭据和签名密钥。公开构建默认不配置任何在线服务器，仍可离线人机对战和使用无需官方服务器的局域网 / IPv6 直连。
 
@@ -8,12 +8,20 @@
 
 | 你想做什么 | 下载 | 大小 | 说明 |
 | --- | --- | ---: | --- |
-| Windows 直接玩 | [Windows x64 文件夹版 ZIP](https://github.com/lllloul/BattleCommander/releases/download/v3.34.0-windows/BattleCommander-3.34.0-Windows-x64.zip) | 约 170 MB | 解压后双击唯一的 `空战指挥官.exe` |
-| Android 直接玩 | [Android 离线 APK](https://github.com/lllloul/BattleCommander/releases/download/v3.34.0-windows/BattleCommander-3.34.0-Android-offline.apk) | 约 10.8 MB | 公开离线 / LAN 版，Android 8.0+ |
-| 浏览器离线玩 | [Web 单文件 HTML](https://github.com/lllloul/BattleCommander/releases/download/v3.34.0-windows/BattleCommander-3.34.0-Web-standalone.html) | 约 454 KB | 下载后用浏览器打开，无需安装 |
-| 查看 / 修改源码 | [Source code (zip)](https://github.com/lllloul/BattleCommander/archive/refs/tags/v3.34.0-windows.zip) | — | 或在仓库 Code → Download ZIP |
+| Windows 直接玩 | [Windows x64 文件夹版 ZIP](https://github.com/lllloul/BattleCommander/releases/download/v3.34.3/BattleCommander-3.34.3-Windows-x64.zip) | 约 170 MB | 解压后双击文件夹内唯一的 `空战指挥官.exe` |
+| Android 直接玩 | [Android 离线 APK](https://github.com/lllloul/BattleCommander/releases/download/v3.34.3/BattleCommander-3.34.3-Android-offline.apk) | 约 10.8 MB | 公开离线 / LAN 版；Android 8.0+ |
+| 浏览器离线玩 | [Web 单文件 HTML](https://github.com/lllloul/BattleCommander/releases/download/v3.34.3/BattleCommander-3.34.3-Web-standalone.html) | 约 470 KB | 下载后用浏览器打开，无需安装 |
+| 查看 / 修改源码 | [Source code (zip)](https://github.com/lllloul/BattleCommander/archive/refs/tags/v3.34.3.zip) | — | 或在仓库 Code → Download ZIP |
 
-**完整下载页**：[Releases · v3.34.0-windows](https://github.com/lllloul/BattleCommander/releases/tag/v3.34.0-windows)。所有公开构建均不含线上服务器地址（支持离线人机、局域网 / IPv6 直连）；在线账号与在线匹配需要你自己的兼容服务器。Windows 文件夹只有一个启动 EXE，完整文件夹 ZIP 约 170MB，因此通过 Releases 附件发布。
+**完整下载页**：[Releases · v3.34.3](https://github.com/lllloul/BattleCommander/releases/tag/v3.34.3)。所有公开构建均不含线上服务器地址（支持离线人机、局域网 / IPv6 直连）；在线账号与在线匹配需要你自己的兼容服务器。Windows 完整文件夹 ZIP 约 170MB，因此通过 Releases 附件发布。
+
+## 最新变化（v3.34.3）
+
+- **手机对战选择单位触屏面板**：原手机端原生 `<select>` 下拉在部分 Android WebView 中无法稳定触摸滑动；现改为「选择单位」大按钮 + 可上下滑动的底部单位面板（当前项高亮、关闭/点背景关闭、选择后自动切敌我标签）。
+- **PvP 每回合 45 秒**：桌面与手机统一为 45 秒；选机/布阵计时、超时自动结束/放弃反击/跳过运输机等逻辑不变。AI、自定义 PvE 与教学不计时。
+- **运输机放置提示不再遮挡棋盘**：普通对局把 fixed `#bar2` 提示移入顶部栏 `#tpTip`，并调整渲染顺序，桌面与手机棋盘和顶部操作栏均保持可点。已做 1366×768、1200×800、1024×600、390×844、360×640 多视口回归。
+- **安全**：管理端不再返回或保存可逆密码副本，管理员菜单只显示「已设置（不可查看）/未设置」；登录失败按 IP+用户名指数退避；认证/管理接口限速；不限制常见弱密码。源码仓库仍不包含服务端实现。
+- 详细更新见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 游戏特点
 
@@ -34,7 +42,8 @@
 ├─ desktop/                Windows Electron 客户端源码（package.json、main.js、preload.js、lan-server.js 等）
 ├─ mobile/                 Android Capacitor 工程（www/、android/、scripts/）
 ├─ release/                公开版 Android APK 与校验值
-└─ windows/                 Windows 文件夹版下载说明（完整 ZIP 见 Releases）
+├─ windows/                Windows 文件夹版下载说明（完整 ZIP 见 Releases）
+└─ CHANGELOG.md            公开版本更新摘要
 ```
 
 ## 快速开始
@@ -77,11 +86,11 @@ cd android
 
 公开版制作脚本默认 `BATTLE_API_BASE` 为空（离线 / 局域网版）；需要在线账号时自行设置该环境变量指向你自己的兼容服务器，再重新生成 `www/`。仓库不包含签名密钥或发布签名配置。
 
-`release/BattleCommander-3.34.0-Android-offline.apk` 是已构建的公开离线包（不含线上服务器地址）；安装后可使用人机、局域网 / IPv6 直连和本地功能。
+`release/BattleCommander-3.34.3-Android-offline.apk` 是已构建的公开离线包（不含线上服务器地址）；安装后可使用人机、局域网 / IPv6 直连和本地功能。
 
 ## 说明
 
-- **版本**：当前源码为 3.34.0。具体功能与变更可查看提交记录。
+- **版本**：当前源码为 3.34.3。具体功能与变更见 [CHANGELOG.md](CHANGELOG.md)。
 - **公共构建与服务器**：在线模式需要兼容的服务端；本仓库刻意不提供服务端实现、线上地址和任何运维凭据。源码中出现的 `/api/...` 只是客户端协议路径。
 - **音频**：背景音乐与音效素材多为 CC0 1.0，或为本项目原创；逐项来源见 `assets/audio/CREDITS.md`。
 - **测试 / 构建日志**：未包含在本仓库中。

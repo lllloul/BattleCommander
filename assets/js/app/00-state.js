@@ -46,13 +46,14 @@ var IS_PHONE=(function(){try{
 
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2200);try{if(typeof Sfx!=='undefined'&&Sfx.play&&/(不可|不能|不足|超过|至少|请先|请按|错误|失败|正在|没有|无法|未|需|休整|无效|请选择|请放)/.test(String(t)))Sfx.play('error')}catch(e2){}}
 var prevScreen=null;
-function hideGameBars(){['bar2','bar3','pbar'].forEach(function(k){var e=$(k);if(e){e.classList.add('hidden');e.innerHTML=''}})}
+function hideGameBars(){['bar2','bar3','pbar','tpTip'].forEach(function(k){var e=$(k);if(e){e.classList.add('hidden');e.innerHTML=''}})}
 function clearGamePrompts(){
   // 清掉对局中的临时选择/弹窗状态：反击选格、预警机反击、运输机放置、手机预览等。
   // 用于投降、结算、退出对局、离开画面，防止全局底部条（反击/预览）残留到结算/主页。
   S.counterNeed=0;S.counterPick=[];S.counterWait=false;
   S.awacsTarget=null;S.awacsModal=false;
   S.tp=null;S.tpPrompted=false;
+  if(typeof closeUnitPanel==='function')closeUnitPanel();
   S.preview=null;S.sel=null;S.hover=null;S.repair=false;S.suicide=false;S.move=false;S.jam=false;S.awacsMode=null;
   hideGameBars();
 }
