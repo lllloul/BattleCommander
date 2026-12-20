@@ -1,0 +1,60 @@
+/* ===== src/styles/07-settings.css · 设置页：语言/主题/音量/AI 等待/重置/修改密码/注销、密码眼睛按钮、更换账户按钮 ===== */
+/* ================= 设置页 ================= */
+/* 设置按钮已移至主菜单「排行榜」上方，沿用 #home .menu>button 样式 */
+.pw-wrap{position:relative;display:flex;align-items:center;min-width:0}
+.pw-wrap input{flex:1;width:100%;min-width:0;padding-right:64px!important}
+.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:3;min-height:0;height:auto;padding:5px 8px;font-size:12px;line-height:1.25;border:1px solid var(--line);border-radius:4px;background:var(--btn1);color:var(--gold);white-space:nowrap;letter-spacing:.02em;box-shadow:none}
+.pw-eye:hover,.pw-eye[aria-pressed="true"]{background:var(--btnHover);border-color:var(--gold);color:var(--gold)}
+.pw-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:5px 0 7px}
+.pw-grid .pw-wrap{width:100%}
+.pw-msg{font-size:12px;line-height:1.5;min-height:18px;color:var(--muted);margin:2px 0 2px}
+.pw-msg.ok{color:#7fd6a0}
+.pw-msg.err{color:#ffb3b3}
+@media(max-width:560px){.pw-grid{grid-template-columns:1fr}}
+#settings{align-items:flex-start;justify-content:center;padding:12px;overflow:auto}
+.settings-wrap{width:min(720px,100%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:auto;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.settings-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px;color:var(--gold);font-size:15px}
+.settings-body{max-height:calc(100vh - 120px);overflow:auto;padding-right:4px}
+.set-sec{border-top:1px dashed var(--line);padding:10px 0 4px}
+.set-sec:first-child{border-top:0}
+.set-title{color:var(--gold);font-size:14px;font-weight:700;margin:0 0 5px}
+.set-desc{color:var(--muted);font-size:12px;line-height:1.6;margin:3px 0 7px}
+.lang-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.lang-opts button{padding:8px 4px;font-size:14px}
+.lang-opts button.on,.theme-card.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;color:var(--gold)}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:7px}
+.theme-card{display:flex;align-items:center;gap:7px;padding:7px 8px;text-align:left;font-size:12.5px}
+.swatch{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.4) inset}
+.vol-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.vol-row input[type=range]{flex:1;min-width:150px;accent-color:var(--gold);padding:0}
+.battle-bgm-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:8px}
+.battle-bgm-row label{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.battle-bgm-row select{flex:1;min-width:190px;max-width:100%;font-size:14px;padding:6px 9px}
+#setVolVal{min-width:46px;text-align:right;font-family:Consolas,monospace;color:var(--gold)}
+.set-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:5px 0 3px}
+.set-msg{font-size:12px;color:var(--muted);min-height:18px;line-height:1.5}
+.danger{color:#ffb3b3;border-color:#8a4a4a}
+body[data-theme] button.danger{color:#ffc1c1;border-color:#8a4a4a;background:linear-gradient(180deg,#3a1b1b,#1e0e0e)}
+.logout-box{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-top:7px}
+.logout-box input{width:100%;font-size:15px;padding:9px 10px;margin:4px 0 7px}
+.logout-msg{font-size:12px;color:#ffb3b3;min-height:18px;line-height:1.5}
+.logout-steps{font-size:12px;color:var(--muted);line-height:1.6}
+.logout-big{color:var(--gold);font-weight:700;font-size:14px;margin:2px 0 4px}
+.set-acct{font-size:13px;line-height:1.6}
+@media(max-width:560px){.lang-opts{grid-template-columns:1fr 1fr}.theme-grid{grid-template-columns:1fr 1fr}.settings-wrap{padding:9px 10px}.settings-body{max-height:calc(100vh - 92px)}}
+/* 密码显示按钮：眼睛图标、无边框（3.2 按要求去掉边框）；修复 :active 位移导致按下/抬起落在不同元素而点不动 */
+body[data-theme] .pw-eye,.pw-eye{width:36px;height:32px;min-height:32px;padding:0!important;font-size:0!important;display:flex;align-items:center;justify-content:center;border:0!important;background:transparent!important;color:var(--gold)!important;transform:translateY(-50%)!important;top:50%;transition:background .12s;box-shadow:none!important;letter-spacing:0;line-height:1;touch-action:manipulation;border-radius:6px}
+body[data-theme] .pw-eye:hover,.pw-eye:hover,body[data-theme] .pw-eye[aria-pressed="true"],.pw-eye[aria-pressed="true"]{background:var(--btnHover)!important;border:0!important;color:var(--gold)!important;box-shadow:none!important}
+body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!important;top:50%!important;padding:0!important;background:var(--btnHover)!important;border:0!important;color:var(--gold)!important;box-shadow:none!important}
+.pw-eye::before{content:"👁";display:block;font-size:17px;line-height:1;font-weight:400;filter:grayscale(1) brightness(1.9);margin:0;pointer-events:none}
+.pw-eye[aria-pressed="true"]::before{filter:none}
+.pw-eye[aria-pressed="true"]::after{content:"";position:absolute;left:7px;right:7px;top:50%;height:1.6px;background:var(--gold);transform:rotate(-42deg);border-radius:1px;pointer-events:none;box-shadow:0 0 0 1px var(--btn2)}
+.pw-wrap input{padding-right:46px!important}
+/* 右上角「更换账户」按钮（快速换号；正式注销仍在设置里：密码+两次确认）；3.2 起跟随主题按钮配色（主题变量） */
+#userBar{max-width:calc(100vw - 24px)}
+#userBar #ubOut,#userBar #ubLogin{margin-left:8px;padding:3px 8px;font-size:11.5px;min-height:0;height:auto;line-height:1.4;white-space:nowrap;border:1px solid var(--line);color:var(--ink);background:linear-gradient(180deg,var(--btn1),var(--btn2));letter-spacing:.02em;box-shadow:none}
+#userBar #ubOut:hover,#userBar #ubLogin:hover{background:var(--btnHover);border-color:var(--gold);color:var(--gold)}
+@media(max-width:900px){#userBar #ubOut,#userBar #ubLogin{margin-left:6px;padding:3px 7px;font-size:11px}}
+/* 高级侦察发现未受损目标：日志改为红橙色高亮（区别于普通侦察的青色） */
+#gLog .reconwarn{color:#ff8266;font-weight:700;text-shadow:0 0 8px rgba(255,90,70,.45)}
+.rvlog .reconwarn{color:#ff9b82;font-weight:700}

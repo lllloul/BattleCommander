@@ -1,0 +1,58 @@
+{
+  "name": "battle-commander-offline",
+  "productName": "空战指挥官",
+  "version": "3.34.0",
+  "description": "空战指挥官 桌面版（离线可玩；支持免登录局域网与 IPv6 直连；登录后连接网页版同一服务器）",
+  "author": "lllloul",
+  "license": "MIT",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "prepare-app": "python prepare_app.py",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "44.11.5",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.battlecommander.offline",
+    "productName": "空战指挥官",
+    "forceCodeSigning": false,
+    "npmRebuild": false,
+    "compression": "maximum",
+    "electronDist": "node_modules/electron/dist",
+    "copyright": "Copyright © 2026 lllloul",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "lan-server.js",
+      "preload.js",
+      "standalone.html",
+      "assets/audio/**/*",
+      "build/icon.ico"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "portable": {
+      "artifactName": "空战指挥官-${version}-桌面便携版.${ext}",
+      "requestExecutionLevel": "user",
+      "unpackDirName": "BattleCommander"
+    }
+  }
+}

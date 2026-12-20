@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1118">
+<link rel="icon" href="data:,">
+<title>空战指挥官</title>
+<!-- @BUILD:STYLES -->
+</head>
+<body data-theme="default">
+
+<div id="login" class="screen">
+  <div class="login-box">
+    <div class="lg-title">空战指挥官</div>
+    <div class="lg-k">用户名</div>
+    <input id="loginName" maxlength="16" placeholder="用户名" autocomplete="off">
+<div class="pw-wrap"><input id="loginPw" type="password" maxlength="64" placeholder="密码" autocomplete="current-password"><button type="button" class="pw-eye" data-eye="loginPw" aria-label="显示密码" aria-pressed="false">显示</button></div>
+    <button id="loginGo" class="primary">进入</button>
+    <div class="lg-info" id="loginInfo"></div>
+    <button type="button" id="loginBack" class="hidden">返回主页</button>
+  </div>
+</div>
+<div id="userBar" class="hidden"></div>
+
+<div id="home" class="screen hidden">
+  <div class="menu">
+    <div class="home-title">空战指挥官</div>
+    <div class="line" id="onlineLine">当前在线：-- 人</div>
+    <button id="bAI" class="primary">人机对战</button>
+    <button id="bCustom">自定义 PvE</button>
+    <button id="bMatch">随机匹配</button>
+    <button id="bHost">创建房间</button>
+    <button id="bJoin">加入房间</button>
+    <button id="bLan" class="hidden">局域网联机</button>
+    <button id="bSettings" title="打开设置"><span>设置</span></button>
+    <button id="bBoard">排行榜</button>
+    <div class="menu-pair"><button id="bGuide">游戏简介</button><button id="bTutorial">教学关卡</button></div>
+  </div>
+</div>
+
+<div id="setup" class="screen hidden">
+  <div class="setup-menu">
+    <div class="setup-title" id="setupTitle"></div>
+    <div class="setup-body" id="setupBody"></div>
+  </div>
+</div>
+
+<div id="guide" class="screen hidden">
+  <div class="guide-wrap">
+    <div class="guide-head"><span>游戏简介 · 规则 · 单位</span><button id="bGuideBack">返回主页面</button></div>
+    <div class="guide-body" id="guideBody"></div>
+  </div>
+</div>
+
+<div id="settings" class="screen hidden">
+  <div class="settings-wrap">
+    <div class="settings-head"><span id="setTitle">设置</span><button id="setBack">返回主页</button></div>
+    <div class="settings-body" id="setBody"></div>
+  </div>
+</div>
+
+<div id="lobby" class="screen hidden">
+  <div id="lobbyRoom"></div>
+  <div id="lobbyInfo"></div>
+  <div id="lobbyRemote" class="hidden"></div>
+  <button id="lobbyGo" class="primary">编队</button><button id="lobbyCancel">退出</button>
+</div>
+
+<div id="roster" class="screen hidden">
+  <div id="rTabs" class="hidden"><button id="rTabP" class="on">我方编队</button><button id="rTabA">AI 编队</button><button id="rBack">返回主页</button></div>
+  <div id="rTimer" class="timer hidden"></div>
+  <div id="tutRosterTip" class="tut-tip hidden"><span id="tutRStep">编队教学</span><span id="tutRText"></span><button id="tutRExit">退出教学</button></div>
+  <div id="rStat"></div>
+  <div id="rStatAI" class="hidden"></div>
+  <div id="rList"></div>
+  <div id="rOpts" class="hidden"></div>
+  <div class="rfoot"><button id="rFix" title="重置为合法编队（经典 15 架）">一键重置</button><button id="rGo" class="primary">布阵</button></div>
+</div>
+
+<div id="place" class="screen hidden">
+  <div class="bar"><span class="info" id="pLeft"></span><span id="pTimer" class="timer hidden"></span><span class="sp"></span><button id="pPick">选择单位</button><button id="pUndo">撤销</button><button id="pRot">旋转</button><button id="pRand">随机</button><button id="pReset">重来</button><button id="pOk" class="primary">确认</button><div id="tutPlaceTip" class="tut-tip hidden"><span id="tutPStep">布阵教学</span><span id="tutPText"></span><button id="tutPExit">退出教学</button></div></div>
+  <div class="place-body"><div class="wrap"><canvas id="pc"></canvas></div><div id="placePanel" class="place-panel"></div></div>
+</div>
+
+<div id="game" class="screen hidden">
+  <div class="bar">
+    <span id="gTurn"></span><span id="gK"></span><span id="gEnemy"></span><span id="gOpp"></span>
+    <span id="gTimer" class="timer hidden"></span>
+    <span id="zoom"><button id="zo">−</button><span id="zv">1×</span><button id="zi">＋</button></span>
+    <span id="gRoom"></span><button id="sndBtn" title="音效开关">音效:开</button><button id="gSur">投降</button><button id="gEnd" class="primary">结束回合</button>
+    <div id="tutTip" class="tut-tip hidden"><span id="tutStep"></span><span id="tutText"></span><button id="tutExit">退出教学</button></div>
+  </div>
+  <div class="tabs"><button data-tab="own" class="on">我方</button><button data-tab="enemy">敌方</button></div>
+  <div class="boards"><canvas id="oc"></canvas><canvas id="ec"></canvas></div>
+  <div class="dock">
+    <select id="gUnits"></select>
+<div class="acts"><button id="aDir" class="hidden">方向</button><button id="aScout" class="hidden">侦察</button><button id="aRepair">修理</button><button id="aSpeed" class="hidden">加速</button><button id="aJam" class="hidden">干扰</button><button id="aSuicide" class="hidden">自杀攻击 2K</button></div>
+    <div id="gLog"></div>
+  </div>
+</div>
+
+<div id="banner"></div>
+<button id="bAdmin" class="hidden" title="管理员菜单">管理员菜单</button>
+<div id="review" class="screen hidden">
+  <div class="bar"><span class="info" id="rvTitle"></span><span class="sp"></span><button id="rvBoard">布阵</button><button id="rvLog">战报</button><button id="rvCopy">复制战报</button><button id="rvClose" class="primary">关闭</button></div>
+  <div class="rv" id="rvBoards"><div class="rvcol"><div class="rvlab">A 方</div><canvas id="rvA"></canvas></div><div class="rvcol"><div class="rvlab">B 方</div><canvas id="rvB"></canvas></div></div>
+  <div id="rvLogBox" class="rvlog hidden"></div>
+</div>
+<div id="admin" class="screen hidden">
+  <div class="admin-wrap">
+    <div class="admin-head">
+      <div><span class="adm-title">管理员菜单</span> <span id="adminWho" class="adm-who"></span></div>
+      <button id="adminBack">返回主页</button>
+    </div>
+    <div class="admin-tools">
+      <input id="adminSearch" placeholder="搜索账号 / UID" autocomplete="off">
+      <span id="adminCount" class="adm-count"></span>
+      <span class="sp"></span>
+      <button id="adminRefresh">刷新</button>
+    </div>
+    <div id="adminMsg" class="admin-msg"></div>
+    <div id="adminBody" class="admin-body"></div>
+  </div>
+</div>
+
+<div id="bar2" class="hidden"></div>
+<div id="bar3" class="hidden"></div>
+<div id="pbar" class="hidden"></div>
+<div id="toast"></div>
+<div id="overlay" class="hidden"><div class="box" id="obox"></div></div>
+<div id="inviteLayer" class="hidden" aria-live="polite"><div class="invite-box" id="inviteBox"></div></div>
+
+<!-- @BUILD:SCRIPTS -->
+</body>
+</html>

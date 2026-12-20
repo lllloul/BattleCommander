@@ -1,0 +1,22 @@
+/* ===== src/styles/05-tutorial.css · 教学关卡提示条、布阵提示、教学按钮 ===== */
+/* ================= 教学关卡 ================= */
+.tut-entry{position:fixed;left:14px;bottom:14px;z-index:45;background:#17240f;border:1px solid var(--gold);color:var(--gold);border-radius:9px;padding:9px 13px;font-size:14px;font-weight:600;letter-spacing:.06em;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.tut-entry::before{content:"▶ ";font-size:11px}
+.tut-entry:hover{background:#233615}
+.tut-tip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;line-height:1.5;color:var(--ink);background:#1c2c12;border:1px solid #b8862f;border-radius:7px;padding:5px 8px;margin-top:2px}
+.tut-tip.hidden{display:none!important}
+#tutTip{flex-basis:100%}
+#tutRosterTip{flex:none}
+#tutPlaceTip{flex:1 0 100%}
+#tutStep,#tutRStep,#tutPStep{color:var(--gold);font-weight:700;white-space:nowrap}
+#tutText,#tutRText,#tutPText{flex:1;min-width:180px}
+#tutExit,#tutRExit,#tutPExit{padding:4px 9px;font-size:12px;min-height:0;flex:none;white-space:nowrap}
+.tut-hl{box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(224,168,60,.65)!important;animation:tutPulse 1.2s ease-in-out infinite}
+@keyframes tutPulse{0%,100%{box-shadow:0 0 0 2px var(--gold),0 0 10px rgba(224,168,60,.45)}50%{box-shadow:0 0 0 3px #ffe08a,0 0 20px rgba(224,168,60,.85)}}
+.tut-legend{font-size:11.5px;color:#dfe8d2;background:#1c2c12;border:1px dashed #6e8a5a;border-radius:6px;padding:5px 9px;margin:6px 0;line-height:1.6}
+.tut-list{margin:6px 0;padding-left:18px;text-align:left;font-size:13px;color:#dbe5ce;line-height:1.7}
+@media (max-width:900px){.tut-entry{left:10px;bottom:max(10px,env(safe-area-inset-bottom));font-size:13px;padding:8px 11px}
+  .tut-tip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:2px 6px;font-size:11.5px;line-height:1.45;padding:4px 7px}
+  #tutStep,#tutRStep,#tutPStep{grid-column:1/-1;font-size:11.5px}
+  #tutText,#tutRText,#tutPText{min-width:0;grid-column:1}
+  #tutExit,#tutRExit,#tutPExit{grid-column:2;min-height:30px;padding:3px 7px;font-size:11.5px;white-space:nowrap;align-self:start}}

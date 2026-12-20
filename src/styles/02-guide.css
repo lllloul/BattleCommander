@@ -1,0 +1,18 @@
+/* ===== src/styles/02-guide.css · 游戏简介 / 规则速览样式 ===== */
+/* 游戏简介 */
+#guide{align-items:flex-start;justify-content:center;padding:12px;overflow:auto}
+.guide-wrap{width:min(960px,100%);background:var(--panel);border:1px solid var(--line);padding:12px;margin:auto}
+.guide-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px;color:var(--gold);font-size:15px}
+.guide-body{max-height:calc(100vh - 130px);overflow:auto;padding-right:6px;font-size:13px;line-height:1.7}
+.guide-body h3{color:var(--cyan);border-bottom:1px dashed var(--line);padding-bottom:4px;margin:18px 0 8px;font-size:14px}
+.guide-body h3:first-child{margin-top:4px}
+.guide-body ul,.guide-body ol{padding-left:20px;margin:6px 0}
+.guide-body li{margin:3px 0}
+.guide-body .unit{display:flex;gap:10px;align-items:center;border-bottom:1px dotted var(--line);padding:7px 0}
+.guide-body .unit canvas{border:1px solid var(--line);background:#081008;flex:0 0 auto;image-rendering:pixelated}
+.guide-body .unit .nm{color:var(--gold);min-width:84px;flex:0 0 auto}
+.guide-body .unit .ds{color:var(--ink);font-size:12px;line-height:1.55}
+.guide-body .unit .ds b{color:#ffd75e;font-weight:400}
+.guide-body .tag{display:inline-block;border:1px solid var(--line);padding:0 5px;font-size:11px;color:var(--muted);margin-left:6px}
+.guide-body .guide-credits{margin-top:24px;padding-bottom:4px;text-align:center}
+@media(max-width:640px){.guide-body{max-height:calc(100vh - 96px)}.guide-body .unit{flex-wrap:wrap}.guide-body .unit .ds{flex-basis:100%}}

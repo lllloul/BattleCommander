@@ -1,0 +1,57 @@
+/* ===== src/styles/06-themes.css · 主题配色（经典军绿/深海蓝/暗夜紫/熔岩橙/赤焰红）与 data-theme 覆写 ===== */
+/* ================= 主题配色（默认 = 现有复古军绿） ================= */
+body[data-theme="default"]{--bg:#0a0f0a;--panel:#101710;--panel2:#162015;--line:#3d4a35;--ink:#c9e2a8;--muted:#7f9468;--gold:#e0a83c;--red:#c94f4f;
+  --btn1:#1b2618;--btn2:#0e150e;--btnHover:#22301d;--btnHoverBorder:#5c7048;--prim1:#3d5a2c;--prim2:#22331c;--primBorder:#6f8a4f;--primInk:#e7f4cf;
+  --inputBg:#080d08;--selectBg:#0b120b;--canvasBorder:#46543c;--barBg:#0d140d;--tabOnBg:#22301d;--tabOnBorder:#6f8a4f;
+  --logBg:#060b06;--logBorder:#2c3a26;--logInk:#8fb07a;--msgBg:#0a110a;--msgBorder:#2c3a26;--msgInk:#b8d49a;
+  --overlayBg:rgba(2,5,2,.88);--toastBg:#20140a;--toastBorder:#8c6a3a;--toastInk:#ffd9a0;--bannerCol:#ffd75e;--bannerGlow:rgba(255,190,70,.65);--gKb:#ffd75e;--glow:rgba(224,168,60,.35);
+  --boardBg:#081008;--boardLine:#1c2a18}
+body[data-theme="ocean"]{--bg:#06101c;--panel:#0c1a2b;--panel2:#12263a;--line:#274963;--ink:#d6e9fa;--muted:#86a5c2;--gold:#5bc9ee;--red:#ef6b6b;
+  --btn1:#193149;--btn2:#0b1a2b;--btnHover:#21405b;--btnHoverBorder:#4d8aa8;--prim1:#1c6b85;--prim2:#0c3b4a;--primBorder:#52b7d0;--primInk:#ecfcff;
+  --inputBg:#07131f;--selectBg:#0a1a2a;--canvasBorder:#3a6b86;--barBg:#081522;--tabOnBg:#1b3b52;--tabOnBorder:#4d89a4;
+  --logBg:#050e18;--logBorder:#233f53;--logInk:#8ab8cf;--msgBg:#071420;--msgBorder:#233f53;--msgInk:#b8daec;
+  --overlayBg:rgba(2,7,14,.9);--toastBg:#152131;--toastBorder:#4b7e99;--toastInk:#d9f3ff;--bannerCol:#7fe0ff;--bannerGlow:rgba(91,201,238,.6);--gKb:#7fe0ff;--glow:rgba(91,201,238,.4);
+  --boardBg:#04101c;--boardLine:#16344a}
+body[data-theme="violet"]{--bg:#100a1c;--panel:#1a112c;--panel2:#24183a;--line:#4a3668;--ink:#e7dcff;--muted:#a395c4;--gold:#d9a3ff;--red:#ff6f91;
+  --btn1:#2c1d47;--btn2:#170f28;--btnHover:#382657;--btnHoverBorder:#8360b0;--prim1:#5b3488;--prim2:#311a4d;--primBorder:#a77bd4;--primInk:#f6ecff;
+  --inputBg:#0f0a18;--selectBg:#160e24;--canvasBorder:#614886;--barBg:#0d0917;--tabOnBg:#33214e;--tabOnBorder:#8a63b8;
+  --logBg:#080513;--logBorder:#33254a;--logInk:#b9a5d8;--msgBg:#0d0918;--msgBorder:#33254a;--msgInk:#dfd0fa;
+  --overlayBg:rgba(9,4,17,.9);--toastBg:#261633;--toastBorder:#8562a8;--toastInk:#f1e0ff;--bannerCol:#e5b3ff;--bannerGlow:rgba(217,163,255,.6);--gKb:#e5b3ff;--glow:rgba(217,163,255,.4);
+  --boardBg:#0b0614;--boardLine:#2b1d44}
+body[data-theme="ember"]{--bg:#140c08;--panel:#1f130d;--panel2:#2a1a11;--line:#5a3b24;--ink:#ffe7cf;--muted:#c1a084;--gold:#ff9f4a;--red:#ff6464;
+  --btn1:#3a2414;--btn2:#1e1108;--btnHover:#4a2f1b;--btnHoverBorder:#9c6b3f;--prim1:#8a4416;--prim2:#4a230b;--primBorder:#d48a4b;--primInk:#fff2e3;
+  --inputBg:#120a06;--selectBg:#1c1009;--canvasBorder:#7c5435;--barBg:#100906;--tabOnBg:#3e2717;--tabOnBorder:#a16f45;
+  --logBg:#0d0704;--logBorder:#3d2a1b;--logInk:#c99d77;--msgBg:#120b07;--msgBorder:#3d2a1b;--msgInk:#f0d4b7;
+  --overlayBg:rgba(10,5,2,.9);--toastBg:#2e1a0a;--toastBorder:#9c6b3f;--toastInk:#ffe3bf;--bannerCol:#ffc27a;--bannerGlow:rgba(255,159,74,.6);--gKb:#ffc27a;--glow:rgba(255,159,74,.4);
+  --boardBg:#0e0804;--boardLine:#33210f}
+body[data-theme="crimson"]{--bg:#160a0c;--panel:#241013;--panel2:#301519;--line:#5c2c31;--ink:#ffe3e2;--muted:#c69a9c;--gold:#ff8a7a;--red:#ff5c5c;
+  --btn1:#3c1b20;--btn2:#1e0c0f;--btnHover:#4e252b;--btnHoverBorder:#a15a61;--prim1:#7c2a33;--prim2:#43151b;--primBorder:#d47a82;--primInk:#fff0ef;
+  --inputBg:#130809;--selectBg:#1d0c0f;--canvasBorder:#7d4047;--barBg:#110708;--tabOnBg:#402026;--tabOnBorder:#a25e65;
+  --logBg:#0d0506;--logBorder:#3d1d21;--logInk:#c7989b;--msgBg:#120809;--msgBorder:#3d1d21;--msgInk:#f2cfd0;
+  --overlayBg:rgba(9,3,4,.9);--toastBg:#301513;--toastBorder:#9e5c58;--toastInk:#ffe0d8;--bannerCol:#ffb0a4;--bannerGlow:rgba(255,138,122,.6);--gKb:#ffb0a4;--glow:rgba(255,138,122,.4);
+  --boardBg:#0f0607;--boardLine:#301418}
+html{background:var(--bg)}
+body[data-theme]{background:var(--bg);color:var(--ink)}
+body[data-theme] button{background:linear-gradient(180deg,var(--btn1),var(--btn2));border-color:var(--line);color:var(--ink)}
+body[data-theme] button:hover{background:var(--btnHover);border-color:var(--btnHoverBorder)}
+body[data-theme] button.primary{background:linear-gradient(180deg,var(--prim1),var(--prim2));border-color:var(--primBorder);color:var(--primInk)}
+body[data-theme] button.primary:hover{background:var(--btnHover)}
+body[data-theme] input,body[data-theme] select{background:var(--inputBg);border-color:var(--line);color:var(--ink)}
+body[data-theme] select{background:var(--selectBg)}
+body[data-theme] canvas{border-color:var(--canvasBorder)!important}
+body[data-theme] .bar{background:var(--barBg)}
+body[data-theme] .tabs button.on{background:var(--tabOnBg);border-color:var(--tabOnBorder)}
+body[data-theme] #gLog{background:var(--logBg);border-color:var(--logBorder);color:var(--logInk)}
+body[data-theme] #msg{background:var(--msgBg);border-color:var(--msgBorder);color:var(--msgInk)}
+body[data-theme] #overlay{background:var(--overlayBg)}
+body[data-theme] #toast{background:var(--toastBg);border-color:var(--toastBorder);color:var(--toastInk)}
+body[data-theme] #banner span{color:var(--bannerCol);text-shadow:0 0 18px var(--bannerGlow),0 0 2px #000}
+body[data-theme] #gTurn.you{color:var(--gold);text-shadow:0 0 8px var(--glow)}
+body[data-theme] #gK b{color:var(--gKb)}
+body[data-theme] .lbrow{border-bottom-color:var(--line)}
+body[data-theme] .guide-body h3{color:var(--gold)}
+body[data-theme] .guide-body .unit canvas{background:var(--boardBg)}
+body[data-theme] .guide-body .unit .ds b{color:var(--gold)}
+body[data-theme] .switch-row{background:var(--inputBg)}
+body[data-theme] .switch-row input{accent-color:var(--gold)}
+body[data-theme] .switch-row b{color:var(--ink)}

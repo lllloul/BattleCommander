@@ -1,0 +1,393 @@
+'use strict';
+/* ===== src/app/15-tutorial.js · 教学关卡：编队/布阵/26 步战斗流程与提示 ===== */
+/* ================= 教学关卡 ================= */
+var Tut={active:false,step:0,steps:[],idx:{},ids:{},bQueue:[],afterB:null,returnTo:'home',done:false,phase:null,targets:[],transportCells:[],aStratCells:[]};
+var TUT_ROSTER_START={bomber:1,fighter:1,recon:1,awacs:1,strat:6,missile:1,decoy:1};
+var TUT_ROSTER_TARGET={bomber:1,fighter:1,recon:2,awacs:1,strat:1,missile:1,decoy:1};
+var TUT_PLACE_TARGETS=[
+  {key:'bomber',ax:4,ay:28,rot:0},
+  {key:'fighter',ax:9,ay:28,rot:0},
+  {key:'recon',ax:17,ay:28,rot:0},
+  {key:'recon',ax:10,ay:33,rot:0},
+  {key:'awacs',ax:22,ay:10,rot:0},
+  {key:'strat',ax:7,ay:19,rot:0},
+  {key:'missile',ax:1,ay:24,rot:0},
+  {key:'decoy',ax:22,ay:31,rot:0}
+];
+function tutCurrent(){return Tut.active?Tut.steps[Tut.step]:null}
+function tutUnit(pid,id){try{return S.game.players[pid].board.byId(id)}catch(e){return null}}
+function tutLine(x,y,dir){var out=[];for(var i=-1;i<=1;i++){var nx=dir==='H'?x+i:x,ny=dir==='H'?y:y+i;if(inBoard(nx,ny))out.push([nx,ny])}return out}
+function tutStrat(x,y){var out=[];for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=2;dy++){if(Math.abs(dx)===2&&Math.abs(dy)===2)continue;if(inBoard(x+dx,y+dy))out.push([x+dx,y+dy])}return out}
+function tutClearHL(){S.tutHL=null;document.querySelectorAll('.tut-hl').forEach(function(e){e.classList.remove('tut-hl')})}
+function tutSetHL(hl,ui){S.tutHL=hl||null;document.querySelectorAll('.tut-hl').forEach(function(e){e.classList.remove('tut-hl')});(ui||[]).forEach(function(id){var e=$(id);if(e)e.classList.add('tut-hl')})}
+function tutUpdateTip(){
+  var tip=$('tutTip');if(!tip)return;
+  if(!Tut.active||Tut.done||!Tut.steps[Tut.step]){tip.classList.add('hidden');return}
+  var st=Tut.steps[Tut.step];
+  tip.classList.remove('hidden');
+  $('tutStep').textContent='教学 '+(Tut.step+1)+'/'+Tut.steps.length+' · '+st.title;
+  $('tutText').textContent=st.text||'';
+}
+function tutTapHint(){return isMobile()?'（手机：点目标格预览，再点一次或点「确认」）':''}
+function tutGoto(i){
+  if(!Tut.active)return;
+  var st=Tut.steps[i];if(!st)return;
+  Tut.step=i;
+  tutClearHL();
+  S.preview=null;S.repair=false;S.move=false;
+  S.sel=null;
+  if(st.onEnter)st.onEnter();
+  if(st.tab&&isMobile())S.tab=st.tab;
+  tutSetHL(st.hl||null,st.ui||[]);
+  tutUpdateTip();
+  if(st.kind==='info'){
+    $('obox').innerHTML='<h2>'+st.title+'</h2>'+st.html+'<div class="row"><button id="tutQuit2">退出教学</button><button id="tutNext" class="primary">'+(st.btn||'继续')+'</button></div>';
+    $('overlay').classList.remove('hidden');
+    $('tutQuit2').onclick=tutExit;
+    $('tutNext').onclick=function(){hideOverlay();if(st.onNext)st.onNext();else tutGoto(i+1)};
+    if(S.view)renderGame();
+  }else{
+    if(!st.keepOverlay)hideOverlay();
+    if(S.view)renderGame();
+  }
+}
+function tutCheckAct(a){
+  var st=tutCurrent();
+  if(st&&st.kind==='awacsReact'){
+    if(a.type==='awacs'&&st.match&&st.match(a))return true;
+    toast(st.why||'请按教学提示完成预警反击');return false;
+  }
+  if(!st||st.kind!=='act'||!st.match){toast((st&&st.why)||'请按教学提示操作');return false}
+  if(st.match(a))return true;
+  toast(st.why||'请按教学提示操作');return false;
+}
+function tutAfterAct(a){
+  if(!Tut.active||Tut.done)return;
+  if(S.game&&S.game.winner)return;
+  var st=tutCurrent();
+  if(st&&st.onSuccess)st.onSuccess(a);
+  setTimeout(function(){if(S.mode==='tutorial'&&Tut.active&&!Tut.done)tutRunB()},50);
+}
+function tutAfterCounter(){
+  if(!Tut.active||Tut.done)return;
+  var st=tutCurrent();
+  if(st&&st.onCounterDone)st.onCounterDone();
+  setTimeout(function(){if(S.mode==='tutorial'&&Tut.active&&!Tut.done)tutRunB()},70);
+}
+function tutAfterTransport(){
+  if(!Tut.active||Tut.done)return;
+  var st=tutCurrent();
+  if(st&&st.onTransportDone)st.onTransportDone();
+}
+function tutAfterB(){
+  if(!Tut.active||Tut.done)return;
+  var fn=Tut.afterB;Tut.afterB=null;
+  if(fn){fn();return}
+  if(S.mode==='tutorial'&&S.view)renderGame();
+}
+function tutRunB(){
+  if(!Tut.active||Tut.done)return;
+  var g=S.game;if(!g)return;
+  if(g.winner)return;
+  if(g.pending.length)return;
+  if(g.turn!=='B'){tutAfterB();return}
+  var a=null;
+  if(Tut.bQueue.length)a=Tut.bQueue.shift();
+  else a={type:'endTurn'};
+  var r=g.act('B',a);
+  if(!r.ok)g.act('B',{type:'endTurn'});
+  sync();
+  if(g.winner||Tut.done)return;
+  if(g.pending.length)return;
+  if(g.turn==='B'){setTimeout(tutRunB,520)}
+  else tutAfterB();
+}
+function tutShowComplete(){
+  var back=S.user?'返回主页':'返回登录';
+  $('obox').innerHTML='<h2>教学完成</h2>'+
+    '<div class="tut-legend">你已走完这场固定对局：完成侦察确认、反击、导弹拦截、修理、诱饵机动、战略轰炸机准备与范围攻击、运输机经济、预警机干扰/静默侦察/预警反击，并击毁对手全部攻击机获胜。教学不记录积分与战绩。</div>'+
+    '<ul class="tut-list">'+
+    '<li><b>已体验单位：</b>轰炸机（3 格直线）、战斗机（单格 + 7×7 反击）、侦察机（基础/高级侦察）、预警机（干扰 3×3、潜行基础侦察、7×7 预警反击）、战略轰炸机（加速 + 21 格范围）、防空导弹（9×9 拦截 + 1 格反击）、诱饵（移动 + 3 次命中）、运输机（K=3 / 被击毁恢复 2K）。</li>'+
+    '<li><b>已体验操作：</b>编队调整（预算限制）、任选单位布阵、撤销/取消放置、选择单位、切换方向、攻击（无反馈、? 标记）、侦察确认、反击选目标、修理、诱饵移动、结束回合、运输机放置、预警机干扰与预警反击、查看完整战报。</li>'+
+    '<li>想复习时随时可以再进教学；正常对局请从主页选择人机、自定义 PvE 或 PvP。</li>'+
+    '</ul>'+
+    '<div class="row"><button id="tutReport">查看完整战报</button><button id="tutAgain">再学一次</button><button id="tutHome" class="primary">'+back+'</button></div>';
+  $('overlay').classList.remove('hidden');
+  $('tutReport').onclick=function(){hideOverlay();openReview('log')};
+  $('tutAgain').onclick=function(){hideOverlay();tutStart()};
+  $('tutHome').onclick=function(){hideOverlay();tutExit()};
+}
+function tutorialComplete(){
+  if(Tut.done)return;
+  Tut.done=true;Tut.active=false;
+  tutClearHL();
+  var tip=$('tutTip');if(tip)tip.classList.add('hidden');
+  try{Sfx.play('win')}catch(e){}
+  tutShowComplete();
+}
+function tutJump10(){
+  var g=S.game,ids=Tut.ids;
+  g.round=10;g.turn='A';
+  g.players.A.k=2;g.players.B.k=2;
+  g.players.A.acted=new Set();g.players.B.acted=new Set();
+  g.players.A.transportPending=true;g.players.B.transportPending=true;
+  g.players.A.transportDone=false;g.players.B.transportDone=false;
+  var as=g.players.A.board.byId(ids.aStrat);if(as)as.prep=0;
+  var bs=g.players.B.board.byId(ids.bStrat);if(bs)bs.prep=0;
+  var ab=g.players.A.board.byId(ids.aBomber);if(ab)ab.cooldown=0;
+  S.tp=null;S.tpPrompted=false;S.counterNeed=0;S.counterPick=[];S.counterWait=false;
+  g.addLog('—— 第 10 回合 ——','round');
+  g.addLog('运输机抵达：可在自己棋盘手动放置（可覆盖残骸），在场时每回合 K=3','round');
+  sync();
+}
+function tutBuildSteps(){
+  var ids=Tut.ids,tap=tutTapHint();
+  var arr=[
+    {key:'intro',kind:'info',title:'教学关卡 · 进入战斗教学',btn:'开始战斗教学',
+      html:'<p>欢迎来到《空战指挥官》的教学关卡。你刚刚亲手完成了<b>编队</b>与<b>布阵</b>：8 个单位已按固定位置摆好，对手为固定阵容；接下来进入<b>固定对局战斗教学</b>，你执 A 方，按屏幕上方提示逐步操作即可。</p>'+
+        '<div class="tut-legend">正常对局流程：登录 → 人机 / 随机匹配 / 创建 / 加入房间 → 选地图（人机还要选难度）→ 编队（至少 4 架、必带 1 轰炸机 + 1 侦察机，总价不超过预算）→ 布阵（任选单位放置，可撤销、右键取消）→ 对战。</div>'+
+        '<ul class="tut-list">'+
+        '<li><b>你将体验全部 8 种单位：</b>轰炸机、战斗机、侦察机、预警机、战略轰炸机、防空导弹、诱饵、运输机。</li>'+
+        '<li><b>你将学会所有对战步骤：</b>选择单位、切换方向、攻击（无反馈）、基础/高级侦察、战斗机反击、战斗机攻击、防空导弹拦截与反击、修理、诱饵移动、战略轰炸机加速与 21 格攻击、结束回合、运输机（K=3 / 被击毁恢复 2K）、预警机干扰/静默侦察/预警反击、获胜结算与完整战报。</li>'+
+        '<li>高亮格就是本步要点击的位置；点提示条右侧的「退出教学」可随时离开，不影响积分和战绩。</li>'+
+        '</ul>',
+      onNext:function(){tutGoto(Tut.idx.bomber)}},
+    {key:'bomber',kind:'act',title:'轰炸机攻击',unitKey:'bomber',tab:'enemy',ui:['gUnits','aDir'],
+      hl:{enemy:tutLine(6,8,'H')},
+      text:'① 在「选择单位」里选「轰炸机」；② 点「方向」把方向切到「横」；③ 点击敌方高亮三格的中心 (6,8) 攻击。消耗 1K；攻击不会告诉你是否命中，只会留下 ?。'+tutTapHint(),
+      onEnter:function(){S.dir='V';S.scout='basic'},
+      match:function(a){return a.type==='attack'&&a.unitId===ids.aBomber&&a.x===6&&a.y===8&&a.dir==='H'},
+      why:'请先选「轰炸机」、点「方向」切到横向，再点击高亮格 (6,8)',
+      onSuccess:function(){tutGoto(Tut.idx.basicRecon)}},
+    {key:'basicRecon',kind:'act',title:'基础侦察',unitKey:'recon',tab:'enemy',ui:['gUnits'],
+      hl:{enemy:[[6,8]]},
+      text:'① 选择「侦察机」；② 保持「侦察:基础」「方向:横」；③ 点击高亮格 (6,8)。基础侦察会确认这一行被攻击过的格子是命中还是落空，消耗 1K。'+tutTapHint(),
+      onEnter:function(){S.dir='H';S.scout='basic'},
+      match:function(a){return a.type==='recon'&&a.unitId===ids.aRecon&&a.mode==='basic'&&a.x===6&&a.y===8&&a.dir==='H'},
+      why:'请选择「侦察机」，保持基础/横向，再点击高亮格 (6,8)',
+      onSuccess:function(){Tut.bQueue=[{type:'attack',unitId:ids.bBomber,x:6,y:28,dir:'V'}];tutGoto(Tut.idx.fighterCounter)}},
+    {key:'fighterCounter',kind:'counter',title:'战斗机反击',ui:['ec'],hl:{enemy:[[6,9]]},
+      text:'对手的轰炸机攻击了你的轰炸机！7×7 内的战斗机可免费反击。请在敌方棋盘点击高亮格 (6,9)（也可点机头 (6,6) 或核心 (6,7)）；反击不消耗 K。',
+      counterOk:function(t){return t&&t.length===1&&t[0][0]===6&&(t[0][1]===9||t[0][1]===7||t[0][1]===6)},
+      why:'请在敌方棋盘点击高亮格 (6,9) 作为反击目标',
+      onCounterDone:function(){tutGoto(Tut.idx.advRecon)}},
+    {key:'advRecon',kind:'act',title:'高级侦察',unitKey:'recon',tab:'enemy',ui:['gUnits','aScout'],
+      hl:{enemy:[[17,8]]},
+      text:'① 选择「侦察机」；② 点「侦察:基础」切换到「高级」；③ 点击高亮格 (17,8)。高级侦察消耗 2K，覆盖 7×7，并提示范围内是否存在未受损目标。'+tutTapHint(),
+      onEnter:function(){S.dir='H';S.scout='basic'},
+      match:function(a){return a.type==='recon'&&a.unitId===ids.aRecon&&a.mode==='advanced'&&a.x===17&&a.y===8},
+      why:'请选择「侦察机」，点「侦察:基础」切到高级，再点击高亮格 (17,8)',
+      onSuccess:function(){Tut.bQueue=[{type:'attack',unitId:ids.bFighter,x:8,y:28}];tutGoto(Tut.idx.fighterAttack)}},
+    {key:'fighterAttack',kind:'act',title:'战斗机攻击',unitKey:'fighter',tab:'enemy',ui:['gUnits'],
+      hl:{enemy:[[17,8]]},
+      text:'① 选择「战斗机」；② 点击高亮格 (17,8)。战斗机只打 1 格、消耗 2K，且不会引发对方反击。'+tutTapHint(),
+      onEnter:function(){S.dir='H';S.scout='basic'},
+      match:function(a){return a.type==='attack'&&a.unitId===ids.aFighter&&a.x===17&&a.y===8},
+      why:'请选择「战斗机」，再点击高亮格 (17,8)',
+      onSuccess:function(){Tut.bQueue=[{type:'attack',unitId:ids.bStrat,x:2,y:28}];tutGoto(Tut.idx.missileCounter)}},
+    {key:'missileCounter',kind:'counter',title:'防空导弹拦截与反击',ui:['ec'],hl:{enemy:[[12,14]]},
+      text:'对手的战略轰炸机来袭，你的防空导弹在 9×9 内自动拦截了这次攻击，并给你 1 格免费反击。请在敌方棋盘点击高亮格 (12,14)。导弹是一次性的。',
+      counterOk:function(t){return t&&t.length===1&&t[0][0]===12&&t[0][1]===14},
+      why:'请在敌方棋盘点击高亮格 (12,14) 作为导弹反击目标',
+      onCounterDone:function(){tutGoto(Tut.idx.repair)}},
+    {key:'repair',kind:'act',title:'修理',tab:'own',ui:['aRepair','oc'],
+      hl:{own:[[6,28]]},
+      text:'你的轰炸机有一格受损（我方高亮格 (6,28)）。① 点「修理」；② 点击该高亮格。消耗 2K，修复这一格的耐久。',
+      onEnter:function(){S.repair=false},
+      match:function(a){return a.type==='repair'&&a.x===6&&a.y===28},
+      why:'请先点「修理」，再点击我方高亮受损格 (6,28)',
+      onSuccess:function(){tutGoto(Tut.idx.decoy)}},
+    {key:'decoy',kind:'act',title:'诱饵移动',unitKey:'decoy',tab:'own',ui:['gUnits','oc'],
+      hl:{own:[[22,30]]},
+      text:'① 在「选择单位」里选「诱饵」；② 点击我方高亮空格 (22,30) 移动。消耗 0K（每个诱饵一回合只能移动一次）；诱饵走同行/同列、不能穿过单位，需要 3 次命中才会被击毁。',
+      onEnter:function(){S.move=false},
+      match:function(a){return a.type==='move'&&a.unitId===ids.aDecoy&&a.x===22&&a.y===30},
+      why:'请选择「诱饵」，再点击我方高亮空格 (22,30)',
+      onSuccess:function(){tutGoto(Tut.idx.endTurn1)}},
+    {key:'endTurn1',kind:'act',title:'结束回合',ui:['gEnd'],
+      text:'本回合还剩 2K。点击上方「结束回合」，把回合交给对手；对手行动后会回到你的回合。',
+      match:function(a){return a.type==='endTurn'},
+      why:'请点击上方「结束回合」',
+      onSuccess:function(){tutGoto(Tut.idx.speedup)}},
+    {key:'speedup',kind:'act',title:'战略轰炸机：加速',unitKey:'strat',tab:'own',ui:['gUnits','aSpeed'],
+      hl:{own:Tut.aStratCells},
+      text:'战略轰炸机需要 4 回合准备（本步假设还差 1 回合）。① 选择「战略轰炸机」；② 点「加速」花 1K 减少 1 回合准备；准备完成后下回合才能攻击。',
+      onEnter:function(){var u=tutUnit('A',ids.aStrat);if(u)u.prep=1;S.dir='H'},
+      match:function(a){return a.type==='speedup'&&a.unitId===ids.aStrat},
+      why:'请选择「战略轰炸机」，再点「加速」',
+      onSuccess:function(){tutGoto(Tut.idx.endTurn2)}},
+    {key:'endTurn2',kind:'act',title:'结束回合',ui:['gEnd'],
+      text:'还剩 1K，点上方「结束回合」把回合交给对手。',
+      match:function(a){return a.type==='endTurn'},
+      why:'请点击上方「结束回合」',
+      onSuccess:function(){tutGoto(Tut.idx.stratAttack)}},
+    {key:'stratAttack',kind:'act',title:'战略轰炸机攻击（21 格）',unitKey:'strat',tab:'enemy',ui:['gUnits'],
+      hl:{enemy:tutStrat(22,13)},
+      text:'① 选择「战略轰炸机」；② 点击敌方高亮区域中心 (22,13)。5×5 去角共 21 格范围攻击，消耗 2K；只确认命中/未命中，被炸区域不能修理。这次会命中一个诱饵 1 次（诱饵还不会死）。'+tutTapHint(),
+      onEnter:function(){S.dir='H'},
+      match:function(a){return a.type==='attack'&&a.unitId===ids.aStrat&&a.x===22&&a.y===13},
+      why:'请选择「战略轰炸机」，再点击敌方高亮区域中心 (22,13)',
+      onSuccess:function(){tutGoto(Tut.idx.jump10)}},
+    {key:'jump10',kind:'info',title:'快进到第 10 回合',btn:'进入第 10 回合',
+      html:'<p>你已经掌握了基本操作。现在时间快进到 <b>第 10 回合</b>：运输机抵达，双方可放置运输机。</p>'+
+        '<ul class="tut-list"><li>运输机 28 格、不能攻击、可覆盖残骸；</li><li>在场时每回合 K 从 2 变成 3；</li><li>被击毁后恢复 2K；第 10 回合结束未放视为放弃。</li></ul>'+
+        '<div class="tut-legend">接下来请把运输机放在我方高亮区域（中心 (18,18)，保持默认方向）。</div>',
+      onNext:function(){tutJump10();tutGoto(Tut.idx.transport)}},
+    {key:'transport',kind:'transport',title:'运输机',tab:'own',keepOverlay:true,ui:['oc'],
+      hl:{own:Tut.transportCells},
+      text:'第 10 回合：点击「放置运输机」，再点击我方高亮区域中心 (18,18)（手机端点两次同一格确认；保持默认方向）。放置后本回合 K 变为 3。',
+      transportOk:function(p){return p&&p[0]===18&&p[1]===18&&(!S.tp||S.tp.rot===0)},
+      why:'请把运输机放在高亮区域中心 (18,18)（默认方向）',
+      onTransportDone:function(){tutGoto(Tut.idx.r10Bomber)}},
+    {key:'r10Bomber',kind:'act',title:'运输机带来的 3K：轰炸机攻击诱饵',unitKey:'bomber',tab:'enemy',ui:['gUnits'],
+      hl:{enemy:tutLine(22,11,'H')},
+      text:'放置运输机后本回合有 3K。① 选择「轰炸机」；② 点击敌方高亮三格中心 (22,11)，再命中诱饵 1 次。消耗 1K；诱饵需 3 次命中才死，这次命中后它累计中 2 次（还差 1 次）。'+tutTapHint(),
+      onEnter:function(){S.dir='H';S.scout='basic'},
+      match:function(a){return a.type==='attack'&&a.unitId===ids.aBomber&&a.x===22&&a.y===11&&a.dir==='H'},
+      why:'请选择「轰炸机」，再点击敌方高亮中心 (22,11)',
+      onSuccess:function(){tutGoto(Tut.idx.r10Fighter)}},
+    {key:'r10Fighter',kind:'act',title:'3K 的第二击：战斗机攻击',unitKey:'fighter',tab:'enemy',ui:['gUnits'],
+      hl:{enemy:[[12,13]]},
+      text:'① 选择「战斗机」；② 点击敌方高亮格 (12,13)，消耗 2K（1K + 2K = 3K 用完，回合自动结束）。随后对手会用战略轰炸机攻击你的运输机。'+tutTapHint(),
+      onEnter:function(){S.dir='H'},
+      match:function(a){return a.type==='attack'&&a.unitId===ids.aFighter&&a.x===12&&a.y===13},
+      why:'请选择「战斗机」，再点击敌方高亮格 (12,13)',
+      onSuccess:function(){Tut.afterB=function(){tutGoto(Tut.idx.transportDown)};Tut.bQueue=[{type:'attack',unitId:ids.bStrat,x:18,y:18}]}},
+    {key:'transportDown',kind:'info',title:'运输机被击毁',btn:'继续',
+      html:'<p>对手的战略轰炸机炸毁了你的运输机。<b>运输机不在场后，每回合 K 从 3 恢复为 2。</b></p>'+
+        '<p>接下来学习第 8 种单位——<b>预警机</b>：干扰、静默侦察，以及发现敌方侦察后的预警反击。</p>',
+      onNext:function(){tutGoto(Tut.idx.awacsJam)}},
+    {key:'awacsJam',kind:'act',title:'预警机：干扰（1K）',unitKey:'awacs',tab:'own',ui:['gUnits','aJam'],
+      hl:{own:Tut.jamCells},
+      text:'① 在「选择单位」里选「预警机」；② 点「干扰 1K」；③ 点击我方高亮 3×3 区域中心 (8,28)。花 1K：紧接的敌方回合内，敌方普通侦察扫到该区域时，区域内已攻击过的格子会显示为未命中（蓝色圆点），不会提示受到干扰；区域外正常。',
+      onEnter:function(){S.jam=false;S.dir='H';S.scout='basic'},
+      match:function(a){return a.type==='jam'&&a.unitId===ids.aAwacs&&a.x===8&&a.y===28},
+      why:'请选择「预警机」→ 点「干扰 1K」→ 点击我方高亮区中心 (8,28)',
+      onSuccess:function(){tutGoto(Tut.idx.endTurn3)}},
+    {key:'endTurn3',kind:'act',title:'结束回合',ui:['gEnd'],
+      text:'干扰已部署，还剩 1K。点上方「结束回合」；对手会用侦察机扫描我方这一带，看看干扰是否生效。',
+      match:function(a){return a.type==='endTurn'},
+      why:'请点击上方「结束回合」',
+      onSuccess:function(){Tut.afterB=function(){tutGoto(Tut.idx.awacsJamDone)};Tut.bQueue=[{type:'recon',unitId:ids.bRecon,x:8,y:28,dir:'H'}]}},
+    {key:'awacsJamDone',kind:'info',title:'干扰生效',btn:'继续',
+      html:'<p>对手的普通侦察扫过了你布置干扰的 3×3 区域：区域内它攻击过的格子会显示为「未命中」<b>蓝色圆点</b>，<b>不会提示受到干扰</b>——对手无法得知你用了干扰。</p>'+
+        '<ul class="tut-list"><li>干扰只持续到本次敌方回合结束；</li><li>区域外的侦察照常；干扰不会阻止敌方预警机触发；</li><li>若对手使用高级侦察，会提示「部分区域受干扰，结果不完整」。</li></ul>'+
+        '<div class="tut-legend">接下来用预警机做一次「静默基础侦察」：它不会被敌方预警机发现。</div>',
+      onNext:function(){tutGoto(Tut.idx.awacsRecon)}},
+    {key:'awacsRecon',kind:'act',title:'预警机：静默基础侦察（2K）',unitKey:'awacs',tab:'enemy',ui:['gUnits','aScout','aDir'],
+      hl:{enemy:[[22,30]]},
+ text:'① 选择「预警机」；② 点「侦察 2K」（方向保持横）；③ 点击敌方高亮格 (22,30)——敌方预警区的中心。在这张 26×36 小图上，预警机做 7 整行 / 5 整列的基础侦察（基础侦察范围随地图大小缩放），花 2K，且不会被敌方预警机发现。'+tutTapHint(),
+      onEnter:function(){S.jam=false;S.dir='H';S.scout='basic'},
+      match:function(a){return a.type==='recon'&&a.unitId===ids.aAwacs&&a.mode==='basic'&&a.x===22&&a.y===30&&a.dir==='H'},
+      why:'请选择「预警机」→ 点「侦察 2K」→ 点击敌方高亮格 (22,30)',
+      onSuccess:function(){Tut.afterB=function(){tutGoto(Tut.idx.awacsReconDone)};Tut.bQueue=[]}},
+    {key:'awacsReconDone',kind:'info',title:'静默侦察完成',btn:'继续',
+      html:'<p>你的预警机完成了基础侦察；日志提示<b>敌方预警机不会察觉本次侦察</b>。</p>'+
+        '<p>如果用普通侦察机扫进敌方预警区，对手就会获得预警反击机会——接下来就让你体验一次。</p>',
+      onNext:function(){tutGoto(Tut.idx.awacsEndTurn)}},
+    {key:'awacsEndTurn',kind:'act',title:'结束回合',ui:['gEnd'],
+      text:'本回合 2K 已用完。点「结束回合」，让对手行动；对手这一回合会派侦察机来扫描我方预警机附近。',
+      match:function(a){return a.type==='endTurn'},
+      why:'请点击上方「结束回合」',
+      onSuccess:function(){Tut.bQueue=[{type:'recon',unitId:ids.bRecon,x:22,y:10,dir:'H'}];tutGoto(Tut.idx.awacsReact)}},
+    {key:'awacsReact',kind:'awacsReact',title:'预警反击',ui:[],hl:{enemy:[[10,31]]},
+ text:'敌方侦察进入了预警区！对手回合结束后会弹出提示：选「用战斗机反击」→ 点击敌方高亮格 (10,31)（击毁对手侦察机）。反击免费；该战斗机本回合不能行动；我方预警反击随后冷却 1 个敌方回合（多架预警机共享）。',
+      match:function(a){return a.type==='awacs'&&a.counter===true&&a.fighterId===ids.aFighter&&a.x===10&&a.y===31},
+      why:'请用战斗机反击，并点击敌方高亮格 (10,31)',
+      onSuccess:function(){tutGoto(Tut.idx.finalStrat)}},
+    {key:'finalStrat',kind:'act',title:'击毁最后的攻击机，获胜！',unitKey:'strat',tab:'enemy',ui:['gUnits'],
+      hl:{enemy:tutStrat(12,14)},
+      text:'预警反击用掉的战斗机本回合不能行动；用战略轰炸机完成最后一击：① 选择「战略轰炸机」；② 点击敌方高亮区域中心 (12,14)。轰炸机、战斗机、战略轰炸机是对方的全部攻击机——把它们全部击毁，你就赢了！'+tutTapHint(),
+      onEnter:function(){S.dir='H'},
+      match:function(a){return a.type==='attack'&&a.unitId===ids.aStrat&&a.x===12&&a.y===14},
+      why:'请选择「战略轰炸机」，再点击敌方高亮区域中心 (12,14)',
+      onSuccess:function(){}}
+  ];
+  Tut.steps=arr;Tut.idx={};arr.forEach(function(s,i){Tut.idx[s.key]=i});
+}
+function tutRosterConfirm(){
+  if(!(S.mode==='tutorial'&&Tut.active&&Tut.phase==='roster'))return;
+  var want=TUT_ROSTER_TARGET,ok=true;
+  Object.keys(want).forEach(function(k){if((S.counts[k]||0)!==want[k])ok=false});
+  Object.keys(S.counts).forEach(function(k){if(S.counts[k]&&want[k]!==S.counts[k])ok=false});
+  if(!ok){toast('请按提示把侦察机加到 2 架');return}
+  var lg=BG.rosterLegal(S.counts,S.size.c,S.size.r);
+  if(!lg.ok){toast(lg.errors[0]);return}
+  tutStartPlacement();
+}
+function tutStartPlacement(){
+  if(!(S.mode==='tutorial'&&Tut.active))return;
+  Tut.phase='place';
+  S.size={c:26,r:36};dims(26,36);
+  Tut.targets=TUT_PLACE_TARGETS.map(function(t){
+    var cells=BG.makeUnit('tt',t.key,t.rot,t.ax,t.ay).cells.map(function(c){return {x:c.x,y:c.y}});
+    return {key:t.key,ax:t.ax,ay:t.ay,rot:t.rot,cells:cells};
+  });
+  startPlacement();
+}
+function tutRenderPlaceTip(){
+  var el=$('tutPlaceTip');if(!el)return;
+  if(!(S.mode==='tutorial'&&Tut.active&&Tut.phase==='place')){el.classList.add('hidden');return}
+  el.classList.remove('hidden');
+  $('tutPStep').textContent='布阵教学';
+  var left=placeTotal();
+  var txt='任选一个剩余单位，放到棋盘上对应的高亮位置（同色半透明形状）；可点右侧列表 / 「选择单位」换机，可「撤销」、右键已放置单位取消（手机：「选择单位」→「取消放置」）。全部放好后点「确认」。';
+  if(S.place.selKey&&left)txt='已选「'+BG.UNITS[S.place.selKey].name+'」：点棋盘上对应的高亮位置放置。'+txt;
+  if(!left)txt='8 个单位已按目标位置放好！点「确认」进入固定对局战斗教学。';
+  $('tutPText').textContent=txt;
+}
+function tutPlacementConfirm(){
+  if(!(S.mode==='tutorial'&&Tut.active&&Tut.phase==='place'))return;
+  if(placeTotal()){toast('还有单位没放');return}
+  var ok=Tut.targets.every(function(t){return S.game.players.A.board.units.some(function(u){return u.key===t.key&&u.ax===t.ax&&u.ay===t.ay&&u.rot===t.rot})});
+  if(!ok){toast('请按高亮位置放置所有单位');return}
+  tutStartCombat();
+}
+function tutStartCombat(){
+  if(!(S.mode==='tutorial'&&Tut.active))return;
+  Tut.phase='combat';stopPlaceTimer();closePlacePanel();
+  var pt=$('tutPlaceTip');if(pt)pt.classList.add('hidden');
+  var g=S.game;
+  function put(pid,key,rot,x,y){var r=g.place(pid,key,rot,x,y);if(!r.ok)throw new Error('tutorial place '+key);return r.unit}
+  function aid(key,ax,ay){var u=g.players.A.board.units.filter(function(z){return z.key===key&&z.ax===ax&&z.ay===ay})[0];if(!u)throw new Error('missing tutorial unit '+key);return u.id}
+  var ids={};
+  ids.aBomber=aid('bomber',4,28);ids.aFighter=aid('fighter',9,28);ids.aRecon=aid('recon',17,28);ids.aStrat=aid('strat',7,19);ids.aMissile=aid('missile',1,24);ids.aDecoy=aid('decoy',22,31);ids.aAwacs=aid('awacs',22,10);
+  ids.bBomber=put('B','bomber',0,6,7).id;ids.bFighter=put('B','fighter',0,17,8).id;ids.bStrat=put('B','strat',0,12,14).id;ids.bRecon=put('B','recon',0,10,32).id;ids.bDecoy=put('B','decoy',0,22,11).id;ids.bAwacs=put('B','awacs',0,22,30).id;
+  g.start();
+  g.players.A.k=2;g.players.B.k=2;
+  g.players.A.board.byId(ids.aStrat).prep=0;
+  g.players.B.board.byId(ids.bStrat).prep=0;
+  g.addLog('教学关卡开始：固定对局，请按屏幕上方提示操作','info');
+  S.game=g;S.view=g.viewFor('A');Tut.ids=ids;Tut.active=true;Tut.done=false;Tut.bQueue=[];Tut.afterB=null;Tut.step=0;
+  Tut.transportCells=BG.makeUnit('tp','transport',0,18,18).cells.map(function(c){return [c.x,c.y]});
+  Tut.aStratCells=BG.makeUnit('g','strat',0,7,19).cells.map(function(c){return [c.x,c.y]});
+  Tut.jamCells=[];for(var jy=27;jy<=29;jy++)for(var jx=7;jx<=9;jx++)Tut.jamCells.push([jx,jy]);
+  tutBuildSteps();
+  show('game');sync();tutGoto(0);
+}
+function tutStart(){
+  if(S.mode==='tutorial'&&Tut.active&&!Tut.done)return;
+  stopRosterTimer();stopPlaceTimer();stopTurnTimer();hideOverlay();
+  S.mode='tutorial';S.role=null;S.custom=false;S.oppName='';S.over=false;S.reported=false;S.sel=null;S.preview=null;S.hover=null;S.repair=false;S.move=false;S.jam=false;S.awacsMode=null;S.awacsTarget=null;S.awacsModal=false;S.counterNeed=0;S.counterPick=[];S.counterWait=false;S.tp=null;S.tpPrompted=false;S.tab='own';S.dir='H';S.scout='basic';S.zoom=1;
+  S.size={c:26,r:36};dims(26,36);
+  S.rTarget='player';S.counts=Object.assign({},TUT_ROSTER_START);S.aiCounts=Object.assign({},BG.CLASSIC);
+  Tut.active=true;Tut.done=false;Tut.phase='roster';Tut.targets=[];Tut.step=0;Tut.steps=[];Tut.ids={};Tut.bQueue=[];Tut.afterB=null;Tut.returnTo='home';
+  show('roster');renderRoster();
+}
+function tutExit(){
+  hideOverlay();
+  tutClearHL();
+  var tip=$('tutTip');if(tip)tip.classList.add('hidden');
+  var rt=$('tutRosterTip');if(rt)rt.classList.add('hidden');
+  var pt=$('tutPlaceTip');if(pt)pt.classList.add('hidden');
+  closePlacePanel();
+  S.mode=null;S.role=null;S.game=null;S.view=null;S.over=false;S.reported=false;S.sel=null;S.preview=null;S.hover=null;S.move=false;S.repair=false;S.jam=false;S.awacsMode=null;S.awacsTarget=null;S.awacsModal=false;S.counterNeed=0;S.counterPick=[];S.counterWait=false;S.tp=null;S.tpPrompted=false;S.oppName='';S.custom=false;
+  Tut.active=false;Tut.done=false;Tut.phase=null;Tut.targets=[];Tut.bQueue=[];Tut.afterB=null;
+  S.counts=Object.assign({},BG.CLASSIC);S.aiCounts=Object.assign({},BG.CLASSIC);S.aiScored=true;S.rTarget='player';
+  show('home');
+  renderUserBar();
+}
+$('bTutorial').onclick=tutStart;
+$('tutExit').onclick=tutExit;
+$('tutRExit').onclick=tutExit;
+$('tutPExit').onclick=tutExit;

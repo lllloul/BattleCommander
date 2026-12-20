@@ -1,0 +1,76 @@
+# 空战指挥官 · BattleCommander
+
+《空战指挥官》是一款支持 AI 人机、局域网 / IPv6 直连与在线对战的跨平台回合制空战策略游戏，提供 **Windows 桌面版** 和 **Android 客户端**。仓库包含客户端源码、网页版构建和 Android 安装包。
+
+> **公开仓库范围**：为安全起见，本仓库不包含线上服务器程序、线上服务器地址、账号数据库、部署脚本、运维凭据和签名密钥。公开构建默认不配置任何在线服务器，仍可离线人机对战和使用无需官方服务器的局域网 / IPv6 直连。
+
+## 游戏特点
+
+- **回合制空战策略**：在网格棋盘上编队、布阵、侦察、攻击、反击与支援；包含轰炸机、战斗机、侦察机、预警机、维修车、防空气球、战略轰炸机、防空导弹、诱饵等兵种。
+- **多种对战方式**：AI 人机（4 档难度）、随机匹配、好友邀请、在线房间，以及无需登录的局域网 / IPv6 邀请口令直连。
+- **每张地图独立编队**：26×36 小图、39×54 中图、52×72 大图和自定义 PvE 分别记住我方与 AI 编队，并随账号同步。
+- **完整游戏流程**：编队预算、布阵预览、教学关卡、战报、排行榜、聊天 / 好友、设置与多语言。
+- **跨平台**：同一套共享前端用于网页、Electron 桌面与 Capacitor Android。
+
+## 目录结构
+
+```text
+.
+├─ index.html / game.js / i18n.js / standalone.html  网页版构建
+├─ src/                    共享前端源码（规则引擎、界面、样式、多语言）
+├─ assets/                 网页版静态资源与音频（多数音频为 CC0）
+├─ build_standalone.py     从 src/ 重新生成网页版与单文件 standalone.html
+├─ desktop/                Windows Electron 客户端源码（package.json、main.js、preload.js、lan-server.js 等）
+├─ mobile/                 Android Capacitor 工程（www/、android/、scripts/）
+└─ release/                公开版 Android APK 与校验值
+```
+
+## 快速开始
+
+### 直接玩网页单文件
+
+打开根目录的 `standalone.html` 即可离线玩人机、编队、教程等内容。
+
+### 重新构建网页版
+
+```bash
+python build_standalone.py
+```
+
+会生成 / 刷新 `index.html`、`game.js`、`i18n.js`、`standalone.html` 和 `assets/` 下的构建产物。
+
+### Windows 桌面版
+
+```bash
+cd desktop
+npm install
+npm run prepare-app
+npm start
+```
+
+打包：`npm run dist`（需要 Electron 与 electron-builder，构建前先运行 `npm run prepare-app` 同步 `standalone.html` 与音频）。
+
+公开版桌面客户端默认 **不内置在线服务器地址**。如需连接你自己的兼容服务器，请设置环境变量 `BATTLE_API_BASE=https://your-server.example`（或对应 `http://host:port`）后再启动。局域网 / IPv6 直连由本地 `lan-server.js` 提供，不需要线上服务器。
+
+### Android 客户端
+
+```bash
+cd mobile
+npm install
+python scripts/prepare_www.py
+npx cap sync android
+cd android
+./gradlew assembleRelease
+```
+
+公开版制作脚本默认 `BATTLE_API_BASE` 为空（离线 / 局域网版）；需要在线账号时自行设置该环境变量指向你自己的兼容服务器，再重新生成 `www/`。仓库不包含签名密钥或发布签名配置。
+
+`release/BattleCommander-3.34.0-Android-offline.apk` 是已构建的公开离线包（不含线上服务器地址）；安装后可使用人机、局域网 / IPv6 直连和本地功能。
+
+## 说明
+
+- **版本**：当前源码为 3.34.0。具体功能与变更可查看提交记录。
+- **公共构建与服务器**：在线模式需要兼容的服务端；本仓库刻意不提供服务端实现、线上地址和任何运维凭据。源码中出现的 `/api/...` 只是客户端协议路径。
+- **音频**：背景音乐与音效素材多为 CC0 1.0，或为本项目原创；逐项来源见 `assets/audio/CREDITS.md`。
+- **测试 / 构建日志**：未包含在本仓库中。
+- **许可证**：代码按根目录 `LICENSE` 中的 **MIT License** 发布，Copyright (c) 2026 lllloul。第三方依赖和音频素材保留各自许可。

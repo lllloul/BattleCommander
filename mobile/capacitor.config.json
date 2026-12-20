@@ -1,0 +1,12 @@
+{
+  "appId": "com.battlecommander.mobile",
+  "appName": "空战指挥官",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
