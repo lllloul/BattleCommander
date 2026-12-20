@@ -4,11 +4,16 @@
 
 > **公开仓库范围**：为安全起见，本仓库不包含线上服务器程序、线上服务器地址、账号数据库、部署脚本、运维凭据和签名密钥。公开构建默认不配置任何在线服务器，仍可离线人机对战和使用无需官方服务器的局域网 / IPv6 直连。
 
-## Windows 文件夹版下载
+## 按需下载
 
-[Download Windows x64 folder edition (ZIP, about 170 MB)](https://github.com/lllloul/BattleCommander/releases/download/v3.34.0-windows/BattleCommander-3.34.0-Windows-x64.zip) · [Release 说明](https://github.com/lllloul/BattleCommander/releases/tag/v3.34.0-windows)
+| 你想做什么 | 下载 | 大小 | 说明 |
+| --- | --- | ---: | --- |
+| Windows 直接玩 | [Windows x64 文件夹版 ZIP](https://github.com/lllloul/BattleCommander/releases/download/v3.34.0-windows/BattleCommander-3.34.0-Windows-x64.zip) | 约 170 MB | 解压后双击唯一的 `空战指挥官.exe` |
+| Android 直接玩 | [Android 离线 APK](https://github.com/lllloul/BattleCommander/releases/download/v3.34.0-windows/BattleCommander-3.34.0-Android-offline.apk) | 约 10.8 MB | 公开离线 / LAN 版，Android 8.0+ |
+| 浏览器离线玩 | [Web 单文件 HTML](https://github.com/lllloul/BattleCommander/releases/download/v3.34.0-windows/BattleCommander-3.34.0-Web-standalone.html) | 约 454 KB | 下载后用浏览器打开，无需安装 |
+| 查看 / 修改源码 | [Source code (zip)](https://github.com/lllloul/BattleCommander/archive/refs/tags/v3.34.0-windows.zip) | — | 或在仓库 Code → Download ZIP |
 
-解压后双击文件夹里唯一的 `空战指挥官.exe`。该文件夹版是公开版，不内置线上服务器地址，支持离线人机和局域网 / IPv6 直连。GitHub 普通仓库单文件限制为 100MB，所以约 170MB 的文件夹 ZIP 作为 Releases 附件发布。
+**完整下载页**：[Releases · v3.34.0-windows](https://github.com/lllloul/BattleCommander/releases/tag/v3.34.0-windows)。所有公开构建均不含线上服务器地址（支持离线人机、局域网 / IPv6 直连）；在线账号与在线匹配需要你自己的兼容服务器。Windows 文件夹只有一个启动 EXE，完整文件夹 ZIP 约 170MB，因此通过 Releases 附件发布。
 
 ## 游戏特点
 
