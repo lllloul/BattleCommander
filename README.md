@@ -4,6 +4,12 @@
 
 > **公开仓库范围**：为安全起见，本仓库不包含线上服务器程序、线上服务器地址、账号数据库、部署脚本、运维凭据和签名密钥。公开构建默认不配置任何在线服务器，仍可离线人机对战和使用无需官方服务器的局域网 / IPv6 直连。
 
+## Windows 文件夹版下载
+
+[Download Windows x64 folder edition (ZIP, about 170 MB)](https://github.com/lllloul/BattleCommander/releases/download/v3.34.0-windows/BattleCommander-3.34.0-Windows-x64.zip) · [Release 说明](https://github.com/lllloul/BattleCommander/releases/tag/v3.34.0-windows)
+
+解压后双击文件夹里唯一的 `空战指挥官.exe`。该文件夹版是公开版，不内置线上服务器地址，支持离线人机和局域网 / IPv6 直连。GitHub 普通仓库单文件限制为 100MB，所以约 170MB 的文件夹 ZIP 作为 Releases 附件发布。
+
 ## 游戏特点
 
 - **回合制空战策略**：在网格棋盘上编队、布阵、侦察、攻击、反击与支援；包含轰炸机、战斗机、侦察机、预警机、维修车、防空气球、战略轰炸机、防空导弹、诱饵等兵种。
@@ -22,7 +28,8 @@
 ├─ build_standalone.py     从 src/ 重新生成网页版与单文件 standalone.html
 ├─ desktop/                Windows Electron 客户端源码（package.json、main.js、preload.js、lan-server.js 等）
 ├─ mobile/                 Android Capacitor 工程（www/、android/、scripts/）
-└─ release/                公开版 Android APK 与校验值
+├─ release/                公开版 Android APK 与校验值
+└─ windows/                 Windows 文件夹版下载说明（完整 ZIP 见 Releases）
 ```
 
 ## 快速开始
