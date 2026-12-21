@@ -1,7 +1,7 @@
 {
   "name": "battle-commander-offline",
   "productName": "空战指挥官",
-  "version": "3.34.3",
+  "version": "3.34.4",
   "description": "空战指挥官 桌面版（离线可玩；支持免登录局域网与 IPv6 直连；登录后连接网页版同一服务器）",
   "author": "lllloul",
   "license": "MIT",

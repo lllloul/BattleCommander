@@ -1,6 +1,6 @@
 {
   "name": "battle-commander-mobile",
-  "version": "3.34.3",
+  "version": "3.34.4",
   "private": true,
   "description": "空战指挥官 Android APK（Capacitor WebView；与网页版/桌面版共用游戏前端，支持免登录局域网联机）",
   "author": "lllloul",

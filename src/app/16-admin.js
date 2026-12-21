@@ -54,11 +54,13 @@ function renderAdmin(){
     body.innerHTML = '<div class="adm-empty">' + (ADMIN.users.length ? '没有匹配的玩家。' : '还没有玩家数据。') + '</div>';
     return;
   }
-  var html = '<table class="adm-table"><thead><tr><th>UID</th><th>账号</th><th>密码状态</th><th>游戏数据</th><th>创建时间</th><th>最后登录</th><th>操作</th></tr></thead><tbody>';
+  var html = '<table class="adm-table"><thead><tr><th>UID</th><th>账号</th><th>密码</th><th>游戏数据</th><th>创建时间</th><th>最后登录</th><th>操作</th></tr></thead><tbody>';
   list.forEach(function(u){
     var isSelf = !!(S.user && u.name === S.user.name);
     var ai = u.ai || {}, pv = u.pvp || {};
-    var pw = u.pwSet ? '<span class="adm-pw">已设置（不可查看）</span>' : '<span class="adm-pw none">未设置</span>';
+    var pw = u.pwSet ? (u.pwViewable ? ('<span class="adm-pw">密码：<b class="adm-pwval" data-no-i18n>' + escS(u.password) + '</b></span><div class="adm-sub">仅管理员可见 · 请勿外传</div>')
+                                      : ('<span class="adm-pw none">暂不可查看（旧哈希）</span><div class="adm-sub">玩家下次登录或重置密码后可查看</div>'))
+                     : '<span class="adm-pw none">未设置</span>';
     var stats = '<div>AI 积分 <b>' + Number(u.aiPoints || 0) + '</b></div><div class="adm-sub">AI ' + Number(ai.wins || 0) + ' 胜 / ' + Number(ai.games || 0) + ' 场 · PvP ' + Number(pv.wins || 0) + ' 胜 / ' + Number(pv.games || 0) + ' 场</div><div class="adm-sub">' + escS(adminFmtPrefs(u.prefs)) + '</div>';
     var ops = '<button type="button" data-adm="history" data-name="' + escS(u.name) + '">战绩</button><button type="button" data-adm="edit" data-name="' + escS(u.name) + '">更改</button>';
     if(u.isAdmin || isSelf) ops += '<span class="adm-sub" style="align-self:center">管理员</span>';
@@ -204,6 +206,7 @@ function adminOpenEdit(name){
   }
   var html = '<h2>更改玩家数据</h2>' +
     '<div class="adm-hint">账号：<b data-no-i18n>' + escS(u.name) + '</b>' + (u.isAdmin ? '（管理员账号不能改名，也不能被删除）' : '') + '</div>' +
+    (u.pwViewable ? ('<div class="adm-hint">当前密码：<b class="adm-pwval" data-no-i18n>' + escS(u.password) + '</b>（仅管理员可见；下方留空则不修改）</div>') : '') +
     '<div class="adm-form">' +
       '<label>账号（用户名 1–16 字符）<input id="admName" maxlength="16" value="' + escS(u.name) + '"' + (u.isAdmin ? ' disabled title="管理员账号不能改名"' : '') + '></label>' +
       '<label>UID（正整数）<input id="admUid" type="number" min="1" step="1" value="' + Number(u.uid || 0) + '"></label>' +

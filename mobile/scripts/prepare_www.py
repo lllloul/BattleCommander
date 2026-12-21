@@ -20,7 +20,7 @@ www.mkdir(parents=True, exist_ok=True)
 html = (GAME / "standalone.html").read_text(encoding="utf-8")
 bridge = (
     '<script>window.BattleDesktop={desktop:true,platform:"android",'
-    'apiBase:' + json.dumps(API) + ',version:"3.34.3-android"};</script>'
+    'apiBase:' + json.dumps(API) + ',version:"3.34.4-android"};</script>'
     '<script>(function(){function install(){if(window.BattleLAN)return true;'
     'var C=window.Capacitor;if(!C)return false;'
     'var P=(C.Plugins&&C.Plugins.BattleLAN)||(C.registerPlugin&&C.registerPlugin("BattleLAN"));'
