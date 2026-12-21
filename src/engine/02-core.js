@@ -1,11 +1,22 @@
 /* ===== src/engine/02-core.js · Game 构造、放置/开局/自动布阵、攻击与侦察范围几何 ===== */
-  function Game(cols, rows) {
+  function Game(cols, rows, terrainSeedA, terrainSeedB, terrainOptsA, terrainOptsB) {
     this.cols = cols || COLS; this.rows = rows || ROWS;
-    this.players = { A: newPlayer(this.cols, this.rows), B: newPlayer(this.cols, this.rows) };
+    if (terrainSeedA === undefined) { terrainSeedA = 'default-A|' + this.cols + 'x' + this.rows; terrainSeedB = 'default-B|' + this.cols + 'x' + this.rows; }
+    else if (terrainSeedB === undefined) terrainSeedB = terrainSeedA;
+    if (terrainOptsB === undefined) terrainOptsB = terrainOptsA;
+    this.terrainSides = { A: terrainBuildSide(this.cols, this.rows, terrainSeedA, terrainOptsA), B: terrainBuildSide(this.cols, this.rows, terrainSeedB, terrainOptsB) };
+    this.players = { A: newPlayer(this.cols, this.rows, this.terrainSides.A), B: newPlayer(this.cols, this.rows, this.terrainSides.B) };
     this.round = 1; this.turn = 'A'; this.winner = null; this.pending = []; this.log = [];
     this.reaction = null; this.winReason = null; this.idleLimit = 0;
     this.started = false; this.uid = 0;
+    this._oceanFailRound = 0; this._oceanRestRollRound = 0; this._terrainIntroLogged = false;
   }
+  Game.prototype.setTerrainSide = function (side, rawSeed, options) {
+    var td = terrainBuildSide(this.cols, this.rows, rawSeed, options);
+    this.terrainSides[side] = td;
+    if (this.players && this.players[side]) this.players[side].board.applyTerrainSide(td);
+    return td;
+  };
 
   Game.prototype.err = function (m) { return { ok: false, error: m }; };
   Game.prototype.inB = function (x, y) { return x >= 0 && x < this.cols && y >= 0 && y < this.rows; };
@@ -27,7 +38,7 @@
     var rot = a ? (a.rot || 0) : 0, x = a ? a.x : 0, y = a ? a.y : 0;
     if (typeof x !== 'number' || typeof y !== 'number') return this.err('位置无效');
     var u = makeUnit(pid + '-transport', 'transport', rot, x, y);
-    if (!P.board.canPlace(u.cells)) return this.err('位置放不下');
+    if (!P.board.canPlace(u.cells, u.key)) return this.err('位置放不下');
     P.board.add(u);
     P.transportPending = false; P.transportDone = true;
     P.k = Math.max(P.k, roundK(P));
@@ -41,7 +52,7 @@
     if (!UNITS[keyName]) return this.err('未知单位');
     var id = pid + '-' + (++this.uid);
     var u = makeUnit(id, keyName, rotation, ax, ay);
-    if (!this.players[pid].board.canPlace(u.cells)) return this.err('放不下');
+    if (!this.players[pid].board.canPlace(u.cells, keyName)) return this.err('放不下');
     this.players[pid].board.add(u);
     return { ok: true, unit: u };
   };
@@ -58,7 +69,7 @@
           var rot = [0, 90, 180, 270][Math.floor(Math.random() * 4)];
           var ax = Math.floor(Math.random() * self.cols), ay = Math.floor(Math.random() * self.rows);
           var u = makeUnit(pid + '-' + (++self.uid), key, rot, ax, ay);
-          if (board.canPlace(u.cells)) { board.add(u); done = true; }
+          if (board.canPlace(u.cells, key)) { board.add(u); done = true; }
         }
       }
     });
@@ -71,11 +82,15 @@
     this.round = 1; this.turn = 'A'; this.winner = null; this.pending = [];
     this.players.A.k = K_PER_ROUND; this.players.B.k = K_PER_ROUND;
     this.players.A.kPenaltyNext = 0; this.players.B.kPenaltyNext = 0;
+    this.players.A.kPenaltyCity = false; this.players.B.kPenaltyCity = false;
+    this.players.A.repairBlocked = new Set(); this.players.B.repairBlocked = new Set();
     this.players.A.acted = new Set(); this.players.B.acted = new Set();
     this.players.A.idleCount = 0; this.players.B.idleCount = 0;
     this.players.A.turnActive = false; this.players.B.turnActive = false;
     this.winReason = null; this.idleLimit = 0;
+    this._oceanFailRound = 0; this._oceanRestRollRound = 0; this._terrainIntroLogged = false;
     this.addLog('战斗开始。你只有 2K，先侦察还是先盲炸？', 'round');
+    terrainRollWeather(this);
   };
 
   Game.prototype.attackCells = function (u, x, y, dir) {

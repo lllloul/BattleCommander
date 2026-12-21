@@ -205,6 +205,7 @@
     });
   }
   function repairCost(P, target) { return repairTruckCover(P, target) ? 1 : 2; }
+  function repairBlockedAt(P, x, y) { return !!(P && P.repairBlocked && P.repairBlocked.has(ck(x, y))); }
   function wingCells(u) { var f = u && WING_FRAC[u.key]; return f ? u.cells.filter(function (c) { return c.frac === f; }) : []; }
 
   function snapBoard(board) {
@@ -214,12 +215,361 @@
     });
   }
 
+  // ---------------------------------------------------------------- terrain v2 (per-side seeds/options)
+  // 每方各有种子与地形开关：城市/雷暴区/强风带/山地/海洋。none=该方无地形。
+  var TERRAIN_KINDS = ['city','thunder','wind','mountain','ocean','forest'];
+  var TERRAIN = {
+    thunderChance:0.35, windChance:0.15, thunderSize:3, windLength:6, thunderAttackCost:1, thunderActionCost:1,
+    mountainMinSize:3, mountainMaxSize:6, mountainMaxSmall:1, mountainMaxMedium:1, mountainMaxLarge:2,
+    oceanMaxAreaRatio:2/3, forestMaxCells:64, forestSpreadChance:1/3, forestSpreadNeighborChance:1/3,
+    oceanAttackFailChance:0.03, oceanUnitRestChance:0.03
+  };
+  function terrainHashString(str){
+    var h=2166136261>>>0; str=String(str);
+    for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
+    return h>>>0;
+  }
+  function terrainSeedText(raw){ return raw==null?'':String(raw).trim(); }
+  function terrainIsNone(raw){ return terrainSeedText(raw).toLowerCase()==='none'; }
+  function terrainSeedValue(raw,cols,rows){
+    var s=terrainSeedText(raw);
+    if(!s)return terrainHashString('bc4-default|'+cols+'x'+rows);
+    if(/^\d{1,10}$/.test(s))return Number(s)>>>0;
+    return terrainHashString(s);
+  }
+  function terrainRng(seed){
+    var a=seed>>>0;
+    return function(){a|=0;a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
+  }
+  function terrainDefaultOptions(){ return {city:true,thunder:true,wind:true,mountain:true,ocean:true,forest:true}; }
+  function terrainNormalizeOptions(raw){
+    var d=terrainDefaultOptions();
+    if(raw&&typeof raw==='object')for(var i=0;i<TERRAIN_KINDS.length;i++){var k=TERRAIN_KINDS[i];if(Object.prototype.hasOwnProperty.call(raw,k))d[k]=!!raw[k];}
+    return d;
+  }
+  function terrainOffTutorial(){
+    try{var st=global.__DBG&&global.__DBG.S;return !!(st&&st.mode==='tutorial')}catch(e){return false}
+  }
+  function terrainSide(g,side){ return g&&g.terrainSides&&g.terrainSides[side]?g.terrainSides[side]:null; }
+  function terrainHas(g,kind,x,y,side){
+    var td=terrainSide(g,side||'A'); if(!td||!td.sets||!td.sets[kind])return false;
+    return !!td.sets[kind][ck(x,y)];
+  }
+  function terrainTargetIn(g,kind,cells,side){
+    side=side||'A';
+    if(!g||!g.terrainSides)return false;
+    for(var i=0;i<cells.length;i++)if(terrainHas(g,kind,cells[i][0],cells[i][1],side))return true;
+    return false;
+  }
+  function terrainUnitIn(g,kind,u,side){
+    side=side||'A';
+    if(!u||!u.cells)return false;
+    for(var i=0;i<u.cells.length;i++)if(terrainHas(g,kind,u.cells[i].x,u.cells[i].y,side))return true;
+    return false;
+  }
+  function terrainBoundaryCount(g,u,kind,side){
+    if(!u||!u.cells)return 0;
+    var n=0; for(var i=0;i<u.cells.length;i++)if(!terrainHas(g,kind,u.cells[i].x,u.cells[i].y,side))n++;
+    return n;
+  }
+  function terrainFreeFighterAlive(g,pid){
+    var us=g.players[pid].board.units;
+    for(var i=0;i<us.length;i++)if(us[i].alive&&us[i].key==='fighter'&&us[i].noActRound!==g.round&&!terrainUnitIn(g,'wind',us[i],pid))return true;
+    return false;
+  }
+  function terrainActionCost(g,u,side){ return terrainUnitIn(g,'thunder',u,side||'A')?TERRAIN.thunderActionCost:0; }
+  function terrainAttackCost(g,u,cells,side){
+    var extra=0, defender=other(side||'A');
+    if(terrainTargetIn(g,'thunder',cells,defender))extra+=TERRAIN.thunderAttackCost;
+    if(terrainUnitIn(g,'thunder',u,side||'A'))extra+=TERRAIN.thunderActionCost;
+    return extra;
+  }
+  function terrainCityHit(g,cells,side){ return terrainTargetIn(g,'city',cells,side); }
+  function terrainMountainHit(g,cells,side){ return terrainTargetIn(g,'mountain',cells,side); }
+  function terrainOceanHit(g,cells,side){ return terrainTargetIn(g,'ocean',cells,side); }
+  function terrainBoxText(cells){
+    if(!cells||!cells.length)return '';
+    var x0=cells[0][0],x1=x0,y0=cells[0][1],y1=y0;
+    for(var i=1;i<cells.length;i++){x0=Math.min(x0,cells[i][0]);x1=Math.max(x1,cells[i][0]);y0=Math.min(y0,cells[i][1]);y1=Math.max(y1,cells[i][1]);}
+    return '('+x0+','+y0+') - ('+x1+','+y1+')';
+  }
+  function terrainListToSet(list){var set={};for(var i=0;i<list.length;i++)set[ck(list[i][0],list[i][1])]=1;return set;}
+  function terrainGenerateCityGroups(cols,rows,seed){
+    if(cols<2||rows<2)return [];
+    var rng=terrainRng(terrainHashString(seed+'|city'));
+    var want=Math.max(2,Math.min(8,Math.ceil(cols*rows/800))),used={},groups=[];
+    var gx=Math.ceil(Math.sqrt(want)),gy=Math.ceil(want/gx),ids=[];
+    for(var gi=0;gi<gx*gy;gi++)ids.push(gi);
+    for(var sh=ids.length-1;sh>0;sh--){var sj=Math.floor(rng()*(sh+1)),tmp=ids[sh];ids[sh]=ids[sj];ids[sj]=tmp}
+    for(var si=0;si<ids.length&&groups.length<want;si++){
+      var i=ids[si]%gx,j=Math.floor(ids[si]/gx),sx0=Math.floor(i*cols/gx),sx1=Math.floor((i+1)*cols/gx),sy0=Math.floor(j*rows/gy),sy1=Math.floor((j+1)*rows/gy);
+      if(sx1-sx0<2||sy1-sy0<2)continue;
+      var placed=false;
+      for(var a=0;a<300&&!placed;a++){
+        var x=sx0+Math.floor(rng()*(sx1-sx0-1)),y=sy0+Math.floor(rng()*(sy1-sy0-1));
+        var cells=[[x,y],[x+1,y],[x,y+1],[x+1,y+1]],ok=true;
+        for(var k=0;k<cells.length;k++)if(used[ck(cells[k][0],cells[k][1])]){ok=false;break}
+        if(ok){var cx=x+.5,cy=y+.5;for(var q=0;q<groups.length;q++){var pcx=groups[q][0][0]+.5,pcy=groups[q][0][1]+.5;if(Math.abs(cx-pcx)<3&&Math.abs(cy-pcy)<3){ok=false;break}}}
+        if(!ok)continue;
+        for(var k2=0;k2<cells.length;k2++)used[ck(cells[k2][0],cells[k2][1])]=1;
+        groups.push(cells);placed=true;
+      }
+    }
+    return groups;
+  }
+  function terrainGrowMountainShape(rng,w,h){
+    var start=[Math.floor(rng()*w),Math.floor(rng()*h)];
+    var target=Math.max(4,Math.min(w*h,Math.round(w*h*(0.55+rng()*0.4))));
+    var queued={},list=[],front=[];
+    function add(x,y){if(x<0||y<0||x>=w||y>=h)return;var k=ck(x,y);if(queued[k])return;queued[k]=1;front.push([x,y])}
+    queued[ck(start[0],start[1])]=1;list.push(start);add(start[0]+1,start[1]);add(start[0]-1,start[1]);add(start[0],start[1]+1);add(start[0],start[1]-1);
+    while(list.length<target&&front.length){
+      var i=Math.floor(rng()*front.length),p=front[i];front[i]=front[front.length-1];front.pop();
+      list.push(p);add(p[0]+1,p[1]);add(p[0]-1,p[1]);add(p[0],p[1]+1);add(p[0],p[1]-1);
+    }
+    return list;
+  }
+  function terrainGenerateMountainGroups(cols,rows,seed,occupied){
+    var rng=terrainRng(terrainHashString(seed+'|mountain'));
+    var limit=(cols*rows>=3000)?TERRAIN.mountainMaxLarge:((cols*rows>=1500)?TERRAIN.mountainMaxMedium:TERRAIN.mountainMaxSmall);
+    var used={},groups=[];for(var z in occupied)used[z]=1;
+    var maxW=Math.min(TERRAIN.mountainMaxSize,cols),maxH=Math.min(TERRAIN.mountainMaxSize,rows);
+    for(var m=0;m<limit;m++){
+      var placed=false;
+      for(var a=0;a<700&&!placed;a++){
+        var minW=Math.min(TERRAIN.mountainMinSize,maxW),minH=Math.min(TERRAIN.mountainMinSize,maxH);
+        var w=minW+Math.floor(rng()*(maxW-minW+1)),h=minH+Math.floor(rng()*(maxH-minH+1));
+        if(w<1||h<1)break;
+        var shape=terrainGrowMountainShape(rng,w,h);
+        var ox=Math.floor(rng()*(cols-w+1)),oy=Math.floor(rng()*(rows-h+1)),clash=false,glob=[];
+        for(var i=0;i<shape.length;i++){var gx=ox+shape[i][0],gy=oy+shape[i][1];if(used[ck(gx,gy)]){clash=true;break}glob.push([gx,gy])}
+        if(clash)continue;
+        for(var j=0;j<glob.length;j++)used[ck(glob[j][0],glob[j][1])]=1;
+        groups.push(glob);placed=true;
+      }
+      if(!placed)break;
+    }
+    return groups;
+  }
+  function terrainGenerateOcean(cols,rows,seed,occupied){
+    var rng=terrainRng(terrainHashString(seed+'|ocean'));
+    var area=cols*rows,cap=Math.floor(area*TERRAIN.oceanMaxAreaRatio);
+    var target=Math.floor(rng()*(cap+1));
+    if(target>cap)target=cap;
+    var free=area;for(var z in occupied)free--;
+    if(target>free)target=free;
+    if(target<1)return [];
+    var starts=[];
+    for(var x=0;x<cols;x++){if(!occupied[ck(x,0)])starts.push([x,0]);if(rows>1&&!occupied[ck(x,rows-1)])starts.push([x,rows-1])}
+    for(var y=1;y<rows-1;y++){if(!occupied[ck(0,y)])starts.push([0,y]);if(cols>1&&!occupied[ck(cols-1,y)])starts.push([cols-1,y])}
+    if(!starts.length){for(var yy=0;yy<rows;yy++)for(var xx=0;xx<cols;xx++)if(!occupied[ck(xx,yy)])starts.push([xx,yy]);}
+    if(!starts.length)return [];
+    var s=starts[Math.floor(rng()*starts.length)],seen={},front=[],ocean=[];
+    function add(x,y){if(x<0||y<0||x>=cols||y>=rows||occupied[ck(x,y)]||seen[ck(x,y)])return;seen[ck(x,y)]=1;front.push([x,y])}
+    seen[ck(s[0],s[1])]=1;ocean.push(s);add(s[0]+1,s[1]);add(s[0]-1,s[1]);add(s[0],s[1]+1);add(s[0],s[1]-1);
+    while(ocean.length<target&&front.length){var idx=Math.floor(rng()*front.length),p=front[idx];front[idx]=front[front.length-1];front.pop();ocean.push(p);add(p[0]+1,p[1]);add(p[0]-1,p[1]);add(p[0],p[1]+1);add(p[0],p[1]-1)}
+    return ocean;
+  }
+  function terrainGenerateForest(cols,rows,seed,occupied){
+    var rng=terrainRng(terrainHashString(seed+'|forest'));
+    var wantBlocks=1+Math.floor(rng()*3), total=Math.min(TERRAIN.forestMaxCells,32+Math.floor(rng()*33));
+    var free=cols*rows;for(var z in occupied)free--;
+    if(total>free)total=free;
+    if(total<1)return {groups:[],list:[]};
+    var blocks=Math.min(wantBlocks,total),remaining=total,groups=[],used={},list=[],dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(var b=0;b<blocks;b++){
+      var left=blocks-b,target=Math.max(1,Math.floor(remaining/left));
+      var avoid={};for(var k in occupied)avoid[k]=1;for(var k2 in used)avoid[k2]=1;
+      for(var ku in used){var uq=parseKey(ku);for(var ud=0;ud<4;ud++){var unk=ck(uq[0]+dirs[ud][0],uq[1]+dirs[ud][1]);if(!used[unk])avoid[unk]=1}}
+      var comps=[],compSeen={};
+      for(var sy=0;sy<rows;sy++)for(var sx=0;sx<cols;sx++){
+        var sk=ck(sx,sy);if(avoid[sk]||compSeen[sk])continue;
+        var compQ=[[sx,sy]],comp=[];compSeen[sk]=1;
+        for(var ch=0;ch<compQ.length;ch++){var cp=compQ[ch];comp.push(cp);for(var cd=0;cd<4;cd++){var cx=cp[0]+dirs[cd][0],cy=cp[1]+dirs[cd][1],ckx=ck(cx,cy);if(cx>=0&&cy>=0&&cx<cols&&cy<rows&&!avoid[ckx]&&!compSeen[ckx]){compSeen[ckx]=1;compQ.push([cx,cy])}}}
+        comps.push(comp);
+      }
+      if(!comps.length)break;
+      var valid=comps.filter(function(cp){return cp.length>=target});
+      if(!valid.length){var longest=0;for(var ci=0;ci<comps.length;ci++)if(comps[ci].length>longest)longest=comps[ci].length;target=longest;valid=comps.filter(function(cp){return cp.length===longest})}
+      var chosenComp=valid[Math.floor(rng()*valid.length)],startCell=chosenComp[Math.floor(rng()*chosenComp.length)];
+      var seen={},front=[],g=[];seen[ck(startCell[0],startCell[1])]=1;g.push(startCell);
+      for(var d0=0;d0<4;d0++){var ax=startCell[0]+dirs[d0][0],ay=startCell[1]+dirs[d0][1],akk=ck(ax,ay);if(ax>=0&&ay>=0&&ax<cols&&ay<rows&&!avoid[akk]&&!seen[akk]){seen[akk]=1;front.push([ax,ay])}}
+      while(g.length<target&&front.length){var idx=Math.floor(rng()*front.length),p=front[idx];front[idx]=front[front.length-1];front.pop();g.push(p);for(var d1=0;d1<4;d1++){var nx=p[0]+dirs[d1][0],ny=p[1]+dirs[d1][1],nk=ck(nx,ny);if(nx>=0&&ny>=0&&nx<cols&&ny<rows&&!avoid[nk]&&!seen[nk]){seen[nk]=1;front.push([nx,ny])}}}
+      for(var gi=0;gi<g.length;gi++){used[ck(g[gi][0],g[gi][1])]=1;list.push(g[gi])}
+      groups.push(g);remaining-=g.length;
+      if(remaining<=0)break;
+    }
+    return {groups:groups,list:list};
+  }
+  function terrainBuildSide(cols,rows,rawSeed,rawOptions){
+    var text=terrainSeedText(rawSeed),empty=terrainIsNone(text),opt=terrainNormalizeOptions(rawOptions);
+    var td={rawSeed:text,seed:terrainSeedValue(text,cols,rows),empty:empty,options:opt,cities:[],cityGroups:[],mountains:[],mountainGroups:[],ocean:[],thunder:[],wind:[],forest:[],forestGroups:[],forestBlind:{},forestBurnAt:{},sets:{city:{},thunder:{},wind:{},mountain:{},ocean:{},forest:{}},staticSet:{},round:1};
+    if(empty||terrainOffTutorial())return td;
+    var occupied={};
+    if(opt.city){td.cityGroups=terrainGenerateCityGroups(cols,rows,td.seed);for(var i=0;i<td.cityGroups.length;i++)for(var j=0;j<td.cityGroups[i].length;j++){var c=td.cityGroups[i][j];td.cities.push(c);occupied[ck(c[0],c[1])]=1}}
+    if(opt.mountain){td.mountainGroups=terrainGenerateMountainGroups(cols,rows,td.seed,occupied);for(var a=0;a<td.mountainGroups.length;a++)for(var b=0;b<td.mountainGroups[a].length;b++){var mc=td.mountainGroups[a][b];td.mountains.push(mc);occupied[ck(mc[0],mc[1])]=1}}
+    if(opt.ocean){td.ocean=terrainGenerateOcean(cols,rows,td.seed,occupied);for(var k=0;k<td.ocean.length;k++)occupied[ck(td.ocean[k][0],td.ocean[k][1])]=1}
+    if(opt.forest){var fr=terrainGenerateForest(cols,rows,td.seed,occupied);td.forestGroups=fr.groups;td.forest=fr.list;for(var fi=0;fi<td.forest.length;fi++)occupied[ck(td.forest[fi][0],td.forest[fi][1])]=1}
+    td.sets.city=terrainListToSet(td.cities);td.sets.mountain=terrainListToSet(td.mountains);td.sets.ocean=terrainListToSet(td.ocean);td.sets.forest=terrainListToSet(td.forest);
+    for(var ss in occupied)td.staticSet[ss]=1;
+    return td;
+  }
+  function terrainLogBoth(g,side,text,kind){
+    g.addLog((side==='A'?'我方地形：':'敌方地形：')+text,kind||'round','A');
+    g.addLog((side==='B'?'我方地形：':'敌方地形：')+text,kind||'round','B');
+  }
+  function terrainLogInitial(g){
+    if(g._terrainIntroLogged)return;
+    g._terrainIntroLogged=true;
+    for(var si=0;si<2;si++){var side=si===0?'A':'B',td=terrainSide(g,side);
+      if(td.empty){terrainLogBoth(g,side,'种子 none · 本图不生成任何地形','round');continue}
+      terrainLogBoth(g,side,'种子 '+td.rawSeed+' · 城市 '+(td.options.city?td.cityGroups.length+'处'+td.cities.length+'格':'关')+' · 山地 '+(td.options.mountain?td.mountainGroups.length+'处'+td.mountains.length+'格':'关')+' · 海洋 '+(td.options.ocean?td.ocean.length+'格（≤2/3）':'关')+' · 森林 '+(td.options.forest?td.forestGroups.length+'块'+td.forest.length+'格':'关'),'round');
+    }
+  }
+  function terrainRollSideWeather(g,side){
+    var td=terrainSide(g,side);if(!td)return;
+    td.round=g.round;td.thunder=[];td.wind=[];td.sets.thunder={};td.sets.wind={};
+    if(td.empty||terrainOffTutorial())return;
+    var blocked={};for(var z in td.staticSet)blocked[z]=1;
+    var ts=TERRAIN.thunderSize;
+    if(td.options.thunder&&g.cols>=ts&&g.rows>=ts){
+      var rng=terrainRng(terrainHashString(td.seed+'|thunder|'+g.round));
+      if(rng()<TERRAIN.thunderChance){var maxX=g.cols-ts,maxY=g.rows-ts;
+        for(var a=0;a<400;a++){
+          var x=Math.floor(rng()*(maxX+1)),y=Math.floor(rng()*(maxY+1)),cells=[],ok=true;
+          for(var dy=0;dy<ts&&ok;dy++)for(var dx=0;dx<ts;dx++){var k=ck(x+dx,y+dy);if(blocked[k]){ok=false;break}cells.push([x+dx,y+dy])}
+          if(ok){td.thunder=cells;for(var b=0;b<cells.length;b++)blocked[ck(cells[b][0],cells[b][1])]=1;break}
+        }
+      }
+    }
+    var wl=Math.min(TERRAIN.windLength,g.cols,g.rows);
+    if(td.options.wind&&wl>=2){
+      var rng2=terrainRng(terrainHashString(td.seed+'|wind|'+g.round));
+      if(rng2()<TERRAIN.windChance){
+        for(var t=0;t<400;t++){
+          var horiz=rng2()<.5,wc=[],wok=true;
+          if(horiz){var wx=Math.floor(rng2()*(g.cols-wl+1)),wy=Math.floor(rng2()*g.rows);for(var q=0;q<wl;q++)wc.push([wx+q,wy])}
+          else{var wy2=Math.floor(rng2()*(g.rows-wl+1)),wx2=Math.floor(rng2()*g.cols);for(var q2=0;q2<wl;q2++)wc.push([wx2,wy2+q2])}
+          for(var q3=0;q3<wc.length;q3++)if(blocked[ck(wc[q3][0],wc[q3][1])]){wok=false;break}
+          if(wok){td.wind=wc;break}
+        }
+      }
+    }
+  }
+  function terrainRollOceanRest(g){
+    if(terrainOffTutorial()||g._oceanRestRollRound===g.round)return;
+    g._oceanRestRollRound=g.round;
+    var pool=[];
+    ['A','B'].forEach(function(side){
+      var td=terrainSide(g,side);if(td.empty||!td.ocean.length)return;
+      g.players[side].board.units.forEach(function(u){
+        if(!u.alive||u.noActRound===g.round)return;
+        if(terrainBoundaryCount(g,u,'ocean',side)<=2)pool.push({u:u,side:side});
+      });
+    });
+    if(!pool.length)return;
+    if(Math.random()>=TERRAIN.oceanUnitRestChance)return;
+    var pick=pool[Math.floor(Math.random()*pool.length)];pick.u.noActRound=g.round;
+  }
+  function terrainOceanAttackFails(g,pid,cells){
+    if(g._oceanFailRound===g.round)return false;
+    if(!terrainTargetIn(g,'ocean',cells,other(pid)))return false;
+    if(Math.random()>=TERRAIN.oceanAttackFailChance)return false;
+    g._oceanFailRound=g.round;return true;
+  }
+  function terrainForestBlindActive(g,side,x,y){
+    var td=terrainSide(g,side);if(!td||!td.forestBlind)return false;
+    var until=td.forestBlind[ck(x,y)]||0;return g.round<=until;
+  }
+  function terrainForestAfterAttack(g,pid,cells,damagedKeys){
+    var side=other(pid),td=terrainSide(g,side);if(!td||!td.sets.forest)return;
+    var inAttack={},forested=[],i;
+    for(i=0;i<cells.length;i++){var k=ck(cells[i][0],cells[i][1]);inAttack[k]=1;if(td.sets.forest[k])forested.push(cells[i])}
+    if(!forested.length)return;
+    if(damagedKeys)for(var d=0;d<damagedKeys.length;d++)if(td.sets.forest[damagedKeys[d]])td.forestBlind[damagedKeys[d]]=Math.max(td.forestBlind[damagedKeys[d]]||0,g.round+1);
+    var around={},aroundList=[],dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(i=0;i<forested.length;i++)for(var di=0;di<4;di++){var nx=forested[i][0]+dirs[di][0],ny=forested[i][1]+dirs[di][1],nk=ck(nx,ny);if(!g.inB(nx,ny)||inAttack[nk]||around[nk])continue;around[nk]=1;aroundList.push([nx,ny])}
+    var spread=false,affected=[],spreadHits=0,destroyedNames=[],planeKills=0;
+    if(aroundList.length&&Math.random()<TERRAIN.forestSpreadChance){
+      spread=true;
+      for(i=0;i<aroundList.length;i++){
+        if(Math.random()>=TERRAIN.forestSpreadNeighborChance)continue;
+        var ax=aroundList[i][0],ay=aroundList[i][1],ak=ck(ax,ay),r=g.players[side].board.hit(ax,ay);
+        affected.push(ak);g.players[side].attackedBy.add(ak);g.players[pid].know.attacked.add(ak);
+        if(r.damaged){spreadHits++;if(td.sets.forest[ak])td.forestBlind[ak]=Math.max(td.forestBlind[ak]||0,g.round+1)}
+        if(r.destroyed&&r.unit){destroyedNames.push(r.unit.name);if(r.unit.key!=='decoy'&&r.unit.key!=='balloon')planeKills++}
+      }
+      g.addLog('森林火势向周围扩散，波及 '+affected.length+' 个相邻格','attack');
+      if(spreadHits)g.addLog('你被森林火势命中 '+spreadHits+' 格','hit',other(pid));
+      destroyedNames.forEach(function(n){g.addLog('森林火势击毁：'+n,'destroy',other(pid))});
+      if(planeKills)g.addLog('森林火势击毁敌方 '+planeKills+' 架（类型未知）','destroy',pid);
+    }
+    var burn={};for(i=0;i<forested.length;i++)burn[ck(forested[i][0],forested[i][1])]=1;
+    for(i=0;i<affected.length;i++)if(td.sets.forest[affected[i]])burn[affected[i]]=1;
+    var newly=0;
+    for(var bk in burn){if(!td.sets.forest[bk])continue;var due=g.round+1;if(!td.forestBurnAt[bk]||due<td.forestBurnAt[bk]){td.forestBurnAt[bk]=due;newly++}}
+    if(newly)g.addLog('森林被烧：'+newly+' 格将在下回合开始时消失','info');
+  }
+  function terrainForestRefreshGroups(td){
+    td.sets.forest=terrainListToSet(td.forest);td.staticSet={};
+    ['city','mountain','ocean','forest'].forEach(function(k){for(var key in td.sets[k])td.staticSet[key]=1});
+    var dirs=[[1,0],[-1,0],[0,1],[0,-1]],seen={},groups=[],set=td.sets.forest;
+    for(var i=0;i<td.forest.length;i++){var start=td.forest[i],sk=ck(start[0],start[1]);if(seen[sk])continue;seen[sk]=1;var q=[start],glist=[];for(var h=0;h<q.length;h++){var p=q[h];glist.push(p);for(var d=0;d<4;d++){var qx=p[0]+dirs[d][0],qy=p[1]+dirs[d][1],qk=ck(qx,qy);if(set[qk]&&!seen[qk]){seen[qk]=1;q.push([qx,qy])}}}groups.push(glist)}
+    td.forestGroups=groups;
+  }
+  function terrainApplyForestBurns(g){
+    ['A','B'].forEach(function(side){
+      var td=terrainSide(g,side);if(!td||!td.forestBurnAt)return;
+      var due={},any=false;for(var k in td.forestBurnAt)if(g.round>=td.forestBurnAt[k]){due[k]=1;any=true}
+      if(!any)return;
+      var before=td.forest.length;
+      td.forest=td.forest.filter(function(c){return !due[ck(c[0],c[1])]});
+      for(var k2 in due)delete td.forestBurnAt[k2];
+      if(td.forest.length===before)return;
+      terrainForestRefreshGroups(td);
+      terrainLogBoth(g,side,'森林被烧毁：'+(before-td.forest.length)+' 格消失','info');
+    });
+  }
+  function terrainRollWeather(g){
+    if(terrainOffTutorial())return;
+    terrainApplyForestBurns(g);
+    terrainRollSideWeather(g,'A');terrainRollSideWeather(g,'B');
+    terrainRollOceanRest(g);
+    terrainLogInitial(g);
+    var any=false;
+    ['A','B'].forEach(function(side){
+      var td=terrainSide(g,side);
+      if(td.thunder.length){any=true;terrainLogBoth(g,side,'本回合雷暴区 '+terrainBoxText(td.thunder)+'：攻击落入该区 +1K；区内飞机行动 +1K','warn')}
+      if(td.wind.length){any=true;terrainLogBoth(g,side,'本回合强风带 '+terrainBoxText(td.wind)+'：不可攻击/侦察该区；区内飞机不可行动','warn')}
+    });
+    if(!any)g.addLog('本回合双方均无雷暴区或强风带。','info');
+  }
+  function terrainView(g,side){
+    side=side||'A';var td=terrainSide(g,side);if(!td)return null;
+    function cp(arr){return (arr||[]).map(function(c){return [c[0],c[1]]})}
+    return {cities:cp(td.cities),mountains:cp(td.mountains),ocean:cp(td.ocean),forest:cp(td.forest),thunder:cp(td.thunder),wind:cp(td.wind),round:g.round,
+      seed:td.seed,seedText:td.rawSeed,empty:!!td.empty,options:terrainNormalizeOptions(td.options),side:side,
+      cfg:{thunderChance:TERRAIN.thunderChance,windChance:TERRAIN.windChance,thunderSize:TERRAIN.thunderSize,windLength:TERRAIN.windLength,mountainMaxSize:TERRAIN.mountainMaxSize}};
+  }
+
   // ---------------------------------------------------------------- Board
-  function Board(cols, rows) { this.cols = cols || COLS; this.rows = rows || ROWS; this.units = []; this.grid = new Map(); this.wrecks = []; }
-  Board.prototype.canPlace = function (cells) {
+  function Board(cols, rows, terrainSide) {
+    this.cols = cols || COLS; this.rows = rows || ROWS; this.units = []; this.grid = new Map(); this.wrecks = [];
+    this.applyTerrainSide(terrainSide);
+  }
+  Board.prototype.applyTerrainSide = function (td) {
+    this.terrainSide = td || null;
+    this.cities = td && td.sets ? td.sets.city : {};
+    this.mountains = td && td.sets ? td.sets.mountain : {};
+    this.ocean = td && td.sets ? td.sets.ocean : {};
+  };
+  Board.prototype.canPlace = function (cells, keyName) {
+    var noOcean = keyName === 'repairtruck' || keyName === 'decoy';
     for (var i = 0; i < cells.length; i++) {
-      var c = cells[i];
-      if (c.x < 0 || c.x >= this.cols || c.y < 0 || c.y >= this.rows || this.grid.has(ck(c.x, c.y))) return false;
+      var c = cells[i], key = ck(c.x, c.y);
+      if (c.x < 0 || c.x >= this.cols || c.y < 0 || c.y >= this.rows || this.grid.has(key) || (this.cities && this.cities[key])) return false;
+      if (this.mountains && this.mountains[key] && cells.length !== 1) return false;
+      if (noOcean && this.ocean && this.ocean[key]) return false;
     }
     return true;
   };
@@ -262,11 +612,12 @@
   };
 
   // ---------------------------------------------------------------- Game
-  function newPlayer(cols, rows) {
-    return { board: new Board(cols, rows), k: K_PER_ROUND, acted: new Set(), attackedBy: new Set(),
-      kPenaltyNext: 0,
+  function newPlayer(cols, rows, terrainSide) {
+    return { board: new Board(cols, rows, terrainSide), k: K_PER_ROUND, acted: new Set(), attackedBy: new Set(),
+      kPenaltyNext: 0, kPenaltyCity: false,
       idleCount: 0, turnActive: false,
       transportPending: false, transportDone: false,
       awacsTrig: null, jamZones: [], awacsCounterCdUntil: 0,
+      repairBlocked: new Set(),
       know: { hit: new Set(), miss: new Set(), dmg: new Set(), attacked: new Set(), wrecks: new Set() } };
   }

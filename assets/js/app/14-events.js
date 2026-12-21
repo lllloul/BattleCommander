@@ -40,8 +40,17 @@ function beginLanJoin(){
     toast(text);
   });
 }
+function tryStartRandomMatchHost(){
+  if(Net.role!=='host'||!S.randomMatchActive||S.randomMatchOptionsSent)return;
+  if(!S.guestRandomMatchOptions)return;
+  S.randomMatchFinalOptions=terrainOptionsIntersect(S.randomMatchMyOptions,S.guestRandomMatchOptions);
+  S.randomMatchOptionsSent=true;
+  Net.send({type:'go',terrainOptions:S.randomMatchFinalOptions});
+  startRoster('host');
+}
 function beginMatch(){
   if(loginRequired('请先登录在线账号后再随机匹配'))return;
+  S.randomMatchMyOptions=BG.terrainNormalizeOptions(S.randomMatchMyOptions);
   S.cancelMatch=false;
   lobbyShow('','匹配中…',false);
   (function tryMatch(){
@@ -52,10 +61,11 @@ function beginMatch(){
       Net.room=j.room;Net.role=j.role;S.role=j.role;
       Net.since=0;Net.matchId=j.matchId||'';S.matchId=Net.matchId;
       S.size={c:j.cols||S.size.c,r:j.rows||S.size.r};
-      lobbyShow(j.room,'已匹配 · '+S.size.c+'×'+S.size.r,false);
+      S.randomMatchActive=true;S.randomMatchFinalOptions=null;S.guestRandomMatchOptions=null;S.randomMatchOptionsSent=false;
+      lobbyShow(j.room,'已匹配 · '+S.size.c+'×'+S.size.r+' · 交换地形选项…',false);
       $('lobbyGo').disabled=true;Net.loop();
-      if(j.role==='host'){setTimeout(function(){Net.send({type:'go'});startRoster('host')},900)}
-      else {Net.send({type:'hello'});Net.send({type:'name',name:S.user?S.user.name:''})}
+      Net.send({type:'randomOptions',options:BG.terrainNormalizeOptions(S.randomMatchMyOptions)});
+      if(j.role!=='host'){Net.send({type:'hello'});Net.send({type:'name',name:S.user?S.user.name:''})}
     }).catch(function(){S.cancelMatch=true;toast('匹配服务不可用');show('home')});
   })();
 }
@@ -65,7 +75,7 @@ $('lobbyCancel').onclick=function(){
   if(!Net.lan){try{fetch('/api/match/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({peer:Net.id}),keepalive:true}).catch(function(){})}catch(e){}}
   if(Net.room){try{fetch(Net.endpoint('/api/leave'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:Net.room,peer:Net.id}),keepalive:true}).catch(function(){})}catch(e){}}
   Net.endLan(180);
-  S.mode=null;S.role=null;S.guestHere=false;S.guestLayout=null;S.lobbyBase='';S.counterWait=false;
+  S.mode=null;S.role=null;S.guestHere=false;S.guestLayout=null;S.lobbyBase='';S.counterWait=false;S.hostTerrainOptions=null;S.randomMatchActive=false;S.randomMatchMyOptions=null;S.randomMatchFinalOptions=null;S.guestRandomMatchOptions=null;S.randomMatchOptionsSent=false;
   hideOverlay();
   show('home');renderUserBar();
 };
@@ -94,7 +104,7 @@ $('rGo').onclick=function(){
   saveCurrentMapLineup('player');
   if(S.mode==='ai')saveCurrentMapLineup('ai');
   flushMapLineupSave();
-  startPlacement();
+  if(S.randomMatchActive)beginRandomMatchPlacement();else openTerrainSetup();
 };
 $('rTabP').onclick=function(){S.rTarget='player';renderRoster();try{Sfx.play('toggle')}catch(e){}};
 $('rTabA').onclick=function(){S.rTarget='ai';renderRoster();try{Sfx.play('toggle')}catch(e){}};
@@ -139,7 +149,7 @@ $('pRand').onclick=randomPlace;
 $('pUndo').onclick=undoPlace;
 $('pPick').onclick=togglePlacePanel;
 $('pReset').onclick=function(){
-  S.game=new BG.Game(COLS,ROWS);
+  S.game=newPlacementGame();
   var rem={};Object.keys(S.counts).forEach(function(k){if(S.counts[k]>0)rem[k]=S.counts[k]});
   S.place={remaining:rem,order:[],selKey:null,rot:0,panel:false};S.placePreview=null;closePlacePanel();renderPlace();try{Sfx.play('reset')}catch(e){}
 };
@@ -186,7 +196,7 @@ pc.addEventListener('contextmenu',function(e){
   if(u){cancelPlaced(u.id);return}
   S.placePreview=null;renderPlace();
 });
-function bind(cv,fn){cv.addEventListener('pointerdown',function(e){e.preventDefault();var p=cellAt(cv,e);if(p){S.hover=p;fn(p)}});cv.addEventListener('pointermove',function(e){if(isMobile())return;S.hover=cellAt(cv,e);if(S.view)renderGame()});cv.addEventListener('pointerleave',function(){S.hover=null;if(S.view)renderGame()})}
+function bind(cv,fn){cv.addEventListener('pointerdown',function(e){e.preventDefault();var p=cellAt(cv,e);if(p){S.hover=p;S.hoverSide=cv.id==='ec'?'enemy':'own';fn(p)}});cv.addEventListener('pointermove',function(e){if(isMobile())return;S.hover=cellAt(cv,e);S.hoverSide=S.hover?(cv.id==='ec'?'enemy':'own'):null;if(S.view)renderGame()});cv.addEventListener('pointerleave',function(){S.hover=null;S.hoverSide=null;if(S.view)renderGame()})}
 bind($('oc'),function(p){
   var v=S.view;if(!v)return;
   if(S.tp){
@@ -200,6 +210,7 @@ bind($('oc'),function(p){
   if(S.repair){
     var ru=v.units.filter(function(z){return z.cells.some(function(c){return c.x===p[0]&&c.y===p[1]&&c.hit})})[0];
     if(!ru){toast('这里没有可修理的受损格');return}
+    if(repairBlockedUi(v,p[0],p[1])){toast('被战略轰炸的区域本回合无法修理，其他区域可正常修理');return}
     humanAct({type:'repair',unitId:ru.id,x:p[0],y:p[1]});S.repair=false;renderGame();return
   }
   if(S.jam){
@@ -229,7 +240,7 @@ bind($('ec'),function(p){
   if(S.jam){toast('干扰请点击我方棋盘选择 3×3 中心');return}
   if(!v.canAct){toast(v.turn!==v.you?'还没轮到你':'现在不能操作');return}
   var u=v.units.filter(function(z){return z.id===S.sel})[0];if(!u){toast('先选单位');return}
-  if(!unitReady(u,v)){toast('该单位不能行动');return}
+  if(!unitReady(u,v)){toast(terrainUiUnitIn(v,u,'wind')?'强风带内的飞机不可行动':'该单位不能行动');return}
   if(isMobile()){S.preview=(S.preview&&S.preview[0]===p[0]&&S.preview[1]===p[1])?null:p;renderGame();if(S.preview===null)doTarget(p[0],p[1])}
   else doTarget(p[0],p[1]);
 });

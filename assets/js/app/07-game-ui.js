@@ -3,8 +3,84 @@
 /* game */
 function awacsViewRadius(u){return u.cells.some(function(c){return c.hit&&Math.abs(c.x-u.ax)<=1&&Math.abs(c.y-u.ay)<=1})?2:3}
 function zoneRect(c,cs,ax,ay,r,col){var x0=Math.max(0,ax-r),y0=Math.max(0,ay-r),x1=Math.min(COLS-1,ax+r),y1=Math.min(ROWS-1,ay+r);c.save();c.strokeStyle=col;c.lineWidth=Math.max(1.4,cs*.12);c.setLineDash([cs*.45,cs*.3]);c.strokeRect(x0*cs+1.5,y0*cs+1.5,(x1-x0+1)*cs-3,(y1-y0+1)*cs-3);c.restore()}
+function terrainUiSide(v,side){return v&&v.terrain&&v.terrain[side]?v.terrain[side]:null}
+function terrainUiOther(side){return side==='A'?'B':'A'}
+function terrainUiUnitIn(v,u,kind){
+  if(!v||!u||!u.cells)return false;
+  var t=terrainUiSide(v,v.you)||{},arr=t[kind]||[],i,j;
+  for(i=0;i<u.cells.length;i++)for(j=0;j<arr.length;j++)if(u.cells[i].x===arr[j][0]&&u.cells[i].y===arr[j][1])return true;
+  return false;
+}
+function terrainUiKindAt(v,x,y,side){
+  var t=terrainUiSide(v,side||v.you);if(!t)return '';
+  var kinds=['wind','thunder','ocean','mountain','forest','city'];
+  for(var a=0;a<kinds.length;a++){var arr=t[kinds[a]]||[];for(var i=0;i<arr.length;i++)if(arr[i][0]===x&&arr[i][1]===y)return kinds[a];}
+  return '';
+}
+function repairBlockedUi(v,x,y){
+  if(!v||!v.repairBlocked)return false;
+  for(var i=0;i<v.repairBlocked.length;i++)if(v.repairBlocked[i][0]===x&&v.repairBlocked[i][1]===y)return true;
+  return false;
+}
+function terrainUiRuleText(kind){
+  if(kind==='city')return '城市：不可部署；误炸城市 → 下回合 K−1';
+  if(kind==='thunder')return '雷暴区：攻击落入该区 +1K；区内飞机行动 +1K';
+  if(kind==='wind')return '强风带：不可攻击、侦察该区；区内飞机不可行动';
+  if(kind==='mountain')return '山地：只能部署一格单位；只能由战斗机攻击（其他飞机无效）';
+  if(kind==='ocean')return '海洋：维修车/诱饵不可部署；攻击海洋有小概率失败；机体大部分在海上的单位可能无法行动';
+  if(kind==='forest')return '森林：内部单位受损后一整轮无法被侦察确认；在森林的攻击有1/3概率向四向相邻格扩散；受击森林下回合开始消失';
+  return '';
+}
+function drawTerrain(c,cs,t){
+  if(!t)return;
+  function border(cells,color,width){
+    if(!cells||!cells.length)return;
+    for(var i=0;i<cells.length;i++)stroke(c,cells[i][0],cells[i][1],cs,color,width);
+  }
+  border(t.ocean,'rgba(111,190,218,.9)',Math.max(1,cs*.07));
+  border(t.cities,'#aab3c3',Math.max(1,cs*.07));
+  border(t.mountains,'#d8b986',Math.max(1,cs*.075));
+  border(t.forest,'#7fbf75',Math.max(1,cs*.075));
+  border(t.thunder,'#b999ff',Math.max(1,cs*.07));
+  border(t.wind,'#7fcee2',Math.max(1,cs*.07));
+}
+function renderTerrainHud(v){
+  var tip=$('terrainTip');if(!tip)return;
+  var own=v&&terrainUiSide(v,v.you),foe=v&&terrainUiSide(v,terrainUiOther(v.you));
+  if(!own||!foe){tip.classList.add('hidden');return}
+  function num(n){return isFinite(n)?n:0}
+  function summary(t,label){
+    if(!t)return label+'：未设置';
+    if(t.empty)return label+'：种子 none（无地形）';
+    return label+'：种子 '+escS(String(t.seedText==null?'':t.seedText))+'（城'+num((t.cities||[]).length)+' 山'+num((t.mountains||[]).length)+' 海'+num((t.ocean||[]).length)+' 林'+num((t.forest||[]).length)+'）';
+  }
+  var parts=['<span class="tt-side">'+summary(own,'我方地形')+'</span>','<span class="tt-side">'+summary(foe,'敌方地形')+'</span>'];
+  var any=false;
+  var flags={city:false,thunder:false,wind:false,mountain:false,ocean:false,forest:false};
+  [own,foe].forEach(function(t){if(!t)return;if((t.cities||[]).length)flags.city=true;if((t.thunder||[]).length)flags.thunder=true;if((t.wind||[]).length)flags.wind=true;if((t.mountains||[]).length)flags.mountain=true;if((t.ocean||[]).length)flags.ocean=true;if((t.forest||[]).length)flags.forest=true});
+  if(flags.city)parts.push('<b class="tt-city">城市：不可部署 · 误炸→下回合 K−1</b>');
+  if(flags.thunder)parts.push('<b class="tt-thunder">雷暴区（3×3）：攻入 +1K · 区内飞机行动 +1K</b>');
+  if(flags.wind)parts.push('<b class="tt-wind">强风带（6格）：不可攻击/侦察 · 区内飞机不可行动</b>');
+  if(flags.mountain)parts.push('<b class="tt-mountain">山地：仅单格单位可部署 · 仅战斗机可攻击</b>');
+  if(flags.ocean)parts.push('<b class="tt-ocean">海洋（0~2/3）：维修车/诱饵不可部署 · 攻击可能失败 · 机体大部分在海上的单位可能无法行动</b>');
+  if(flags.forest)parts.push('<b class="tt-forest">森林：受损后一整轮不可被侦察确认 · 森林攻击可能向四向蔓延 · 受击林格下回合消失</b>');
+  if(!flags.city&&!flags.thunder&&!flags.wind&&!flags.mountain&&!flags.ocean&&!flags.forest)parts.push('<span class="tt-none">双方本局均未生成地形</span>');
+  var u=v.units.filter(function(z){return z.id===S.sel})[0];
+  if(u&&terrainUiUnitIn(v,u,'wind'))parts.push('<span class="tt-extra">所选单位在强风带内：不可行动</span>');
+  else if(u&&terrainUiUnitIn(v,u,'thunder'))parts.push('<span class="tt-extra">所选单位在雷暴区：行动 +1K</span>');
+  tip.innerHTML=parts.join('');tip.classList.toggle('hidden',!parts.length);
+  tip.title='双方各自输入地图种子并分别开关地形；种子 none 时不生成任何地形。城市按种子分散成2×2块、不可部署，误炸城市使下回合K−1。雷暴区每回合按种子判定生成3×3、强风带每回合按种子判定生成1×6，回合结束消失。山地按种子生成且所有格四向相连，每处≤6×6；小/中图最多1处，大图最多2处；只能部署一格单位，只能由战斗机攻击。海洋按种子在0到2/3之间随机面积（可为0），生成时为一个四向相连的整体；除维修车和诱饵外可部署；攻击到海洋有3%概率整次失败（每回合最多1次，不提示原因）；机体大部分在海上的单位（所有格都在海面或最多2格不在海面）时，每回合有3%概率整回合无法行动（每回合最多1个）。森林按种子生成最多64格（1–3个四向连通大块）：里面的单位受损后一整轮不能被侦察确认；在森林的攻击有1/3概率向四向相邻格扩散，每个相邻格独立1/3受伤害；被攻击位置与扩散命中的森林在下一回合开始时消失。';
+  function titleFor(side){
+    if(!S.hover)return '';
+    var kind=terrainUiKindAt(v,S.hover[0],S.hover[1],side);if(!kind)return '';
+    return (side===v.you?'我方地形 · ':'敌方地形 · ')+terrainUiRuleText(kind);
+  }
+  var hs=S.hoverSide==='enemy'?terrainUiOther(v.you):v.you;
+  $('oc').title=S.hover?titleFor(v.you):'';$('ec').title=S.hover?titleFor(terrainUiOther(v.you)):'';tip.dataset.hoverSide=hs||'';
+}
 function drawOwn(c,cs,v){
   grid(c,cs);
+  drawTerrain(c,cs,terrainUiSide(v,v.you));
   (v.myAttacked||[]).forEach(function(a){var x=a[0],y=a[1];c.strokeStyle='rgba(255,120,120,.85)';c.lineWidth=Math.max(1,cs*.07);c.strokeRect(x*cs+cs*.2,y*cs+cs*.2,cs*.6,cs*.6)});
   (v.wrecks||[]).forEach(function(w){w.forEach(function(cl){fill(c,cl.x,cl.y,cs,'#565b63',.9);stroke(c,cl.x,cl.y,cs,'#7c838d',1)})});
 v.units.forEach(function(u){u.cells.forEach(function(cl){fill(c,cl.x,cl.y,cs,color(u.key),u.acted?.42:.92);if(cl.hit){fill(c,cl.x,cl.y,cs,'#c21f1f',.55);c.fillStyle='#ff7070';c.beginPath();c.arc(cl.x*cs+cs/2,cl.y*cs+cs/2,Math.max(1.1,cs*.16),0,7);c.fill()}if(cl.core){c.fillStyle='#ffd24a';c.beginPath();c.arc(cl.x*cs+cs/2,cl.y*cs+cs/2,Math.max(1.1,cs*.1),0,7);c.fill()}if(cl.center){c.strokeStyle='#eef6ff';c.lineWidth=Math.max(1,cs*.1);c.beginPath();c.arc(cl.x*cs+cs/2,cl.y*cs+cs/2,Math.max(1.5,cs*.22),0,7);c.stroke();c.fillStyle='#eef6ff';c.beginPath();c.arc(cl.x*cs+cs/2,cl.y*cs+cs/2,Math.max(.7,cs*.08),0,7);c.fill()}});if(S.sel===u.id)u.cells.forEach(function(cl){stroke(c,cl.x,cl.y,cs,'#ffd24a',2)})});if(S.move){var du=v.units.filter(function(z){return z.id===S.sel})[0];
@@ -19,7 +95,7 @@ v.units.forEach(function(u){u.cells.forEach(function(cl){fill(c,cl.x,cl.y,cs,col
   (v.jamZones||[]).forEach(function(z){z.cells.forEach(function(cl){fill(c,cl[0],cl[1],cs,'rgba(90,155,216,.26)',1);stroke(c,cl[0],cl[1],cs,'#5a9bd8',2)})});
   var suA=v.units.filter(function(z){return z.id===S.sel})[0];
   if(suA&&suA.key==='awacs')zoneRect(c,cs,suA.ax,suA.ay,awacsViewRadius(suA),'#e0a83c');
-  if(S.repair){v.units.forEach(function(x){if(x.key==='repairtruck')zoneRect(c,cs,x.ax,x.ay,3,'#c9a45c');x.cells.forEach(function(cl){if(cl.hit)stroke(c,cl.x,cl.y,cs,x.repairK===1?'#7fd6c2':'#ffd24a',2)})})}
+  if(S.repair){v.units.forEach(function(x){if(x.key==='repairtruck')zoneRect(c,cs,x.ax,x.ay,3,'#c9a45c');x.cells.forEach(function(cl){if(cl.hit)stroke(c,cl.x,cl.y,cs,repairBlockedUi(v,cl.x,cl.y)?'#8a4a45':(x.repairK===1?'#7fd6c2':'#ffd24a'),2)})})}
   if(S.jam&&suA&&suA.key==='awacs'&&!isMobile()&&S.hover){for(var jdx=-1;jdx<=1;jdx++)for(var jdy=-1;jdy<=1;jdy++){var jxx=S.hover[0]+jdx,jyy=S.hover[1]+jdy;if(!inBoard(jxx,jyy))continue;fill(c,jxx,jyy,cs,'rgba(90,155,216,.4)',1);stroke(c,jxx,jyy,cs,'#5a9bd8',2)}}
   if(S.tp){var pv=S.tp.preview||(!isMobile()?S.hover:null);if(pv){var tu=BG.makeUnit('tp','transport',S.tp.rot,pv[0],pv[1]);var tok=tpOk(tu,v);
     tu.cells.forEach(function(cl){fill(c,cl.x,cl.y,cs,tok?'rgba(127,214,194,.5)':'rgba(255,90,90,.42)',1);stroke(c,cl.x,cl.y,cs,tok?'#7fd6c2':'#ff5a5a',2)})}}
@@ -27,6 +103,7 @@ v.units.forEach(function(u){u.cells.forEach(function(cl){fill(c,cl.x,cl.y,cs,col
 }
 function drawEnemy(c,cs,v){
   grid(c,cs);
+  drawTerrain(c,cs,terrainUiSide(v,terrainUiOther(v.you)));
   var hit={},miss={},dmg={},att={};
   v.know.hit.forEach(function(a){hit[a[0]+','+a[1]]=1});v.know.miss.forEach(function(a){miss[a[0]+','+a[1]]=1});v.know.dmg.forEach(function(a){dmg[a[0]+','+a[1]]=1});v.know.attacked.forEach(function(a){att[a[0]+','+a[1]]=1});
 v.know.wrecks=v.know.wrecks||[];var wr={};v.know.wrecks.forEach(function(a){wr[a[0]+','+a[1]]=1});
@@ -103,7 +180,7 @@ function renderGame(){
   $('gRoom').textContent=Net.room?('房间 '+Net.room):'';
   updateTurnTimer(v);
   // 先更新顶部栏（含运输机提示/其他提示条）再按可用高度计算棋盘尺寸，避免提示出现后第一帧压住棋盘。
-  renderUnits(v);renderLog(v);renderActs(v);
+  renderUnits(v);renderLog(v);renderActs(v);renderTerrainHud(v);
   var cs=boardCS(!isMobile());
   var co=setCanvas($('oc'),cs), ce=setCanvas($('ec'),cs);
   drawOwn(co,cs,v);FX.draw(co,cs,'own',performance.now());
@@ -130,11 +207,11 @@ function renderGame(){
   if(v.pending&&v.pending.owner==='you'&&!v.winner&&!S.counterNeed&&!S.counterWait){S.counterWait=true;startCounter(v.pending.remaining);return}
   if(v.winner&&!S.over){S.over=true;if(S.mode==='tutorial')tutorialComplete();else gameOver(v.winner)}
 }
-function unitReady(u,v){return v.canAct&&!u.acted&&!u.noAct&&!(u.key==='bomber'&&u.cooldown>0)&&!(u.key==='strat'&&u.prep>0)}
+function unitReady(u,v){return v.canAct&&!u.acted&&!u.noAct&&!terrainUiUnitIn(v,u,'wind')&&!(u.key==='bomber'&&u.cooldown>0)&&!(u.key==='strat'&&u.prep>0)}
 function renderUnits(v){
   var sel=$('gUnits');sel.innerHTML='<option value="">'+escS(TT('选择单位'))+'</option>';
   ['bomber','fighter','recon','awacs','strat','missile','decoy'].forEach(function(k){v.units.filter(function(u){return u.key===k}).forEach(function(u,i){
-var st=(u.noAct?TT('本回合不可行动'):u.acted?TT('已行动'):u.key==='bomber'&&u.cooldown>0?TT('休整 1 回合'):u.key==='strat'&&u.prep>0?TT('准备')+' '+u.prep:TT('可用'))+(u.key==='awacs'&&u.awacsCd>0?' · '+TT('预警冷却'):'');
+var st=(u.noAct?TT('本回合不可行动'):u.acted?TT('已行动'):u.key==='bomber'&&u.cooldown>0?TT('休整 1 回合'):u.key==='strat'&&u.prep>0?TT('准备')+' '+u.prep:terrainUiUnitIn(v,u,'wind')?TT('强风带内不可行动'):TT('可用'))+(u.key==='awacs'&&u.awacsCd>0?' · '+TT('预警冷却'):'')+(!u.acted&&!u.noAct&&terrainUiUnitIn(v,u,'thunder')?' · '+TT('雷暴区行动 +1K'):'');
     var o=document.createElement('option');o.value=u.id;o.textContent=TT(u.name)+(i?' '+(i+1):'')+' · '+st;if(S.sel===u.id)o.selected=true;sel.appendChild(o);
   })});
   if(S.sel)sel.value=S.sel;else sel.value='';
@@ -158,6 +235,7 @@ function openUnitPanel(){
 function renderLog(v){var box=$('gLog');box.innerHTML='';v.log.slice(-12).forEach(function(e){var d=document.createElement('div');d.className=e.kind;d.textContent=e.text;box.appendChild(d)});box.scrollTop=box.scrollHeight}
 function renderActs(v){
   var u=v.units.filter(function(z){return z.id===S.sel})[0];
+  var stormTax=(u&&terrainUiUnitIn(v,u,'thunder'))?1:0;
   var showDir=!!u&&(u.key==='bomber'||u.key==='recon'||u.key==='awacs');
   var showScout=!!u&&(u.key==='recon'||u.key==='awacs');
   var showSpeed=!!u&&u.key==='strat';
@@ -166,16 +244,16 @@ function renderActs(v){
   $('aDir').classList.toggle('hidden',!showDir);$('aScout').classList.toggle('hidden',!showScout);$('aSpeed').classList.toggle('hidden',!showSpeed);$('aJam').classList.toggle('hidden',!showJam);$('aSuicide').classList.toggle('hidden',!showSuicide);
   $('aDir').disabled=!showDir||!v.canAct;$('aDir').textContent='方向:'+(S.dir==='H'?'横':'纵')+(isMobile()?'':' (R)');$('aDir').classList.toggle('on',S.dir==='V');
   if(u&&u.key==='awacs'){
-    $('aScout').disabled=!v.canAct;$('aScout').textContent='侦察 2K';$('aScout').classList.toggle('on',!S.jam);
-    $('aJam').disabled=!v.canAct||u.acted||v.k<1;$('aJam').textContent='干扰 1K';$('aJam').classList.toggle('on',!!S.jam);
+    $('aScout').disabled=!v.canAct||v.k<(2+stormTax);$('aScout').textContent='侦察 '+(2+stormTax)+'K'+(stormTax?'（雷暴）':'');$('aScout').classList.toggle('on',!S.jam);
+    $('aJam').disabled=!v.canAct||u.acted||v.k<(1+stormTax);$('aJam').textContent='干扰 '+(1+stormTax)+'K';$('aJam').classList.toggle('on',!!S.jam);
   }else{
     $('aScout').disabled=!u||u.key!=='recon';$('aScout').textContent='侦察:'+(S.scout==='basic'?'基础':'高级');$('aScout').classList.toggle('on',S.scout==='advanced');
     $('aJam').disabled=true;$('aJam').classList.remove('on');
   }
-  var repairMin=2;v.units.forEach(function(x){if(x.repairK===1&&x.cells.some(function(c){return c.hit}))repairMin=1});
-  $('aRepair').disabled=!v.canAct||v.k<repairMin;$('aRepair').textContent=repairMin===1?'修理 1K':'修理';$('aRepair').classList.toggle('on',S.repair);
-  $('aSpeed').disabled=!showSpeed||u.prep<=0||!v.canAct||u.acted||u.noAct;
-  $('aSuicide').disabled=!showSuicide||!v.canAct||u.acted||u.noAct||v.k<2;$('aSuicide').textContent='自杀攻击 2K';$('aSuicide').classList.toggle('on',!!S.suicide);
+  var repairMin=2,repairAny=false;v.units.forEach(function(x){x.cells.forEach(function(c){if(c.hit&&!repairBlockedUi(v,c.x,c.y)){repairAny=true;if(x.repairK===1)repairMin=1}})});
+  $('aRepair').disabled=!v.canAct||!repairAny||v.k<repairMin;$('aRepair').textContent=repairMin===1?'修理 1K':'修理';$('aRepair').classList.toggle('on',S.repair);
+  $('aSpeed').disabled=!showSpeed||u.prep<=0||!v.canAct||u.acted||u.noAct||v.k<(1+stormTax);
+  $('aSuicide').disabled=!showSuicide||!v.canAct||u.acted||u.noAct||v.k<(2+stormTax);$('aSuicide').textContent='自杀攻击 '+(2+stormTax)+'K';$('aSuicide').classList.toggle('on',!!S.suicide);
   $('gEnd').disabled=!v.canAct;
   var tip=$('tpTip');
   if(tip){
@@ -190,7 +268,7 @@ function renderActs(v){
   else if(S.tp){$('bar2').classList.add('hidden');$('bar2').innerHTML=''}
   else if(S.awacsTarget){var tutR=(S.mode==='tutorial'&&Tut.active&&tutCurrent()&&tutCurrent().kind==='awacsReact');$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>预警机反击：点击敌方棋盘选择 1 格目标</span>'+(tutR?'':'<button id="bAwSkip">放弃</button>');if(!tutR)$('bAwSkip').onclick=function(){awacsSkip()}}
   else if(S.suicide&&u&&(u.key==='strat'||u.key==='transport')){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>自杀式攻击：点敌方棋盘选择 7×7 中心（消耗 2K，该单位攻击后消失）</span><button id="bSuicideOff">取消</button>';$('bSuicideOff').onclick=function(){S.suicide=false;S.preview=null;renderGame()}}
-  else if(S.repair){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>修理：点击受损格'+(repairMin===1?'（维修车 7×7 范围内 1K，其余 2K）':'（2K）')+'</span>'}
+  else if(S.repair){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>修理：点击受损格'+(repairMin===1?'（维修车 7×7 范围内 1K，其余 2K）':'（2K）')+(v.repairBlocked&&v.repairBlocked.length?' · 被炸格本回合禁修':'')+'</span>'}
   else if(u&&u.key==='fighter'&&v.fighterIntel){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>战斗机攻击 '+v.fighterAttackCost+'K · 攻击后立即确认命中 / 未命中'+(v.fighterAttackCost===1?'（轰炸机、侦察机全灭，−1K）':'（轰炸机或侦察机已全灭）')+'</span>'}
   else $('bar2').classList.add('hidden');
   if(S.preview){$('bar3').classList.remove('hidden');$('bar3').innerHTML='<span>预览 ('+S.preview[0]+','+S.preview[1]+')</span><button id="bCancel">取消</button><button id="bDo" class="primary">确认</button>';$('bCancel').onclick=function(){S.preview=null;renderGame()};$('bDo').onclick=function(){doTarget(S.preview[0],S.preview[1])}}
@@ -205,6 +283,7 @@ function pick(u,v){
   if(!v.canAct){toast(v.turn!==v.you?'还没轮到你':'现在不能操作');return}
   if(u.noAct){toast('该战斗机本回合不可行动（预警反击后休整）');return}
   if(u.acted){toast('该单位已行动');return}
+  if(terrainUiUnitIn(v,u,'wind')){toast('强风带内的飞机不可行动');return}
 if(u.key==='bomber'&&u.cooldown>0){toast('轰炸机休整中：本回合不可行动，下回合恢复');return}
   S.sel=u.id;S.repair=false;S.suicide=false;S.preview=null;S.move=(u.key==='decoy'||u.key==='repairtruck');S.jam=false;S.awacsTarget=null;S.awacsModal=false;
   if(u.key==='awacs'){S.awacsMode='recon';S.scout='basic'}else S.awacsMode=null;

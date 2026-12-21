@@ -23,6 +23,37 @@ function aiDelayMs(){
   return Math.random()<0.7 ? Math.random()*1000 : 1000+Math.random()*1000;
 }
 function aiPause(base){var on=!!(S.prefs&&S.prefs.aiWait);return Math.round(on?aiDelayMs():base)}
+function terrainAIFallback(g){
+  // 雷暴会让原定攻击超出 K；强风带会让目标或单位不可行动。这里给 AI 找一个合法行动，避免它直接空过回合。
+  var P=g.players.B, k=P.k;
+  var ready=P.board.units.filter(function(u){return u.alive&&u.noActRound!==g.round&&!P.acted.has(u.id)&&!BG.terrainUnitIn(g,'wind',u,'B');});
+  for(var i=0;i<ready.length;i++){
+    var u=ready[i];
+    if(['fighter','bomber','strat'].indexOf(u.key)<0) continue;
+    if(u.key==='bomber'&&u.cooldown>0) continue;
+    if(u.key==='strat'&&u.prep>0) continue;
+    var base=u.key==='fighter'?BG.fighterAttackCost(g,'B'):(u.key==='strat'?2:1);
+    var unitK=base+BG.terrainActionCost(g,u,'B');
+    if(unitK>k) continue;
+    for(var t=0;t<120;t++){
+      var x=Math.floor(Math.random()*g.cols),y=Math.floor(Math.random()*g.rows),dir=Math.random()<.5?'H':'V';
+      var cells=g.attackCells(u,x,y,dir);
+      if(!cells.length||BG.terrainTargetIn(g,'wind',cells,'A'))continue;
+      if(u.key!=='fighter'&&BG.terrainMountainHit(g,cells,'A'))continue;
+      if(unitK+(BG.terrainTargetIn(g,'thunder',cells,'A')?1:0)<=k)return {type:'attack',unitId:u.id,x:x,y:y,dir:dir};
+    }
+  }
+  for(var j=0;j<ready.length;j++){
+    var su=ready[j]; if(su.key!=='recon'&&su.key!=='awacs')continue;
+    var scanK=(su.key==='awacs'?2:1)+BG.terrainActionCost(g,su,'B'); if(scanK>k)continue;
+    for(var q=0;q<80;q++){
+      var sx=Math.floor(Math.random()*g.cols),sy=Math.floor(Math.random()*g.rows),sd=Math.random()<.5?'H':'V';
+      var sc=g.reconCells(su,sx,sy,sd,true);
+      if(sc.length&&!BG.terrainTargetIn(g,'wind',sc,'A'))return {type:'recon',unitId:su.id,mode:'basic',x:sx,y:sy,dir:sd};
+    }
+  }
+  return null;
+}
 function maybeAI(){
   if(S.mode!=='ai'||!S.game||S.game.winner)return;
   var g=S.game;
@@ -42,7 +73,7 @@ function maybeAI(){
   }
   if(g.turn!=='B')return;
   clearTimeout(aiT);
-  aiT=setTimeout(function(){if(!S.game||g.winner)return;aiPlaceTransport();var a=BG.AI.action(g,'B',S.aiLevel||S.level),r=a?g.act('B',a):{ok:false};if(!r.ok)g.act('B',{type:'endTurn'});autoAI();sync();if(!g.winner)maybeAI()},aiPause(420));
+  aiT=setTimeout(function(){if(!S.game||g.winner)return;aiPlaceTransport();var a=BG.AI.action(g,'B',S.aiLevel||S.level),r=a?g.act('B',a):{ok:false};for(var at=0;!r.ok&&at<6;at++){a=BG.AI.action(g,'B',S.aiLevel||S.level);if(!a)break;r=g.act('B',a)}if(!r.ok){var fb=terrainAIFallback(g);if(fb)r=g.act('B',fb)}if(!r.ok)g.act('B',{type:'endTurn'});autoAI();sync();if(!g.winner)maybeAI()},aiPause(420));
 }
 function startCounter(n){S.counterNeed=n;S.counterPick=[];if(isMobile())S.tab='enemy';renderGame()}
 function finishCounter(t){
@@ -97,7 +128,9 @@ function reconWarnSig(v){
 function doSuicideTarget(u,x,y){
   var v=S.view;
   var cells=preview(v,u,[x,y]);
-  var msg='确认发动<b>自杀式攻击</b>？<br>目标中心 ('+x+','+y+')，攻击范围 <b>7×7</b>（'+cells.length+' 格）；<br>消耗 <b>2K</b>，<b>'+escS(u.name)+'</b> 攻击后消失（不留残骸），并令敌方下个回合 <b>K−1</b>。<br><span style="color:var(--muted);font-size:12px">确认后不可撤销；若中心是防空气球，将先触发气球反击。</span>';
+  var suicideK=2+(terrainUiUnitIn(v,u,'thunder')?1:0)+(cells.some(function(c){return terrainUiKindAt(v,c[0],c[1],terrainUiOther(v.you))==='thunder'})?1:0);
+  if(v.k<suicideK){toast('K 不足（本次自杀式攻击要 '+suicideK+'K）');return}
+  var msg='确认发动<b>自杀式攻击</b>？<br>目标中心 ('+x+','+y+')，攻击范围 <b>7×7</b>（'+cells.length+' 格）；<br>消耗 <b>'+suicideK+'K</b>，<b>'+escS(u.name)+'</b> 攻击后消失（不留残骸），并令敌方下个回合 <b>K−1</b>。<br><span style="color:var(--muted);font-size:12px">确认后不可撤销；若中心是防空气球，将先触发气球反击。</span>';
   askConfirm(msg,function(){
     var ok=humanAct({type:'attack',unitId:u.id,mode:'suicide',x:x,y:y});
     if(ok){
@@ -113,7 +146,7 @@ function doTarget(x,y){
     if(v.k<2){toast('K 不足（自杀式攻击要 2K）');return}
     doSuicideTarget(u,x,y);return;
   }
-  if(!u||!unitReady(u,v)){toast('该单位不能行动');return}
+  if(!u||!unitReady(u,v)){toast(terrainUiUnitIn(v,u,'wind')?'强风带内的飞机不可行动':'该单位不能行动');return}
   if(u.key==='missile'||u.key==='decoy'||u.key==='transport'){toast('该单位不能攻击');return}
   S.preview=null;
   var cells=preview(v,u,[x,y]);

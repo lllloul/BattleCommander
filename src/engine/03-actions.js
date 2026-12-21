@@ -17,42 +17,47 @@
     if (a.type === 'repair') {
       var cell = null, target = P.board.unitAt(a.x, a.y);
       if (!target) return this.err('这里没有你的单位');
+      if (terrainUnitIn(this, 'wind', target, pid)) return this.err('强风带内的飞机不可行动');
       for (var i = 0; i < target.cells.length; i++) if (target.cells[i].x === a.x && target.cells[i].y === a.y) cell = target.cells[i];
       if (!cell || !cell.hit) return this.err('这一格没有受损');
-      var repairK = repairCost(P, target);
+      if (repairBlockedAt(P, a.x, a.y)) return this.err('这一格被战略轰炸命中，本回合无法修理');
+      var baseRepairK = repairCost(P, target), repairTax = terrainActionCost(this, target, pid), repairK = baseRepairK + repairTax;
       if (P.k < repairK) return this.err('K 不足（修理要 ' + repairK + 'K）');
       P.k -= repairK; P.acted.add(target.id);
       cell.hit = false; target.hp = Math.min(HP, target.hp + cell.dmg);
-      this.addLog('修复了 ' + target.name + ' 的一格（+' + cell.dmg + ' 耐久）' + (repairK === 1 ? ' · 维修车支援仅 1K' : ''), 'repair', pid);
+      this.addLog('修复了 ' + target.name + ' 的一格（+' + cell.dmg + ' 耐久）' + (baseRepairK === 1 ? ' · 维修车支援仅 1K' : '') + (repairTax ? ' · 雷暴区行动 +1K' : ''), 'repair', pid);
       this.postAction(pid);
       return { ok: true, cost: repairK, repairK: repairK };
     }
     var u = P.board.byId(a.unitId);
     if (!u || !u.alive) return this.err('单位不存在');
     if (P.acted.has(u.id)) return this.err('该单位本回合已行动过');
-    if (u.noActRound === this.round) return this.err('该战斗机本回合不可行动（预警反击后休整）');
+    if (u.noActRound === this.round) return this.err('该单位本回合不可行动');
+    if (terrainUnitIn(this, 'wind', u, pid)) return this.err('强风带内的飞机不可行动');
     if (a.type === 'speedup') {
       if (u.key !== 'strat') return this.err('只有战略轰炸机可以加速');
       if (u.prep <= 0) return this.err('已经准备完毕');
-      if (P.k < 1) return this.err('K 不足');
-      P.k -= 1; P.acted.add(u.id); u.prep = Math.max(0, u.prep - 1);
-      this.addLog(u.name + ' 加速准备，剩余 ' + u.prep + ' 回合', 'info', pid);
+      var speedTax = terrainActionCost(this, u, pid), speedCost = 1 + speedTax;
+      if (P.k < speedCost) return this.err('K 不足');
+      P.k -= speedCost; P.acted.add(u.id); u.prep = Math.max(0, u.prep - 1);
+      this.addLog(u.name + ' 加速准备，剩余 ' + u.prep + ' 回合' + (speedTax ? '（雷暴区行动 +1K）' : ''), 'info', pid);
       this.postAction(pid);
       return { ok: true };
     }
     if (a.type === 'move') {
       if (u.key === 'repairtruck') {
-        if (P.k < 2) return this.err('K 不足（维修车移动要 2K）');
+        var truckCost = 2 + terrainActionCost(this, u, pid);
+        if (P.k < truckCost) return this.err('K 不足（维修车移动要 ' + truckCost + 'K）');
         var txr = a.x, tyr = a.y;
         if (!this.inB(txr, tyr)) return this.err('目标越界');
         if (txr === u.ax && tyr === u.ay) return this.err('原地不动');
         if (P.board.grid.has(ck(txr, tyr))) return this.err('目标格有单位');
-        P.k -= 2; P.acted.add(u.id);
+        P.k -= truckCost; P.acted.add(u.id);
         P.board.grid.delete(ck(u.ax, u.ay));
         u.ax = txr; u.ay = tyr;
         u.cells.forEach(function (c) { c.x = txr; c.y = tyr; });
         P.board.grid.set(ck(txr, tyr), u);
-        this.addLog('维修车移动到 (' + txr + ',' + tyr + ')（消耗 2K）', 'move', pid);
+        this.addLog('维修车移动到 (' + txr + ',' + tyr + ')（消耗 ' + truckCost + 'K' + (truckCost > 2 ? ' · 雷暴区 +1K' : '') + '）', 'move', pid);
         this.postAction(pid);
         return { ok: true };
       }
@@ -70,26 +75,30 @@
         if (cx === tx && cy === ty) break;
         if (P.board.grid.has(ck(cx, cy))) return this.err('路径被挡住');
       }
-      // 3.19：诱饵移动不消耗 K；P.acted 保证同一诱饵一回合只能移动一次。
+      // 3.19：诱饵移动通常不消耗 K；雷暴区行动花费 +1K。
+      var decoyTax = terrainActionCost(this, u, pid);
+      if (P.k < decoyTax) return this.err('K 不足（雷暴区行动要 ' + decoyTax + 'K）');
+      if (decoyTax) P.k -= decoyTax;
       P.acted.add(u.id);
       P.board.grid.delete(ck(u.ax, u.ay));
       u.ax = tx; u.ay = ty;
       u.cells.forEach(function (c) { c.x = tx; c.y = ty; });
       P.board.grid.set(ck(tx, ty), u);
-      this.addLog('诱饵移动到 (' + tx + ',' + ty + ')（0K）', 'info', pid);
+      this.addLog('诱饵移动到 (' + tx + ',' + ty + ')（' + (decoyTax ? '雷暴区行动 1K' : '0K') + '）', 'info', pid);
       this.postAction(pid);
       return { ok: true };
     }
     if (a.type === 'jam') {
       if (u.key !== 'awacs') return this.err('只有预警机可以干扰');
-      if (P.k < 1) return this.err('K 不足（干扰要 1K）');
+      var jamCost = 1 + terrainActionCost(this, u, pid);
+      if (P.k < jamCost) return this.err('K 不足（干扰要 ' + jamCost + 'K）');
       var jx = a.x, jy = a.y;
       if (!this.inB(jx, jy)) return this.err('干扰区域越界');
       var jcells = [];
       for (var jdx = -1; jdx <= 1; jdx++) for (var jdy = -1; jdy <= 1; jdy++) {
         if (this.inB(jx + jdx, jy + jdy)) jcells.push([jx + jdx, jy + jdy]);
       }
-      P.k -= 1; P.acted.add(u.id);
+      P.k -= jamCost; P.acted.add(u.id);
       P.jamZones = P.jamZones || [];
       P.jamZones.push({ cx: jx, cy: jy, cells: jcells, round: this.round, awacsId: u.id });
       this.addLog('预警机部署干扰：以 (' + jx + ',' + jy + ') 为中心的 3×3 区域，下回合敌方普通侦察在该区域把已攻击格显示为未命中蓝点（不提示干扰）；高级侦察提示结果不完整', 'awacs', pid);
@@ -101,16 +110,18 @@
       var advanced = a.mode === 'advanced';
       if (u.key === 'awacs' && advanced) return this.err('预警机只能做基础侦察');
       if (advanced && u.key === 'recon' && coreDamaged(u)) return this.err('核心受损，只能基础侦察');
-      var rc = u.key === 'awacs' ? 2 : (advanced ? 2 : 1);
+      var reconTax = terrainActionCost(this, u, pid), rc = (u.key === 'awacs' ? 2 : (advanced ? 2 : 1)) + reconTax;
       if (P.k < rc) return this.err('K 不足');
       var rcells = this.reconCells(u, a.x, a.y, a.dir || 'H', u.key === 'awacs' ? true : !advanced);
       if (!rcells.length) return this.err('侦察范围不合法');
+      if (terrainTargetIn(this, 'wind', rcells, other(pid))) return this.err('强风带内禁止侦察');
       P.k -= rc; P.acted.add(u.id);
-      var F = this.players[other(pid)], seen = 0, undamaged = 0, empty = 0;
+      var F = this.players[other(pid)], seen = 0, undamaged = 0, empty = 0, forestBlocked = 0, reconSelf = this;
       var jams = F.jamZones || [];
       var jammedN = 0;
       function isJammed(c) { return jams.some(function (z) { return z.cells.some(function (zc) { return zc[0] === c[0] && zc[1] === c[1]; }); }); }
       rcells.forEach(function (c) {
+        if (terrainForestBlindActive(reconSelf, other(pid), c[0], c[1])) { forestBlocked++; return; }
         if (isJammed(c)) {
           jammedN++;
           // 3.7 规则：普通侦察（含预警机静默基础侦察）被干扰时，区域内「已攻击过」的格子按未命中处理，
@@ -157,8 +168,8 @@
       // 高级侦察发现 7×7 内有未受损目标：两条侦察日志改用 reconwarn（前端红色高亮 + 扫描框变红颤抖）；
       // 未发现或基础侦察仍用普通 recon（青色）。
       var reconKind = (advanced && undamaged > 0) ? 'reconwarn' : 'recon';
-      this.addLog('侦察：确认命中 ' + seen + ' 格、落空 ' + empty + ' 格' + (wreckSeen ? ('、发现 ' + wreckSeen + ' 架残骸') : ''), reconKind, pid);
-      if (advanced) this.addLog('7×7 内' + (undamaged > 0 ? '存在' : '没有') + '敌方未受损目标' + (jammedN ? '（部分区域受干扰，结果不完整）' : ''), reconKind);
+      this.addLog('侦察：确认命中 ' + seen + ' 格、落空 ' + empty + ' 格' + (wreckSeen ? ('、发现 ' + wreckSeen + ' 架残骸') : '') + (forestBlocked ? ('、森林遮蔽 ' + forestBlocked + ' 格无法确认') : ''), reconKind, pid);
+      if (advanced) this.addLog('7×7 内' + (undamaged > 0 ? '存在' : '没有') + '敌方未受损目标' + (jammedN ? '（部分区域受干扰，结果不完整）' : '') + (forestBlocked ? ('（森林遮蔽 ' + forestBlocked + ' 格无法确认，结果不完整）') : ''), reconKind);
       if (jammedN) this.addLog('预警机干扰生效：敌方侦察有 ' + jammedN + ' 格受干扰', 'awacs', other(pid));
       if (u.key === 'awacs') this.addLog('预警机静默侦察：敌方预警机不会察觉本次侦察', 'awacs', pid);
       // 预警机触发：仅普通侦察机会触发；预警机自身的侦察不会被发现
@@ -172,13 +183,22 @@
         if (u.key !== 'strat' && u.key !== 'transport') return this.err('只有战略轰炸机和运输机可以发动自杀式攻击');
       } else if (u.key === 'recon' || u.key === 'awacs' || u.key === 'missile' || u.key === 'decoy' || u.key === 'transport' || u.key === 'balloon') return this.err('该单位不能攻击');
       var cost = suicide ? 2 : (u.key === 'fighter' ? fighterAttackCost(this, pid) : (u.key === 'strat' ? 2 : 1));
-      if (P.k < cost) return this.err('K 不足' + (u.key === 'fighter' ? '（战斗机攻击要 ' + cost + 'K）' : ''));
       if (!suicide) {
         if (u.key === 'bomber' && u.cooldown > 0) return this.err('轰炸机正在休整（本回合不可行动，下回合恢复）');
         if (u.key === 'strat' && u.prep > 0) return this.err('战略轰炸机还需准备 ' + u.prep + ' 回合');
       }
       var cells = suicide ? this.suicideCells(a.x, a.y) : this.attackCells(u, a.x, a.y, a.dir || 'H');
       if (!cells.length) return this.err('目标不合法');
+      if (terrainTargetIn(this, 'wind', cells, other(pid))) return this.err('强风带内禁止攻击');
+      if (terrainMountainHit(this, cells, other(pid)) && u.key !== 'fighter') return this.err('山地只能由战斗机攻击');
+      var terrainExtra = terrainAttackCost(this, u, cells, pid);
+      cost += terrainExtra;
+      if (P.k < cost) return this.err('K 不足' + (terrainExtra ? '（雷暴区额外 +' + terrainExtra + 'K）' : (u.key === 'fighter' ? '（战斗机攻击要 ' + cost + 'K）' : '')));
+      if (terrainCityHit(this, cells, other(pid))) {
+        P.kPenaltyNext = (P.kPenaltyNext || 0) + 1; P.kPenaltyCity = true;
+        this.addLog('误伤城市：下回合 K−1', 'bad', pid);
+        this.addLog('对方误伤城市：其下回合 K−1', 'info', other(pid));
+      }
       P.k -= cost; P.acted.add(u.id);
       // cooldown = 休整回合数 + 1：攻击当回合结束时先减 1，下个自己的回合仍为 1（不可攻击），
       // 该回合结束再减到 0，再下一个回合恢复；等价于「休整 1 回合 / 跳过一次自己的回合」。
@@ -241,6 +261,7 @@
     var pick = wing[Math.floor(Math.random() * wing.length)];
     pick.hit = true;
     unit.hp -= pick.dmg;
+    if (terrainHas(this, 'forest', pick.x, pick.y, pid)) { var ftd = terrainSide(this, pid); ftd.forestBlind[ck(pick.x, pick.y)] = Math.max(ftd.forestBlind[ck(pick.x, pick.y)] || 0, this.round + 1); }
     this.addLog('防空气球反击：你的 ' + unit.name + ' 机翼受到伤害：随机 1 格（-' + pick.dmg +
                 ' 耐久，剩余 ' + Math.max(0, unit.hp) + '）', 'hit', pid);
     if (unit.hp <= 0) {
@@ -255,6 +276,23 @@
     var self = this, F = this.players[other(pid)], P = this.players[pid];
     var resolved = cells.slice(), missile = null, logText = '', hitByKey = {};
     var intelOn = unit.key === 'fighter' && fighterIntelActive(this, pid);
+    if (terrainOceanAttackFails(this, pid, cells)) {
+      // 海面导致攻击失败：不提示原因，按普通的“结果未知”记录。
+      cells.forEach(function (c) { F.attackedBy.add(ck(c[0], c[1])); P.know.attacked.add(ck(c[0], c[1])); });
+      this.addLog('你攻击了 ' + cells.length + ' 格（' + (intelOn ? '结果立即确认' : '结果未知') + '）', 'attack', pid);
+      this.addLog('对方攻击了 ' + cells.length + ' 格', 'attack', other(pid));
+      if (intelOn) this.applyFighterIntel(pid, cells, cells.map(function () { return false; }));
+      if (suicide && unit.alive) {
+        P.board.remove(unit, false);
+        this.addLog('你的 ' + unit.name + ' 执行自杀式攻击后消失', 'destroy', pid);
+        this.addLog('敌方 ' + unit.name + ' 执行自杀式攻击后消失', 'destroy', other(pid));
+        F.kPenaltyNext = (F.kPenaltyNext || 0) + 1;
+        this.addLog('自杀式攻击余波：敌方下个回合 K−1', 'round', pid);
+        this.addLog('敌方自杀式攻击余波：你的下个回合 K−1', 'round', other(pid));
+        this.checkWin();
+      }
+      return;
+    }
 
     // 3.11：气球触发先于导弹拦截与正常伤害；无论本次攻击是否对敌方单位造成伤害都会触发
     if (centerX != null && centerY != null) {
@@ -278,13 +316,20 @@
     }
 
     // 2. 伤害
-    var hits = 0, destroyed = [];
+    var hits = 0, destroyed = [], damagedKeys = [];
     resolved.forEach(function (c) {
       var r = F.board.hit(c[0], c[1]);
-      if (r.damaged) hits++;
+      if (r.damaged) { hits++; damagedKeys.push(ck(c[0], c[1])); }
       if (r.damaged || r.already) hitByKey[ck(c[0], c[1])] = 1;
       if (r.destroyed && r.unit) destroyed.push(r.unit.name);
     });
+    // 战略轰炸机普通范围攻击：被攻击区域在防守方下一回合内不能修理；其他区域仍可正常修理。
+    // 被防空导弹完全拦截时 resolved 为空，本区域不会获得禁修标记。
+    if (!suicide && unit.key === 'strat' && resolved.length) {
+      F.repairBlocked = F.repairBlocked || new Set();
+      cells.forEach(function (c) { F.repairBlocked.add(ck(c[0], c[1])); });
+      this.addLog('战略轰炸余波：被炸区域在防守方下一回合内无法修理', 'round');
+    }
     // 只告诉防守方“你被打了”；攻方拿不到任何命中信息，必须侦察
     if (resolved.length) {
       this.addLog('你攻击了 ' + cells.length + ' 格（' + (intelOn ? '结果立即确认' : '结果未知') + '）', 'attack', pid);
@@ -299,6 +344,7 @@
     // 3. 知识更新：攻方只知道“自己打过这些格”，结果未知
     var K = P.know;
     cells.forEach(function (c) { K.attacked.add(ck(c[0], c[1])); });
+    terrainForestAfterAttack(this, pid, cells, damagedKeys);
 
     // 3.19：轰炸机或侦察机任一类全灭后，战斗机攻击立即确认命中 / 未命中；
     // 两者均全灭时 fighterAttackCost() 已把攻击花费降到 1K。
@@ -326,6 +372,8 @@
     if (resolved.length && !this.winner && unit.key !== 'fighter') {
       var eligible = F.board.units.filter(function (u) {
         if (!u.alive || u.key !== 'fighter') return false;
+        if (u.noActRound === self.round) return false;
+        if (terrainUnitIn(self, 'wind', u, other(pid))) return false;
         var core = null;
         for (var i = 0; i < u.cells.length; i++) if (u.cells[i].core) core = u.cells[i];
         if (!core) return false;
@@ -370,17 +418,29 @@
     }
     if (!Array.isArray(targets) || targets.length !== p.remaining) return this.err('反击目标数量不对');
     for (var i = 0; i < targets.length; i++) if (!this.inB(targets[i][0], targets[i][1])) return this.err('目标越界');
+    if (terrainTargetIn(this, 'wind', targets, other(pid))) return this.err('强风带内禁止攻击');
+    if (terrainMountainHit(this, targets, other(pid)) && p.kind !== 'fighter') return this.err('山地只能由战斗机攻击');
     var foe = this.players[other(pid)], know = this.players[pid].know, self = this, killed = 0;
-    var counterFlags = [];
+    var counterFlags = [], counterDamaged = [];
+    if (terrainOceanAttackFails(this, pid, targets)) {
+      targets.forEach(function (t) { know.attacked.add(ck(t[0], t[1])); });
+      if (p.kind === 'fighter') this.applyFighterIntel(pid, targets, targets.map(function () { return false; }));
+      this.pending.shift();
+      this.addLog((p.kind === 'missile' ? '导弹反击' : '战斗机反击') + '（结果未知）', 'counter');
+      this.checkWin();
+      if (!this.pending.length && !this.winner) this.postAction(this.turn);
+      return { ok: true };
+    }
     targets.forEach(function (t, ti) {
       var r = foe.board.hit(t[0], t[1]);
       counterFlags[ti] = !!(r.damaged || r.already);
       know.attacked.add(ck(t[0], t[1]));
-      if (r.damaged) self.addLog('你被反击命中', 'hit', other(pid));
+      if (r.damaged) { counterDamaged.push(ck(t[0], t[1])); self.addLog('你被反击命中', 'hit', other(pid)); }
       if (r.destroyed && r.unit) { if (r.unit.key !== 'decoy' && r.unit.key !== 'missile' && r.unit.key !== 'balloon') killed++; self.addLog('你的 ' + r.unit.name + ' 被反击击毁', 'destroy', other(pid)); }
     });
     if (killed) this.addLog('反击击毁敌方 ' + killed + ' 架（类型未知）', 'destroy', pid);
     if (p.kind === 'fighter') this.applyFighterIntel(pid, targets, counterFlags);
+    terrainForestAfterAttack(this, pid, targets, counterDamaged);
     this.pending.shift();
     this.addLog((p.kind === 'missile' ? '导弹反击' : '战斗机反击') + '（结果未知）', 'counter');
     this.checkWin();
@@ -395,7 +455,7 @@
     // 3.25：预警反击按整队共享冷却——任一预警机成功反击后，
     // 下一次敌方回合（此处的防守方轮次）所有预警机都不再触发。
     if (this.round <= (F.awacsCounterCdUntil || 0)) return;
-    if (!fighterAlive(F)) return;
+    if (!terrainFreeFighterAlive(this, def)) return;
     var list = awacsOf(F);
     for (var i = 0; i < list.length; i++) {
       var w = list[i];
@@ -419,10 +479,13 @@
     var f = P.board.byId(a.fighterId);
     if (!f || !f.alive || f.key !== 'fighter') return this.err('请选择一架存活的战斗机');
     if (f.noActRound === this.round) return this.err('该战斗机本回合不可行动');
+    if (terrainUnitIn(this, 'wind', f, pid)) return this.err('强风带内的战斗机不可行动');
     if (!this.inB(a.x, a.y)) return this.err('反击目标越界');
-    var r = foe.board.hit(a.x, a.y);
+    if (terrainTargetIn(this, 'wind', [[a.x, a.y]], other(pid))) return this.err('强风带内禁止攻击');
+    var ocFailed = terrainOceanAttackFails(this, pid, [[a.x, a.y]]);
+    var r = ocFailed ? { damaged: false, destroyed: false } : foe.board.hit(a.x, a.y);
     P.know.attacked.add(ck(a.x, a.y));
-    if (fighterIntelActive(this, pid)) this.applyFighterIntel(pid, [[a.x, a.y]], [!!(r.damaged || r.already)]);
+    if (fighterIntelActive(this, pid)) this.applyFighterIntel(pid, [[a.x, a.y]], [!!(!ocFailed && (r.damaged || r.already))]);
     if (r.damaged) this.addLog('你被反击命中', 'hit', other(pid));
     if (r.destroyed && r.unit) this.addLog('你的 ' + r.unit.name + ' 被反击击毁', 'destroy', other(pid));
     if (r.destroyed && r.unit && r.unit.key !== 'decoy' && r.unit.key !== 'missile' && r.unit.key !== 'balloon') {
@@ -435,6 +498,7 @@
     if (w && w.alive) w.awacsCdUntil = this.round + (pid === 'B' ? 1 : 0);
     P.awacsCounterCdUntil = this.round + (pid === 'B' ? 1 : 0); // 3.25：整队共享 1 个敌方回合冷却
     this.reaction = null;
+    if (!ocFailed) terrainForestAfterAttack(this, pid, [[a.x, a.y]], r.damaged ? [ck(a.x, a.y)] : []);
     this.checkWin();
     return { ok: true };
   };
@@ -444,6 +508,7 @@
     if (this.winner) return this.err('对局已结束');
     if (this.turn !== pid) return this.err('还没轮到你');
     var P = this.players[pid];
+    if (P.repairBlocked && P.repairBlocked.size) P.repairBlocked.clear();
     // 3.20 PvP 挂机判负：一个自己的回合内没有成功行动（仅点结束回合/超时也算），
     // 连续达到 idleLimit 次即视为投降。该规则由 PvP 房主在开局后启用 idleLimit=5。
     if (this.idleLimit > 0) {
@@ -488,6 +553,8 @@
           }
         }, this);
       }
+      // v3.35：上一回合天气随回合结束消失；新回合按概率重新判定。
+      terrainRollWeather(this);
     } else {
       this.turn = 'B';
     }
@@ -496,7 +563,8 @@
     if (kpen > 0) {
       nextP.k = Math.max(0, nextP.k - kpen);
       nextP.kPenaltyNext = 0;
-      this.addLog('自杀式攻击余波：本回合 K−' + kpen + '（当前 ' + nextP.k + 'K）', 'round', this.turn);
+      var kpenFromCity = !!nextP.kPenaltyCity; nextP.kPenaltyCity = false;
+      this.addLog((kpenFromCity ? '城市误伤余波' : '自杀式攻击余波') + '：本回合 K−' + kpen + '（当前 ' + nextP.k + 'K）', 'round', this.turn);
     }
     // 干扰只持续到对方的下一个回合结束
     this.players[other(pid)].jamZones = [];
@@ -505,7 +573,7 @@
     this.players[def].awacsTrig = null;
     if (trig && !this.winner) {
       var aw = this.players[def].board.byId(trig.awacsId);
-      if (aw && aw.alive && fighterAlive(this.players[def])) {
+      if (aw && aw.alive && terrainFreeFighterAlive(this, def)) {
         this.reaction = { pid: def, by: pid, awacsId: aw.id, round: this.round };
         this.addLog('预警机发现敌方侦察：可在本回合开始前用战斗机反击一次（也可放弃）', 'awacs', def);
       }
@@ -580,6 +648,7 @@
     var out = {
       round: this.round, turn: this.turn, you: pid, k: P.k, started: this.started, cols: this.cols, rows: this.rows,
       transportPending: !!P.transportPending,
+      repairBlocked: arr(P.repairBlocked || new Set()),
       fighterIntel: fighterIntelActive(this, pid), fighterAttackCost: fighterAttackCost(this, pid),
       kPenaltyNext: P.kPenaltyNext || 0,
       idleCount: P.idleCount || 0, idleLimit: this.idleLimit || 0,
@@ -592,7 +661,7 @@
       pending: p ? { kind: p.kind, count: p.count, remaining: p.remaining, owner: p.pid === pid ? 'you' : 'enemy' } : null,
       reaction: (this.reaction && this.reaction.pid === pid) ? {
         by: this.reaction.by, awacsId: this.reaction.awacsId,
-        fighters: P.board.units.filter(function (u) { return u.alive && u.key === 'fighter'; }).map(function (u) {
+        fighters: P.board.units.filter(function (u) { return u.alive && u.key === 'fighter' && u.noActRound !== self.round && !terrainUnitIn(self, 'wind', u, pid); }).map(function (u) {
           return { id: u.id, name: u.name, hp: u.hp, ax: u.ax, ay: u.ay, noAct: u.noActRound === self.round };
         })
       } : null,
@@ -600,6 +669,7 @@
       winner: this.winner ? (this.winner === pid ? 'you' : 'enemy') : null,
       winReason: this.winReason || null,
       canAct: this.turn === pid && !this.pending.length && !this.reaction && !this.winner,
+      terrain: { A: terrainView(this, 'A'), B: terrainView(this, 'B') },
       log: this.log.filter(function (e) { return !e.to || e.to === pid; }).map(function (e) { return { text: e.text, kind: e.kind }; }).slice(-40)
     };
     if (this.winner) {

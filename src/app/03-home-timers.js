@@ -3,7 +3,7 @@
 var MAPS=[{c:26,r:36,name:'小图 26×36',note:'编队预算 $450 · 节奏快'},{c:39,r:54,name:'中图 39×54',note:'编队预算 $600 · 节奏均衡'},{c:52,r:72,name:'大图 52×72',note:'编队预算 $750 · 侦察价值高'}];
 var AI_LEVELS=[{k:'easy',name:'简单',note:'侦察与攻击较随意，胜 +10 / 负 -8'},{k:'normal',name:'普通',note:'会侦察、利用已确认的命中，胜 +20 / 负 -5'},{k:'hard',name:'困难',note:'更积极侦察，优先攻击已确认 / 残血目标，胜 +35 / 负 -3'},{k:'hell',name:'地狱（透视）',note:'直接看到你的全部单位，胜 +60 / 负 -2'}];
 function setupHome(){S.setup=null;show('home')}
-function openSetup(kind){S.setup=kind;renderSetup(kind);show('setup')}
+function openSetup(kind){S.hostTerrainOptions=null;S.randomMatchActive=false;S.randomMatchMyOptions=null;S.randomMatchFinalOptions=null;S.guestRandomMatchOptions=null;S.randomMatchOptionsSent=false;S.setup=kind;renderSetup(kind);show('setup')}
 function customDefaultCounts(budget,cols,rows){
   cols=cols||26;rows=rows||36;
   var cands=(cols*rows<700)?[{bomber:1,fighter:1,recon:1,decoy:1},{bomber:1,recon:1,decoy:2}]:[BG.defaultRosterCounts(52,72),BG.defaultRosterCounts(39,54),Object.assign({},BG.CLASSIC),{bomber:1,fighter:1,recon:2,awacs:1,strat:1,missile:1,decoy:1},{bomber:1,fighter:1,recon:1,decoy:1},{bomber:1,recon:1,decoy:2}];
@@ -26,7 +26,7 @@ function renderSetup(kind){
     };
     b.querySelectorAll('.map-opt').forEach(function(btn){btn.onclick=function(){
       var m=MAPS[+btn.dataset.mi];S.size={c:m.c,r:m.r};
-      if(kind==='aiMap')renderSetup('aiLevel');else if(kind==='randomMap')beginMatch();else if(kind==='lanHostMap')beginLanHost();else beginHost();
+      if(kind==='aiMap')renderSetup('aiLevel');else if(kind==='randomMap')openRandomMatchOptions();else if(kind==='lanHostMap')beginLanHost();else beginHost();
     }});
     $('setupBack').onclick=setupHome;return;
   }
@@ -53,7 +53,7 @@ function renderSetup(kind){
     t.textContent='局域网联机（无需登录）';
     h='<div class="line">房间号：<input id="lanRoom" maxlength="4" inputmode="numeric" placeholder="4 位房间号" autocomplete="off"></div>'
       + '<div class="line">房主地址（可选）：<input id="lanAddr" placeholder="自动发现失败时填；IPv6 远程请粘贴大厅的完整邀请地址" autocomplete="off"></div>'
-      + '<div class="setup-note">同一 Wi-Fi / 局域网内的两台设备即可对战，无需登录、不计入账号积分与战绩。房主点「创建房间」并选地图后会得到 4 位房间号；对方输入房间号点「加入房间」，客户端会自动在局域网中查找房主。自动发现失败时，把房主界面显示的地址填到「房主地址」再试。房主需保持客户端打开。<br><b>IPv6 远程直连</b>：房主创建房间后，大厅会显示带临时邀请口令的完整地址（http://[IPv6]:端口/t/…）。把它和 4 位房间号一起发给对方，对方把完整地址粘贴到「房主地址」再加入；只填 IPv6 地址和端口不带邀请口令会被拒绝。</div>'
+      + '<div class="setup-note"><b>单 HTML 完整复刻版 · 同浏览器多窗口联机</b>：无需登录、不计入账号积分与战绩。先在一个窗口点「创建房间」并选地图，得到 4 位房间号；在另一个窗口打开同一个 index.html，进入「局域网联机」输入房间号点「加入房间」。两个窗口需属于同一浏览器配置目录。浏览器不能监听系统端口，所以这里由同浏览器窗口之间的本地中继实现；原桌面版的跨设备 Wi-Fi/IPv6 直连不在此单文件版中。房主窗口需保持打开。</div>'
       + '<div class="setup-note" id="lanMsg"></div>'
       + '<div class="setup-actions"><button id="setupBack">返回主页</button><button id="lanHost">创建房间</button><button id="lanJoin" class="primary">加入房间</button></div>';
     b.innerHTML=h;
@@ -125,7 +125,7 @@ function autoConfirmRoster(){
   if(!BG.rosterLegal(S.counts,S.size.c,S.size.r).ok)S.counts=mapDefaultCountsForCurrentMap();
   saveCurrentMapLineup('player');flushMapLineupSave();
   toast('时间到：已自动确认编队');
-  startPlacement();
+  if(S.randomMatchActive)beginRandomMatchPlacement();else openTerrainSetup();
 }
 function startPlaceTimer(){
   stopPlaceTimer();

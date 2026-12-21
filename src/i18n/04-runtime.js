@@ -135,4 +135,3 @@
   }
 
   function getLang() { return lang; }
-

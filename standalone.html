@@ -140,6 +140,20 @@ html:lang(ru) #home .home-title{font-size:22px;letter-spacing:.08em;text-indent:
 #tpTip.hidden{display:none!important}
 #tpTip>span{flex:1;min-width:160px}
 #tpTip button{flex:none;white-space:nowrap;padding:4px 9px;font-size:12px;min-height:0}
+#terrainTip{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;flex:1 0 100%;min-width:0;box-sizing:border-box;padding:4px 8px;border:1px solid #2c3548;border-radius:7px;background:#0c1320;font-size:11.5px;line-height:1.5;color:var(--muted)}
+#terrainTip.hidden{display:none!important}
+#terrainTip b{font-weight:500}
+#terrainTip .tt-city{color:#d5d7e0}
+#terrainTip .tt-thunder{color:#ccb4ff}
+#terrainTip .tt-wind{color:#9dddec}
+#terrainTip .tt-mountain{color:#edd0a3}
+#terrainTip .tt-ocean{color:#9adcf0}
+#terrainTip .tt-forest{color:#96d78a}
+#terrainTip .tt-side{color:#c5cbd7;font-size:11px;border-right:1px solid #2c3548;padding-right:10px}
+#terrainTip .tt-seed{color:#7b8799;font-family:var(--mono);font-size:10px}
+#terrainTip .tt-none{color:#6c778c}
+#terrainTip .tt-extra{color:var(--gold)}
+@media (max-width:640px){#terrainTip{font-size:10.5px;gap:1px 8px;padding:3px 6px}}
 #pbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:66;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:center;background:#12303a;border:1px solid #2f8fa8;border-radius:10px;padding:8px 12px;font-size:13px;max-width:94vw}
 #pbar span{white-space:nowrap}
 #pbar button{white-space:nowrap}
@@ -543,6 +557,10 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
 #onlineLine[role="button"]{user-select:none}
 
 #overlay .box.hist-box{width:min(860px,94vw);max-height:90vh;overflow:auto;text-align:left}
+#overlay .box.terrain-box{width:min(640px,96vw);max-height:94vh;overflow:auto;text-align:left}
+#overlay .box.terrain-box h2{text-align:center}
+#overlay .box.terrain-box p{text-align:left}
+
 #overlay .box.hist-box h2{text-align:center}
 .hist-sub{font-size:12px;color:var(--muted);line-height:1.65;margin:2px 0 8px;text-align:center}
 .hist-table-wrap{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -716,6 +734,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     <span id="gRoom"></span><button id="sndBtn" title="音效开关">音效:开</button><button id="gSur">投降</button><button id="gEnd" class="primary">结束回合</button>
     <div id="tutTip" class="tut-tip hidden"><span id="tutStep"></span><span id="tutText"></span><button id="tutExit">退出教学</button></div>
     <div id="tpTip" class="hidden"></div>
+    <div id="terrainTip" class="hidden"></div>
   </div>
   <div class="tabs"><button data-tab="own" class="on">我方</button><button data-tab="enemy">敌方</button></div>
   <div class="boards"><canvas id="oc"></canvas><canvas id="ec"></canvas></div>
@@ -764,7 +783,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
 /* ===== src/i18n/01-languages-en.js · 语言列表 LANGS、English 词典 ===== */
 /* 空战指挥官 i18n：简体中文 / 繁體中文 / English / Русский
    默认语言为简体中文；繁體中文用字级转换（覆盖全部界面、指南、教学与战报），
-   English / Русский 使用界面词典 + 动态文本模式；长文规则与 26 步教学提供本地化速览/保留原文。 */
+   English / Русский 使用界面词典 + 动态文本模式；长文规则与 30 步教学提供本地化速览/保留原文。 */
 (function () {
   'use strict';
   var LANGS = [
@@ -1209,15 +1228,16 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
       '<li><b>Budget &amp; roster:</b> Bomber $30, Fighter $25, Recon $20, AWACS $22, Repair Truck $45 (max 2 in standard matches), Barrage Balloon $5 (max 4 in standard matches), Strategic Bomber $60, SAM $25, Decoy $8. Repair Truck and Barrage Balloon caps do not apply in custom PvE. Maps: 26×36 = $450, 39×54 = $600, 52×72 = $750. Classic 15-unit squad = $398. At least 4 units incl. 1 bomber + 1 recon. AI squad total must be within $30 of yours.</li>',
       '<li><b>Turn &amp; K:</b> each round gives 2 K (3 K while a transport is alive). Attack: bomber 1K, fighter 2K (1K when both your bombers and recon are wiped out), strat 2K; suicide attack 2K (transport/strat, 7×7, attacker vanishes and gives the opponent K−1 on their next turn); recon 1K; repair 2K (1K within 7×7 of a live Repair Truck); decoy move 0K (each decoy once per turn); Repair Truck move 2K to any empty cell; AWACS jam 1K / silent recon 2K.</li>',
       '<li><b>Hidden &amp; recon:</b> Attacks give no hit feedback (only ?); confirmed misses are blue dots. Basic recon range scales with map size: 26×36 = 7 full rows / 5 full columns; 39×54 = 11 / 7; 52×72 = 13 / 9 (custom maps scale by the same ratio; core-damaged: 5/3, 7/5, 9/5). Basic recon confirms hit / miss / wreck; if jammed, already-attacked cells in the jammed 3×3 appear as misses (blue dots) with no jam notice. Advanced recon always scans 7×7 and reports undamaged targets; if any are found, the scan turns red, shakes, plays an alert and logs turn red-orange; if jammed, that area is excluded and the result is marked incomplete. Fighter attacks confirm hit/miss immediately after all your bombers OR all your recon are destroyed; if both groups are destroyed, fighter attacks cost only 1K.</li>',
-      '<li><b>Attack ranges:</b> all attacks may target any cell. Bomber: 3-cell straight line (center becomes 2 cells after core damage); rest 1 round. Fighter: 1 cell, no counter trigger; fighters counter within 7×7 (max 2). Strat: 5×5 minus corners = 21 cells, prepare 4 rounds (normal attack); transport/strat suicide attack: 7×7 full, 2K, attacker vanishes, no prep needed for strat AWACS: warning 7×7 (5×5 after center 3×3 damaged), jam 3×3, silent basic recon, reaction strike by a fighter. SAM: one-time 9×9 intercept + 1-cell counter. Decoy: move along row/column, 3 hits to destroy. Transport: 28 cells, K=3, no attack.</li>',
+      '<li><b>Attack ranges:</b> all attacks may target any cell. Bomber: 3-cell straight line (center becomes 2 cells after core damage); rest 1 round. Fighter: 1 cell, no counter trigger; fighters counter within 7×7 (max 2). Strat: 5×5 minus corners = 21 cells, prepare 4 rounds (normal attack); the attacked area cannot be repaired during the defender’s next turn, while other areas can be repaired normally; transport/strat suicide attack: 7×7 full, 2K, attacker vanishes, no prep needed for strat AWACS: warning 7×7 (5×5 after center 3×3 damaged), jam 3×3, silent basic recon, reaction strike by a fighter. SAM: one-time 9×9 intercept + 1-cell counter. Decoy: move along row/column, 3 hits to destroy. Transport: 28 cells, K=3, no attack.</li>',
       '<li><b>Repair Truck (new):</b> $45, max 2 per standard match (custom PvE exempt), one cell 1/1 — destroyed by any single hit; not an attack unit, does not count for victory. While alive, repairing a unit costs only 1K if any cell of that unit lies in the 7×7 area centered on the truck (otherwise 2K); the truck itself is passive. It may spend 2K to move to any empty cell on your board (no path limit; may cover a wreck); moving uses its action for the turn. It cannot attack, scout or jam, and leaves a 1-cell wreck when destroyed.</li>',
       '<li><b>Barrage Balloon (new):</b> $5, max 4 per standard match (custom PvE exempt), one cell 1/1; it can be destroyed ONLY when selected as the attack CENTER (bomber/strat center or fighter target) — splash, counters and AWACS reactions cannot destroy it, and it leaves no wreck. If selected as the CENTER, the balloon immediately vanishes — regardless of whether the attack damages any enemy unit — and randomly chooses one unhit wing cell of the attacking unit to take one hit: bomber wing cell 1/4 (3 HP), fighter wing cell 1/2 (6 HP), strat wing cell 1/6 (2 HP). Only that one wing cell is hit — not all wing cells, and the 12-HP attacker is not destroyed by the balloon alone. It triggers before SAM interception and normal damage. Cannot attack, move, scout, jam or be repaired.</li>',
       '<li><b>Suicide attack (new):</b> Transport and Strategic Bomber may spend 2K on a suicide attack covering the full 7×7 (49 cells, corners included, clipped at board edge) centered on the chosen cell; the strategic bomber does NOT need to be prepared. Select the unit → click 「自杀攻击 2K」 → pick the enemy center (7×7 preview) → confirm in the popup (Cancel costs nothing and executes nothing) → resolve the 7×7 hits as usual (SAM/balloon/counters apply) → the transport/strategic bomber then vanishes without leaving a wreck, and the opponent gets K−1 on their next turn. If it was your last attack unit (strat), you lose after it vanishes. Transport can no longer make normal attacks; only suicide. Only transport and strat can use it.</li>',
+      '<li><b>Weather &amp; terrain (map seed):</b> Before deployment a Map Seed &amp; Terrain dialog opens. Seeds and terrain options depend on the mode. Normal AI matches: enter only your own seed; the enemy AI seed is system-random and cannot be set; terrain options follow you (the same toggles apply to both maps). Custom PvE is the exception: you can set both the friendly and enemy seeds, and choose separate terrain-option sets for both maps. Room PvP: each player enters only their own seed; terrain options follow the host, who sets them and syncs them to the guest (both maps use the host toggles). Random Match: both seeds are system-random; each player chooses terrain options before matchmaking, and only options checked by both players (the intersection) take effect. Enter <b>none</b> to generate no terrain on that side. Six checkboxes (City, Thunderstorm, Strong Wind, Mountain, Ocean, Forest) start enabled and can each be turned off. Terrain is deterministic from seed, map size and options; both players see both seeds and terrains in the HUD. Thunderstorm: each round, seeded chance 35% for one 3×3 zone that disappears at round end; +1K if the attack area covers it, and +1K for any aircraft with a cell inside it (stackable). Strong Wind: 15% each round for a 1×6 horizontal or vertical band; attacks/recon whose area covers it are fully rejected, and aircraft with any cell in it cannot act or be repaired. Weather avoids city/mountain/ocean/forest. Cities: seeded scattered 2×2 blocks (small 2, medium 3, large 5), cannot deploy; an attack covering a city makes that attacker pay K−1 on their next own turn (stacks). Mountains: seeded, at most 1 on small/medium and 2 on large maps, each shape 4-connected within 6×6; only single-cell units may deploy there, and only fighters may attack them (other aircraft attacks are rejected). Ocean: seeded, one 4-connected region covering 0 to 2/3 of the map (may be 0); all units except Repair Truck and Decoy can deploy there. Attacks covering ocean have a 3% chance to fail completely (max once per full round, cause hidden); each round, a unit whose body is mostly at sea (all cells in ocean or at most 2 cells outside it) can be chosen at 3% to lose its action for the round (max one unit). Forest: seeded 1–3 4-connected blocks, at most 64 cells total, avoiding city/mountain/ocean. A unit in forest that takes damage cannot be confirmed by recon for one full round after the hit. An attack whose area includes forest has a 1/3 chance to spread: each 4-adjacent cell outside the original attack area independently has a 1/3 chance to take one normal hit; forest cells at attacked positions and forest cells hit by spread disappear at the start of the next round. Terrain is drawn only as colored per-cell borders (no text): grey City, purple Thunderstorm, cyan Strong Wind, ochre Mountain, green Forest, blue Ocean.</li>',
       '<li><b>AI &amp; AI wait:</b> four difficulties. AI wait (Settings or AI map screen) adds a random 0–2 s pause per AI action (0–1 s ~70%). Saved per account.</li>',
       '<li><b>Settings &amp; account:</b> language (简体中文 / 繁體中文 / English / Русский), 5 themes (military green, deep sea blue, night violet, lava orange, crimson), volume, AI wait, reset, change password (no old password; enter new twice), logout (password + two confirmations; account data kept), plus top-right Switch Account. Saved per account.</li>',
       '<li><b>Online:</b> online count refreshes every second; leaderboard lists all players sorted by PvP wins. Custom PvE uses custom width/height and budget cap, and is unranked. PvP forfeit: closing or reloading the page during a live PvP game counts as surrender (opponent wins; both players get the same match result recorded). Five consecutive own turns without a successful action also auto-forfeit; simply ending the turn or the 45 s timeout counts as inactivity, while any successful attack, scout, move, repair, jam or counter resets the counter. The turn timer shows “idle n/5”.</li>',
       '</ul>',
-      '<p style="color:var(--muted)">Tips: the Tutorial (26 steps) and detailed battle log remain in Chinese for now. Switch to 简体中文 for the complete rule book.</p>'
+      '<p style="color:var(--muted)">Tips: the Tutorial (30 steps) and detailed battle log remain in Chinese for now. Switch to 简体中文 for the complete rule book.</p>'
     ].join(''),
     ru: [
       '<h3>Командующий авиацией — краткие правила (Русский)</h3>',
@@ -1226,15 +1246,16 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
       '<li><b>Бюджет и отряд:</b> Бомбардировщик $30, Истребитель $25, Разведчик $20, ДРЛО $22, Ремонтная машина $45 (макс. 2 в стандартном бою), Аэростат заграждения $5 (макс. 4 в стандартном бою), Стратегический бомбардировщик $60, ЗРК $25, Приманка $8. Лимиты Ремонтной машины и Аэростата не действуют в своей PvE. Карты: 26×36 = $450, 39×54 = $600, 52×72 = $750. Классический отряд из 15 машин = $398. Минимум 4 машины, включая 1 бомбардировщик и 1 разведчика. Бюджет отряда ИИ должен отличаться от вашего не более чем на $30.</li>',
       '<li><b>Ход и K:</b> каждый раунд даёт 2 K (3 K, пока жив транспорт). Атака: бомбардировщик 1K, истребитель 2K (1K, когда уничтожены все ваши бомбардировщики И разведчики), стратег 2K; самоуничтожение 2K (транспорт/стратег, 7×7, машина исчезает и даёт противнику K−1 в его следующий ход); разведка 1K; ремонт 2K (1K в зоне 7×7 живой Ремонтной машины); ход приманки 0K (каждая приманка — один раз за ход); ход Ремонтной машины 2K в любую пустую клетку; глушение ДРЛО 1K / тихая разведка 2K.</li>',
       '<li><b>Скрытность и разведка:</b> атака не сообщает о попадании (только ?); подтверждённый промах — синяя точка. Дальность базовой разведки зависит от размера карты: 26×36 = 7 полных строк / 5 полных столбцов; 39×54 = 11 / 7; 52×72 = 13 / 9 (на своих картах — пропорционально; при повреждённом ядре: 5/3, 7/5, 9/5). Базовая разведка подтверждает попадание / промах / обломки; под глушением уже атакованные клетки в зоне 3×3 показываются как промах (синие точки) без сообщения о глушении. Продвинутая разведка всегда 7×7 и сообщает о неповреждённых целях; при их наличии рамка краснеет, дрожит, звучит сигнал, а журнал становится красно-оранжевым; под глушением зона исключается и результат помечается как неполный. Когда все ваши бомбардировщики ИЛИ все разведчики уничтожены, атака истребителя сразу подтверждает попадание/промах; когда обе группы уничтожены, атака истребителя стоит 1K.</li>',
-      '<li><b>Дальность атак:</b> атаковать можно любую клетку. Бомбардировщик: линия из 3 клеток (после повреждения ядра — 2), затем отдых 1 раунд. Истребитель: 1 клетка, не вызывает ответа; контратака в радиусе 7×7 (до 2 машин). Стратег: 5×5 без углов = 21 клетка, подготовка 4 раунда (обычная атака); самоуничтожение транспорта/стратега: полный 7×7, 2K, машина исчезает, стратегу подготовка не нужна ДРЛО: зона 7×7 (5×5 при повреждении центра 3×3), глушение 3×3, тихая разведка, ответный удар истребителем. ЗРК: однократный перехват 9×9 + ответ 1 клетка. Приманка: ход по строке/столбцу, 3 попадания. Транспорт: 28 клеток, K=3, не атакует.</li>',
+      '<li><b>Дальность атак:</b> атаковать можно любую клетку. Бомбардировщик: линия из 3 клеток (после повреждения ядра — 2), затем отдых 1 раунд. Истребитель: 1 клетка, не вызывает ответа; контратака в радиусе 7×7 (до 2 машин). Стратег: 5×5 без углов = 21 клетка, подготовка 4 раунда (обычная атака); атакованная область не ремонтируется в течение следующего хода защитника, остальные области ремонтируются как обычно; самоуничтожение транспорта/стратега: полный 7×7, 2K, машина исчезает, стратегу подготовка не нужна ДРЛО: зона 7×7 (5×5 при повреждении центра 3×3), глушение 3×3, тихая разведка, ответный удар истребителем. ЗРК: однократный перехват 9×9 + ответ 1 клетка. Приманка: ход по строке/столбцу, 3 попадания. Транспорт: 28 клеток, K=3, не атакует.</li>',
       '<li><b>Ремонтная машина (новая):</b> $45, максимум 2 в стандартном бою (своя PvE без ограничений), одна клетка 1/1 — уничтожается любым попаданием; не атакующая машина и не учитывается для победы. Пока жива, ремонт юнита стоит 1K, если хотя бы одна его клетка находится в зоне 7×7 с центром на машине (иначе 2K); сама машина пассивна. Может за 2K переехать в любую пустую клетку (без ограничения пути; можно поверх обломков); переезд расходует её действие. Не атакует, не разведывает и не глушит; при уничтожении оставляет обломок из 1 клетки.</li>',
       '<li><b>Аэростат заграждения (новый):</b> $5, максимум 4 в стандартном бою (своя PvE без ограничений), одна клетка 1/1; его можно уничтожить ТОЛЬКО выбрав его клетку ЦЕНТРОМ атаки — попадание по площади, контратаки и реакция ДРЛО не уничтожают его, обломков нет. Если выбрана клетка ЦЕНТРА (центр бомбардировщика/стратега или цель истребителя), аэростат сразу исчезает — независимо от того, нанесён ли урон вражеским единицам — и случайно выбирает ОДНУ неповреждённую клетку крыла атакующей машины и наносит ей одно попадание: у бомбардировщика клетка 1/4 (3 HP), у истребителя 1/2 (6 HP), у стратега 1/6 (2 HP). Повреждается только эта одна клетка крыла — не все клетки; самолёт с 12 HP не уничтожается аэростатом. Срабатывает до перехвата ЗРК и обычного урона. Не атакует, не двигается, не разведывает, не глушит и не ремонтируется.</li>',
       '<li><b>Самоуничтожение (новое):</b> Транспорт и стратегический бомбардировщик могут за 2K провести атаку-самоуничтожение по полному квадрату 7×7 (49 клеток, включая углы; за краем поля обрезается) с центром в выбранной клетке; стратегу НЕ нужна подготовка. Выберите машину → 「自杀攻击 2K」 → выберите центр у врага (предпросмотр 7×7) → подтвердите в окне (Отмена не тратит K и не выполняет атаку) → обычное попадание по 7×7 (ЗРК/аэростат/контратаки работают) → транспорт/стратег исчезает без обломков, а противник получает K−1 в свой следующий ход. Если это был последняя атакующая единица (стратег), после исчезновения вы проигрываете. Транспорт больше не может обычную атаку — только самоуничтожение. Доступно только транспорту и стратегу.</li>',
+      '<li><b>Погода и ландшафт (семя карты):</b> Перед расстановкой открывается окно «Семя карты и ландшафт». Семена и параметры ландшафта зависят от режима. Обычный бой с ИИ: вводится только своё семя; семя вражеского ИИ генерируется системой случайно и не настраивается; параметры ландшафта следуют за вами (одни и те же флажки для обеих карт). Исключение — своя PvE: можно задать семена своей и вражеской карты по отдельности и выбрать отдельные наборы параметров ландшафта для обеих карт. PvP-комната: каждый игрок вводит только своё семя; параметры ландшафта следует за хозяином, который их выбирает и синхронизирует с гостем (обе карты используют флажки хозяина). Случайный матч: оба семени генерируются системой случайно; перед подбором каждый выбирает параметры ландшафта, и действует только пересечение выбранных обоими флажков. Введите <b>none</b> — на этой стороне не будет ландшафта. Шесть флажков (Город, Гроза, Сильный ветер, Гора, Океан, Лес) включены по умолчанию и отключаются по отдельности. Ландшафт детерминирован по семени, размеру карты и флажкам; оба игрока видят семена и ландшафт обеих сторон в HUD. Гроза: каждый раунд по семени с шансом 35% появляется зона 3×3, исчезает в конце раунда; атака по зоне стоит +1K, а любая машина, хотя бы одна клетка которой в зоне, платит +1K за действие (складывается). Сильный ветер: 15% на полосу 1×6 по горизонтали или вертикали; атака/разведка, чья зона её накрывает, отклоняется целиком, а машины с клеткой в полосе не могут действовать и не ремонтируются. Погода избегает города, гор, леса и океана. Города: рассыпанные по семени блоки 2×2 (малая карта 2, средняя 3, большая 5), там нельзя ставиться; атака, накрывшая город, даёт атакующему K−1 в его следующий собственный ход (суммируется). Горы: по семени, максимум 1 на малой/средней и 2 на большой карте; каждая — одна 4-связная форма в пределах 6×6; там можно ставить только одноклеточные единицы, и атаковать их можно только истребителями (атаки других самолётов отклоняются). Океан: по семени одна 4-связная область на 0–2/3 карты (может быть 0); на ней можно ставить всех, кроме Ремонтной машины и Приманки. Атака, накрывающая океан, с шансом 3% полностью проваливается (не более 1 раза за полный раунд, причина скрыта); в начале каждого раунда машина, большая часть корпуса которой находится в океане (все клетки в океане или не более чем 2 клетки вне него), может с шансом 3% лишиться действия на раунд (не более одной машины). Лес: по семени 1–3 связных блока, всего не более 64 клеток, в обход города/гор/океана. Машина в лесу, получившая урон, в течение следующего полного раунда не может быть подтверждена разведкой. Атака, чья зона задевает лес, с шансом 1/3 распространяется: каждая соседняя по четырём направлениям клетка вне исходной зоны независимо с шансом 1/3 получает одно обычное попадание; лес в атакованных клетках и клетках, поражённых распространением, исчезает в начале следующего раунда. Ландшафт рисуется только цветными рамками клеток без текста: серый Город, фиолетовая Гроза, голубой Сильный ветер, охранистая Гора, зелёный Лес, синий Океан.</li>',
       '<li><b>ИИ и задержка:</b> четыре сложности. «Задержка ИИ» (в настройках или на экране карты) — случайная пауза 0–2 с перед действием ИИ (0–1 с ≈70%). Хранится в аккаунте.</li>',
       '<li><b>Настройки и аккаунт:</b> язык (简体中文 / 繁體中文 / English / Русский), 5 тем (хаки, глубокое море, ночной фиолет, лава, багрянец), громкость, задержка ИИ, сброс, смена пароля (без старого, новый дважды), выход (пароль + два подтверждения; данные сохраняются) и кнопка «Сменить аккаунт» справа вверху. Всё сохраняется в аккаунте.</li>',
       '<li><b>Онлайн:</b> число игроков обновляется каждую секунду; рейтинг показывает всех по победам PvP. Своя PvE: свои размеры и лимит бюджета, без рейтинга. PvP-сдача: закрытие или перезагрузка страницы во время идущего PvP-боя считается сдачей (противник побеждает, обоим записывается результат этой партии). Пять своих ходов подряд без успешного действия — тоже автоматическая сдача; просто нажатие «завершить ход» и таймаут 45 с считаются бездействием, а успешная атака, разведка, ход, ремонт, глушение или контратака сбрасывают счётчик. В таймере отображается «простой n/5».</li>',
       '</ul>',
-      '<p style="color:var(--muted)">Примечание: пошаговое обучение (26 шагов) и подробный журнал боя пока на китайском. Переключитесь на 简体中文 для полной книги правил.</p>'
+      '<p style="color:var(--muted)">Примечание: пошаговое обучение (30 шагов) и подробный журнал боя пока на китайском. Переключитесь на 简体中文 для полной книги правил.</p>'
     ].join('')
   };
 
@@ -1458,6 +1479,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     });
   }
   function repairCost(P, target) { return repairTruckCover(P, target) ? 1 : 2; }
+  function repairBlockedAt(P, x, y) { return !!(P && P.repairBlocked && P.repairBlocked.has(ck(x, y))); }
   function wingCells(u) { var f = u && WING_FRAC[u.key]; return f ? u.cells.filter(function (c) { return c.frac === f; }) : []; }
 
   function snapBoard(board) {
@@ -1467,12 +1489,361 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     });
   }
 
+  // ---------------------------------------------------------------- terrain v2 (per-side seeds/options)
+  // 每方各有种子与地形开关：城市/雷暴区/强风带/山地/海洋。none=该方无地形。
+  var TERRAIN_KINDS = ['city','thunder','wind','mountain','ocean','forest'];
+  var TERRAIN = {
+    thunderChance:0.35, windChance:0.15, thunderSize:3, windLength:6, thunderAttackCost:1, thunderActionCost:1,
+    mountainMinSize:3, mountainMaxSize:6, mountainMaxSmall:1, mountainMaxMedium:1, mountainMaxLarge:2,
+    oceanMaxAreaRatio:2/3, forestMaxCells:64, forestSpreadChance:1/3, forestSpreadNeighborChance:1/3,
+    oceanAttackFailChance:0.03, oceanUnitRestChance:0.03
+  };
+  function terrainHashString(str){
+    var h=2166136261>>>0; str=String(str);
+    for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
+    return h>>>0;
+  }
+  function terrainSeedText(raw){ return raw==null?'':String(raw).trim(); }
+  function terrainIsNone(raw){ return terrainSeedText(raw).toLowerCase()==='none'; }
+  function terrainSeedValue(raw,cols,rows){
+    var s=terrainSeedText(raw);
+    if(!s)return terrainHashString('bc4-default|'+cols+'x'+rows);
+    if(/^\d{1,10}$/.test(s))return Number(s)>>>0;
+    return terrainHashString(s);
+  }
+  function terrainRng(seed){
+    var a=seed>>>0;
+    return function(){a|=0;a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
+  }
+  function terrainDefaultOptions(){ return {city:true,thunder:true,wind:true,mountain:true,ocean:true,forest:true}; }
+  function terrainNormalizeOptions(raw){
+    var d=terrainDefaultOptions();
+    if(raw&&typeof raw==='object')for(var i=0;i<TERRAIN_KINDS.length;i++){var k=TERRAIN_KINDS[i];if(Object.prototype.hasOwnProperty.call(raw,k))d[k]=!!raw[k];}
+    return d;
+  }
+  function terrainOffTutorial(){
+    try{var st=global.__DBG&&global.__DBG.S;return !!(st&&st.mode==='tutorial')}catch(e){return false}
+  }
+  function terrainSide(g,side){ return g&&g.terrainSides&&g.terrainSides[side]?g.terrainSides[side]:null; }
+  function terrainHas(g,kind,x,y,side){
+    var td=terrainSide(g,side||'A'); if(!td||!td.sets||!td.sets[kind])return false;
+    return !!td.sets[kind][ck(x,y)];
+  }
+  function terrainTargetIn(g,kind,cells,side){
+    side=side||'A';
+    if(!g||!g.terrainSides)return false;
+    for(var i=0;i<cells.length;i++)if(terrainHas(g,kind,cells[i][0],cells[i][1],side))return true;
+    return false;
+  }
+  function terrainUnitIn(g,kind,u,side){
+    side=side||'A';
+    if(!u||!u.cells)return false;
+    for(var i=0;i<u.cells.length;i++)if(terrainHas(g,kind,u.cells[i].x,u.cells[i].y,side))return true;
+    return false;
+  }
+  function terrainBoundaryCount(g,u,kind,side){
+    if(!u||!u.cells)return 0;
+    var n=0; for(var i=0;i<u.cells.length;i++)if(!terrainHas(g,kind,u.cells[i].x,u.cells[i].y,side))n++;
+    return n;
+  }
+  function terrainFreeFighterAlive(g,pid){
+    var us=g.players[pid].board.units;
+    for(var i=0;i<us.length;i++)if(us[i].alive&&us[i].key==='fighter'&&us[i].noActRound!==g.round&&!terrainUnitIn(g,'wind',us[i],pid))return true;
+    return false;
+  }
+  function terrainActionCost(g,u,side){ return terrainUnitIn(g,'thunder',u,side||'A')?TERRAIN.thunderActionCost:0; }
+  function terrainAttackCost(g,u,cells,side){
+    var extra=0, defender=other(side||'A');
+    if(terrainTargetIn(g,'thunder',cells,defender))extra+=TERRAIN.thunderAttackCost;
+    if(terrainUnitIn(g,'thunder',u,side||'A'))extra+=TERRAIN.thunderActionCost;
+    return extra;
+  }
+  function terrainCityHit(g,cells,side){ return terrainTargetIn(g,'city',cells,side); }
+  function terrainMountainHit(g,cells,side){ return terrainTargetIn(g,'mountain',cells,side); }
+  function terrainOceanHit(g,cells,side){ return terrainTargetIn(g,'ocean',cells,side); }
+  function terrainBoxText(cells){
+    if(!cells||!cells.length)return '';
+    var x0=cells[0][0],x1=x0,y0=cells[0][1],y1=y0;
+    for(var i=1;i<cells.length;i++){x0=Math.min(x0,cells[i][0]);x1=Math.max(x1,cells[i][0]);y0=Math.min(y0,cells[i][1]);y1=Math.max(y1,cells[i][1]);}
+    return '('+x0+','+y0+') - ('+x1+','+y1+')';
+  }
+  function terrainListToSet(list){var set={};for(var i=0;i<list.length;i++)set[ck(list[i][0],list[i][1])]=1;return set;}
+  function terrainGenerateCityGroups(cols,rows,seed){
+    if(cols<2||rows<2)return [];
+    var rng=terrainRng(terrainHashString(seed+'|city'));
+    var want=Math.max(2,Math.min(8,Math.ceil(cols*rows/800))),used={},groups=[];
+    var gx=Math.ceil(Math.sqrt(want)),gy=Math.ceil(want/gx),ids=[];
+    for(var gi=0;gi<gx*gy;gi++)ids.push(gi);
+    for(var sh=ids.length-1;sh>0;sh--){var sj=Math.floor(rng()*(sh+1)),tmp=ids[sh];ids[sh]=ids[sj];ids[sj]=tmp}
+    for(var si=0;si<ids.length&&groups.length<want;si++){
+      var i=ids[si]%gx,j=Math.floor(ids[si]/gx),sx0=Math.floor(i*cols/gx),sx1=Math.floor((i+1)*cols/gx),sy0=Math.floor(j*rows/gy),sy1=Math.floor((j+1)*rows/gy);
+      if(sx1-sx0<2||sy1-sy0<2)continue;
+      var placed=false;
+      for(var a=0;a<300&&!placed;a++){
+        var x=sx0+Math.floor(rng()*(sx1-sx0-1)),y=sy0+Math.floor(rng()*(sy1-sy0-1));
+        var cells=[[x,y],[x+1,y],[x,y+1],[x+1,y+1]],ok=true;
+        for(var k=0;k<cells.length;k++)if(used[ck(cells[k][0],cells[k][1])]){ok=false;break}
+        if(ok){var cx=x+.5,cy=y+.5;for(var q=0;q<groups.length;q++){var pcx=groups[q][0][0]+.5,pcy=groups[q][0][1]+.5;if(Math.abs(cx-pcx)<3&&Math.abs(cy-pcy)<3){ok=false;break}}}
+        if(!ok)continue;
+        for(var k2=0;k2<cells.length;k2++)used[ck(cells[k2][0],cells[k2][1])]=1;
+        groups.push(cells);placed=true;
+      }
+    }
+    return groups;
+  }
+  function terrainGrowMountainShape(rng,w,h){
+    var start=[Math.floor(rng()*w),Math.floor(rng()*h)];
+    var target=Math.max(4,Math.min(w*h,Math.round(w*h*(0.55+rng()*0.4))));
+    var queued={},list=[],front=[];
+    function add(x,y){if(x<0||y<0||x>=w||y>=h)return;var k=ck(x,y);if(queued[k])return;queued[k]=1;front.push([x,y])}
+    queued[ck(start[0],start[1])]=1;list.push(start);add(start[0]+1,start[1]);add(start[0]-1,start[1]);add(start[0],start[1]+1);add(start[0],start[1]-1);
+    while(list.length<target&&front.length){
+      var i=Math.floor(rng()*front.length),p=front[i];front[i]=front[front.length-1];front.pop();
+      list.push(p);add(p[0]+1,p[1]);add(p[0]-1,p[1]);add(p[0],p[1]+1);add(p[0],p[1]-1);
+    }
+    return list;
+  }
+  function terrainGenerateMountainGroups(cols,rows,seed,occupied){
+    var rng=terrainRng(terrainHashString(seed+'|mountain'));
+    var limit=(cols*rows>=3000)?TERRAIN.mountainMaxLarge:((cols*rows>=1500)?TERRAIN.mountainMaxMedium:TERRAIN.mountainMaxSmall);
+    var used={},groups=[];for(var z in occupied)used[z]=1;
+    var maxW=Math.min(TERRAIN.mountainMaxSize,cols),maxH=Math.min(TERRAIN.mountainMaxSize,rows);
+    for(var m=0;m<limit;m++){
+      var placed=false;
+      for(var a=0;a<700&&!placed;a++){
+        var minW=Math.min(TERRAIN.mountainMinSize,maxW),minH=Math.min(TERRAIN.mountainMinSize,maxH);
+        var w=minW+Math.floor(rng()*(maxW-minW+1)),h=minH+Math.floor(rng()*(maxH-minH+1));
+        if(w<1||h<1)break;
+        var shape=terrainGrowMountainShape(rng,w,h);
+        var ox=Math.floor(rng()*(cols-w+1)),oy=Math.floor(rng()*(rows-h+1)),clash=false,glob=[];
+        for(var i=0;i<shape.length;i++){var gx=ox+shape[i][0],gy=oy+shape[i][1];if(used[ck(gx,gy)]){clash=true;break}glob.push([gx,gy])}
+        if(clash)continue;
+        for(var j=0;j<glob.length;j++)used[ck(glob[j][0],glob[j][1])]=1;
+        groups.push(glob);placed=true;
+      }
+      if(!placed)break;
+    }
+    return groups;
+  }
+  function terrainGenerateOcean(cols,rows,seed,occupied){
+    var rng=terrainRng(terrainHashString(seed+'|ocean'));
+    var area=cols*rows,cap=Math.floor(area*TERRAIN.oceanMaxAreaRatio);
+    var target=Math.floor(rng()*(cap+1));
+    if(target>cap)target=cap;
+    var free=area;for(var z in occupied)free--;
+    if(target>free)target=free;
+    if(target<1)return [];
+    var starts=[];
+    for(var x=0;x<cols;x++){if(!occupied[ck(x,0)])starts.push([x,0]);if(rows>1&&!occupied[ck(x,rows-1)])starts.push([x,rows-1])}
+    for(var y=1;y<rows-1;y++){if(!occupied[ck(0,y)])starts.push([0,y]);if(cols>1&&!occupied[ck(cols-1,y)])starts.push([cols-1,y])}
+    if(!starts.length){for(var yy=0;yy<rows;yy++)for(var xx=0;xx<cols;xx++)if(!occupied[ck(xx,yy)])starts.push([xx,yy]);}
+    if(!starts.length)return [];
+    var s=starts[Math.floor(rng()*starts.length)],seen={},front=[],ocean=[];
+    function add(x,y){if(x<0||y<0||x>=cols||y>=rows||occupied[ck(x,y)]||seen[ck(x,y)])return;seen[ck(x,y)]=1;front.push([x,y])}
+    seen[ck(s[0],s[1])]=1;ocean.push(s);add(s[0]+1,s[1]);add(s[0]-1,s[1]);add(s[0],s[1]+1);add(s[0],s[1]-1);
+    while(ocean.length<target&&front.length){var idx=Math.floor(rng()*front.length),p=front[idx];front[idx]=front[front.length-1];front.pop();ocean.push(p);add(p[0]+1,p[1]);add(p[0]-1,p[1]);add(p[0],p[1]+1);add(p[0],p[1]-1)}
+    return ocean;
+  }
+  function terrainGenerateForest(cols,rows,seed,occupied){
+    var rng=terrainRng(terrainHashString(seed+'|forest'));
+    var wantBlocks=1+Math.floor(rng()*3), total=Math.min(TERRAIN.forestMaxCells,32+Math.floor(rng()*33));
+    var free=cols*rows;for(var z in occupied)free--;
+    if(total>free)total=free;
+    if(total<1)return {groups:[],list:[]};
+    var blocks=Math.min(wantBlocks,total),remaining=total,groups=[],used={},list=[],dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(var b=0;b<blocks;b++){
+      var left=blocks-b,target=Math.max(1,Math.floor(remaining/left));
+      var avoid={};for(var k in occupied)avoid[k]=1;for(var k2 in used)avoid[k2]=1;
+      for(var ku in used){var uq=parseKey(ku);for(var ud=0;ud<4;ud++){var unk=ck(uq[0]+dirs[ud][0],uq[1]+dirs[ud][1]);if(!used[unk])avoid[unk]=1}}
+      var comps=[],compSeen={};
+      for(var sy=0;sy<rows;sy++)for(var sx=0;sx<cols;sx++){
+        var sk=ck(sx,sy);if(avoid[sk]||compSeen[sk])continue;
+        var compQ=[[sx,sy]],comp=[];compSeen[sk]=1;
+        for(var ch=0;ch<compQ.length;ch++){var cp=compQ[ch];comp.push(cp);for(var cd=0;cd<4;cd++){var cx=cp[0]+dirs[cd][0],cy=cp[1]+dirs[cd][1],ckx=ck(cx,cy);if(cx>=0&&cy>=0&&cx<cols&&cy<rows&&!avoid[ckx]&&!compSeen[ckx]){compSeen[ckx]=1;compQ.push([cx,cy])}}}
+        comps.push(comp);
+      }
+      if(!comps.length)break;
+      var valid=comps.filter(function(cp){return cp.length>=target});
+      if(!valid.length){var longest=0;for(var ci=0;ci<comps.length;ci++)if(comps[ci].length>longest)longest=comps[ci].length;target=longest;valid=comps.filter(function(cp){return cp.length===longest})}
+      var chosenComp=valid[Math.floor(rng()*valid.length)],startCell=chosenComp[Math.floor(rng()*chosenComp.length)];
+      var seen={},front=[],g=[];seen[ck(startCell[0],startCell[1])]=1;g.push(startCell);
+      for(var d0=0;d0<4;d0++){var ax=startCell[0]+dirs[d0][0],ay=startCell[1]+dirs[d0][1],akk=ck(ax,ay);if(ax>=0&&ay>=0&&ax<cols&&ay<rows&&!avoid[akk]&&!seen[akk]){seen[akk]=1;front.push([ax,ay])}}
+      while(g.length<target&&front.length){var idx=Math.floor(rng()*front.length),p=front[idx];front[idx]=front[front.length-1];front.pop();g.push(p);for(var d1=0;d1<4;d1++){var nx=p[0]+dirs[d1][0],ny=p[1]+dirs[d1][1],nk=ck(nx,ny);if(nx>=0&&ny>=0&&nx<cols&&ny<rows&&!avoid[nk]&&!seen[nk]){seen[nk]=1;front.push([nx,ny])}}}
+      for(var gi=0;gi<g.length;gi++){used[ck(g[gi][0],g[gi][1])]=1;list.push(g[gi])}
+      groups.push(g);remaining-=g.length;
+      if(remaining<=0)break;
+    }
+    return {groups:groups,list:list};
+  }
+  function terrainBuildSide(cols,rows,rawSeed,rawOptions){
+    var text=terrainSeedText(rawSeed),empty=terrainIsNone(text),opt=terrainNormalizeOptions(rawOptions);
+    var td={rawSeed:text,seed:terrainSeedValue(text,cols,rows),empty:empty,options:opt,cities:[],cityGroups:[],mountains:[],mountainGroups:[],ocean:[],thunder:[],wind:[],forest:[],forestGroups:[],forestBlind:{},forestBurnAt:{},sets:{city:{},thunder:{},wind:{},mountain:{},ocean:{},forest:{}},staticSet:{},round:1};
+    if(empty||terrainOffTutorial())return td;
+    var occupied={};
+    if(opt.city){td.cityGroups=terrainGenerateCityGroups(cols,rows,td.seed);for(var i=0;i<td.cityGroups.length;i++)for(var j=0;j<td.cityGroups[i].length;j++){var c=td.cityGroups[i][j];td.cities.push(c);occupied[ck(c[0],c[1])]=1}}
+    if(opt.mountain){td.mountainGroups=terrainGenerateMountainGroups(cols,rows,td.seed,occupied);for(var a=0;a<td.mountainGroups.length;a++)for(var b=0;b<td.mountainGroups[a].length;b++){var mc=td.mountainGroups[a][b];td.mountains.push(mc);occupied[ck(mc[0],mc[1])]=1}}
+    if(opt.ocean){td.ocean=terrainGenerateOcean(cols,rows,td.seed,occupied);for(var k=0;k<td.ocean.length;k++)occupied[ck(td.ocean[k][0],td.ocean[k][1])]=1}
+    if(opt.forest){var fr=terrainGenerateForest(cols,rows,td.seed,occupied);td.forestGroups=fr.groups;td.forest=fr.list;for(var fi=0;fi<td.forest.length;fi++)occupied[ck(td.forest[fi][0],td.forest[fi][1])]=1}
+    td.sets.city=terrainListToSet(td.cities);td.sets.mountain=terrainListToSet(td.mountains);td.sets.ocean=terrainListToSet(td.ocean);td.sets.forest=terrainListToSet(td.forest);
+    for(var ss in occupied)td.staticSet[ss]=1;
+    return td;
+  }
+  function terrainLogBoth(g,side,text,kind){
+    g.addLog((side==='A'?'我方地形：':'敌方地形：')+text,kind||'round','A');
+    g.addLog((side==='B'?'我方地形：':'敌方地形：')+text,kind||'round','B');
+  }
+  function terrainLogInitial(g){
+    if(g._terrainIntroLogged)return;
+    g._terrainIntroLogged=true;
+    for(var si=0;si<2;si++){var side=si===0?'A':'B',td=terrainSide(g,side);
+      if(td.empty){terrainLogBoth(g,side,'种子 none · 本图不生成任何地形','round');continue}
+      terrainLogBoth(g,side,'种子 '+td.rawSeed+' · 城市 '+(td.options.city?td.cityGroups.length+'处'+td.cities.length+'格':'关')+' · 山地 '+(td.options.mountain?td.mountainGroups.length+'处'+td.mountains.length+'格':'关')+' · 海洋 '+(td.options.ocean?td.ocean.length+'格（≤2/3）':'关')+' · 森林 '+(td.options.forest?td.forestGroups.length+'块'+td.forest.length+'格':'关'),'round');
+    }
+  }
+  function terrainRollSideWeather(g,side){
+    var td=terrainSide(g,side);if(!td)return;
+    td.round=g.round;td.thunder=[];td.wind=[];td.sets.thunder={};td.sets.wind={};
+    if(td.empty||terrainOffTutorial())return;
+    var blocked={};for(var z in td.staticSet)blocked[z]=1;
+    var ts=TERRAIN.thunderSize;
+    if(td.options.thunder&&g.cols>=ts&&g.rows>=ts){
+      var rng=terrainRng(terrainHashString(td.seed+'|thunder|'+g.round));
+      if(rng()<TERRAIN.thunderChance){var maxX=g.cols-ts,maxY=g.rows-ts;
+        for(var a=0;a<400;a++){
+          var x=Math.floor(rng()*(maxX+1)),y=Math.floor(rng()*(maxY+1)),cells=[],ok=true;
+          for(var dy=0;dy<ts&&ok;dy++)for(var dx=0;dx<ts;dx++){var k=ck(x+dx,y+dy);if(blocked[k]){ok=false;break}cells.push([x+dx,y+dy])}
+          if(ok){td.thunder=cells;for(var b=0;b<cells.length;b++)blocked[ck(cells[b][0],cells[b][1])]=1;break}
+        }
+      }
+    }
+    var wl=Math.min(TERRAIN.windLength,g.cols,g.rows);
+    if(td.options.wind&&wl>=2){
+      var rng2=terrainRng(terrainHashString(td.seed+'|wind|'+g.round));
+      if(rng2()<TERRAIN.windChance){
+        for(var t=0;t<400;t++){
+          var horiz=rng2()<.5,wc=[],wok=true;
+          if(horiz){var wx=Math.floor(rng2()*(g.cols-wl+1)),wy=Math.floor(rng2()*g.rows);for(var q=0;q<wl;q++)wc.push([wx+q,wy])}
+          else{var wy2=Math.floor(rng2()*(g.rows-wl+1)),wx2=Math.floor(rng2()*g.cols);for(var q2=0;q2<wl;q2++)wc.push([wx2,wy2+q2])}
+          for(var q3=0;q3<wc.length;q3++)if(blocked[ck(wc[q3][0],wc[q3][1])]){wok=false;break}
+          if(wok){td.wind=wc;break}
+        }
+      }
+    }
+  }
+  function terrainRollOceanRest(g){
+    if(terrainOffTutorial()||g._oceanRestRollRound===g.round)return;
+    g._oceanRestRollRound=g.round;
+    var pool=[];
+    ['A','B'].forEach(function(side){
+      var td=terrainSide(g,side);if(td.empty||!td.ocean.length)return;
+      g.players[side].board.units.forEach(function(u){
+        if(!u.alive||u.noActRound===g.round)return;
+        if(terrainBoundaryCount(g,u,'ocean',side)<=2)pool.push({u:u,side:side});
+      });
+    });
+    if(!pool.length)return;
+    if(Math.random()>=TERRAIN.oceanUnitRestChance)return;
+    var pick=pool[Math.floor(Math.random()*pool.length)];pick.u.noActRound=g.round;
+  }
+  function terrainOceanAttackFails(g,pid,cells){
+    if(g._oceanFailRound===g.round)return false;
+    if(!terrainTargetIn(g,'ocean',cells,other(pid)))return false;
+    if(Math.random()>=TERRAIN.oceanAttackFailChance)return false;
+    g._oceanFailRound=g.round;return true;
+  }
+  function terrainForestBlindActive(g,side,x,y){
+    var td=terrainSide(g,side);if(!td||!td.forestBlind)return false;
+    var until=td.forestBlind[ck(x,y)]||0;return g.round<=until;
+  }
+  function terrainForestAfterAttack(g,pid,cells,damagedKeys){
+    var side=other(pid),td=terrainSide(g,side);if(!td||!td.sets.forest)return;
+    var inAttack={},forested=[],i;
+    for(i=0;i<cells.length;i++){var k=ck(cells[i][0],cells[i][1]);inAttack[k]=1;if(td.sets.forest[k])forested.push(cells[i])}
+    if(!forested.length)return;
+    if(damagedKeys)for(var d=0;d<damagedKeys.length;d++)if(td.sets.forest[damagedKeys[d]])td.forestBlind[damagedKeys[d]]=Math.max(td.forestBlind[damagedKeys[d]]||0,g.round+1);
+    var around={},aroundList=[],dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(i=0;i<forested.length;i++)for(var di=0;di<4;di++){var nx=forested[i][0]+dirs[di][0],ny=forested[i][1]+dirs[di][1],nk=ck(nx,ny);if(!g.inB(nx,ny)||inAttack[nk]||around[nk])continue;around[nk]=1;aroundList.push([nx,ny])}
+    var spread=false,affected=[],spreadHits=0,destroyedNames=[],planeKills=0;
+    if(aroundList.length&&Math.random()<TERRAIN.forestSpreadChance){
+      spread=true;
+      for(i=0;i<aroundList.length;i++){
+        if(Math.random()>=TERRAIN.forestSpreadNeighborChance)continue;
+        var ax=aroundList[i][0],ay=aroundList[i][1],ak=ck(ax,ay),r=g.players[side].board.hit(ax,ay);
+        affected.push(ak);g.players[side].attackedBy.add(ak);g.players[pid].know.attacked.add(ak);
+        if(r.damaged){spreadHits++;if(td.sets.forest[ak])td.forestBlind[ak]=Math.max(td.forestBlind[ak]||0,g.round+1)}
+        if(r.destroyed&&r.unit){destroyedNames.push(r.unit.name);if(r.unit.key!=='decoy'&&r.unit.key!=='balloon')planeKills++}
+      }
+      g.addLog('森林火势向周围扩散，波及 '+affected.length+' 个相邻格','attack');
+      if(spreadHits)g.addLog('你被森林火势命中 '+spreadHits+' 格','hit',other(pid));
+      destroyedNames.forEach(function(n){g.addLog('森林火势击毁：'+n,'destroy',other(pid))});
+      if(planeKills)g.addLog('森林火势击毁敌方 '+planeKills+' 架（类型未知）','destroy',pid);
+    }
+    var burn={};for(i=0;i<forested.length;i++)burn[ck(forested[i][0],forested[i][1])]=1;
+    for(i=0;i<affected.length;i++)if(td.sets.forest[affected[i]])burn[affected[i]]=1;
+    var newly=0;
+    for(var bk in burn){if(!td.sets.forest[bk])continue;var due=g.round+1;if(!td.forestBurnAt[bk]||due<td.forestBurnAt[bk]){td.forestBurnAt[bk]=due;newly++}}
+    if(newly)g.addLog('森林被烧：'+newly+' 格将在下回合开始时消失','info');
+  }
+  function terrainForestRefreshGroups(td){
+    td.sets.forest=terrainListToSet(td.forest);td.staticSet={};
+    ['city','mountain','ocean','forest'].forEach(function(k){for(var key in td.sets[k])td.staticSet[key]=1});
+    var dirs=[[1,0],[-1,0],[0,1],[0,-1]],seen={},groups=[],set=td.sets.forest;
+    for(var i=0;i<td.forest.length;i++){var start=td.forest[i],sk=ck(start[0],start[1]);if(seen[sk])continue;seen[sk]=1;var q=[start],glist=[];for(var h=0;h<q.length;h++){var p=q[h];glist.push(p);for(var d=0;d<4;d++){var qx=p[0]+dirs[d][0],qy=p[1]+dirs[d][1],qk=ck(qx,qy);if(set[qk]&&!seen[qk]){seen[qk]=1;q.push([qx,qy])}}}groups.push(glist)}
+    td.forestGroups=groups;
+  }
+  function terrainApplyForestBurns(g){
+    ['A','B'].forEach(function(side){
+      var td=terrainSide(g,side);if(!td||!td.forestBurnAt)return;
+      var due={},any=false;for(var k in td.forestBurnAt)if(g.round>=td.forestBurnAt[k]){due[k]=1;any=true}
+      if(!any)return;
+      var before=td.forest.length;
+      td.forest=td.forest.filter(function(c){return !due[ck(c[0],c[1])]});
+      for(var k2 in due)delete td.forestBurnAt[k2];
+      if(td.forest.length===before)return;
+      terrainForestRefreshGroups(td);
+      terrainLogBoth(g,side,'森林被烧毁：'+(before-td.forest.length)+' 格消失','info');
+    });
+  }
+  function terrainRollWeather(g){
+    if(terrainOffTutorial())return;
+    terrainApplyForestBurns(g);
+    terrainRollSideWeather(g,'A');terrainRollSideWeather(g,'B');
+    terrainRollOceanRest(g);
+    terrainLogInitial(g);
+    var any=false;
+    ['A','B'].forEach(function(side){
+      var td=terrainSide(g,side);
+      if(td.thunder.length){any=true;terrainLogBoth(g,side,'本回合雷暴区 '+terrainBoxText(td.thunder)+'：攻击落入该区 +1K；区内飞机行动 +1K','warn')}
+      if(td.wind.length){any=true;terrainLogBoth(g,side,'本回合强风带 '+terrainBoxText(td.wind)+'：不可攻击/侦察该区；区内飞机不可行动','warn')}
+    });
+    if(!any)g.addLog('本回合双方均无雷暴区或强风带。','info');
+  }
+  function terrainView(g,side){
+    side=side||'A';var td=terrainSide(g,side);if(!td)return null;
+    function cp(arr){return (arr||[]).map(function(c){return [c[0],c[1]]})}
+    return {cities:cp(td.cities),mountains:cp(td.mountains),ocean:cp(td.ocean),forest:cp(td.forest),thunder:cp(td.thunder),wind:cp(td.wind),round:g.round,
+      seed:td.seed,seedText:td.rawSeed,empty:!!td.empty,options:terrainNormalizeOptions(td.options),side:side,
+      cfg:{thunderChance:TERRAIN.thunderChance,windChance:TERRAIN.windChance,thunderSize:TERRAIN.thunderSize,windLength:TERRAIN.windLength,mountainMaxSize:TERRAIN.mountainMaxSize}};
+  }
+
   // ---------------------------------------------------------------- Board
-  function Board(cols, rows) { this.cols = cols || COLS; this.rows = rows || ROWS; this.units = []; this.grid = new Map(); this.wrecks = []; }
-  Board.prototype.canPlace = function (cells) {
+  function Board(cols, rows, terrainSide) {
+    this.cols = cols || COLS; this.rows = rows || ROWS; this.units = []; this.grid = new Map(); this.wrecks = [];
+    this.applyTerrainSide(terrainSide);
+  }
+  Board.prototype.applyTerrainSide = function (td) {
+    this.terrainSide = td || null;
+    this.cities = td && td.sets ? td.sets.city : {};
+    this.mountains = td && td.sets ? td.sets.mountain : {};
+    this.ocean = td && td.sets ? td.sets.ocean : {};
+  };
+  Board.prototype.canPlace = function (cells, keyName) {
+    var noOcean = keyName === 'repairtruck' || keyName === 'decoy';
     for (var i = 0; i < cells.length; i++) {
-      var c = cells[i];
-      if (c.x < 0 || c.x >= this.cols || c.y < 0 || c.y >= this.rows || this.grid.has(ck(c.x, c.y))) return false;
+      var c = cells[i], key = ck(c.x, c.y);
+      if (c.x < 0 || c.x >= this.cols || c.y < 0 || c.y >= this.rows || this.grid.has(key) || (this.cities && this.cities[key])) return false;
+      if (this.mountains && this.mountains[key] && cells.length !== 1) return false;
+      if (noOcean && this.ocean && this.ocean[key]) return false;
     }
     return true;
   };
@@ -1515,23 +1886,35 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
   };
 
   // ---------------------------------------------------------------- Game
-  function newPlayer(cols, rows) {
-    return { board: new Board(cols, rows), k: K_PER_ROUND, acted: new Set(), attackedBy: new Set(),
-      kPenaltyNext: 0,
+  function newPlayer(cols, rows, terrainSide) {
+    return { board: new Board(cols, rows, terrainSide), k: K_PER_ROUND, acted: new Set(), attackedBy: new Set(),
+      kPenaltyNext: 0, kPenaltyCity: false,
       idleCount: 0, turnActive: false,
       transportPending: false, transportDone: false,
       awacsTrig: null, jamZones: [], awacsCounterCdUntil: 0,
+      repairBlocked: new Set(),
       know: { hit: new Set(), miss: new Set(), dmg: new Set(), attacked: new Set(), wrecks: new Set() } };
   }
 
 /* ===== src/engine/02-core.js · Game 构造、放置/开局/自动布阵、攻击与侦察范围几何 ===== */
-  function Game(cols, rows) {
+  function Game(cols, rows, terrainSeedA, terrainSeedB, terrainOptsA, terrainOptsB) {
     this.cols = cols || COLS; this.rows = rows || ROWS;
-    this.players = { A: newPlayer(this.cols, this.rows), B: newPlayer(this.cols, this.rows) };
+    if (terrainSeedA === undefined) { terrainSeedA = 'default-A|' + this.cols + 'x' + this.rows; terrainSeedB = 'default-B|' + this.cols + 'x' + this.rows; }
+    else if (terrainSeedB === undefined) terrainSeedB = terrainSeedA;
+    if (terrainOptsB === undefined) terrainOptsB = terrainOptsA;
+    this.terrainSides = { A: terrainBuildSide(this.cols, this.rows, terrainSeedA, terrainOptsA), B: terrainBuildSide(this.cols, this.rows, terrainSeedB, terrainOptsB) };
+    this.players = { A: newPlayer(this.cols, this.rows, this.terrainSides.A), B: newPlayer(this.cols, this.rows, this.terrainSides.B) };
     this.round = 1; this.turn = 'A'; this.winner = null; this.pending = []; this.log = [];
     this.reaction = null; this.winReason = null; this.idleLimit = 0;
     this.started = false; this.uid = 0;
+    this._oceanFailRound = 0; this._oceanRestRollRound = 0; this._terrainIntroLogged = false;
   }
+  Game.prototype.setTerrainSide = function (side, rawSeed, options) {
+    var td = terrainBuildSide(this.cols, this.rows, rawSeed, options);
+    this.terrainSides[side] = td;
+    if (this.players && this.players[side]) this.players[side].board.applyTerrainSide(td);
+    return td;
+  };
 
   Game.prototype.err = function (m) { return { ok: false, error: m }; };
   Game.prototype.inB = function (x, y) { return x >= 0 && x < this.cols && y >= 0 && y < this.rows; };
@@ -1553,7 +1936,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     var rot = a ? (a.rot || 0) : 0, x = a ? a.x : 0, y = a ? a.y : 0;
     if (typeof x !== 'number' || typeof y !== 'number') return this.err('位置无效');
     var u = makeUnit(pid + '-transport', 'transport', rot, x, y);
-    if (!P.board.canPlace(u.cells)) return this.err('位置放不下');
+    if (!P.board.canPlace(u.cells, u.key)) return this.err('位置放不下');
     P.board.add(u);
     P.transportPending = false; P.transportDone = true;
     P.k = Math.max(P.k, roundK(P));
@@ -1567,7 +1950,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     if (!UNITS[keyName]) return this.err('未知单位');
     var id = pid + '-' + (++this.uid);
     var u = makeUnit(id, keyName, rotation, ax, ay);
-    if (!this.players[pid].board.canPlace(u.cells)) return this.err('放不下');
+    if (!this.players[pid].board.canPlace(u.cells, keyName)) return this.err('放不下');
     this.players[pid].board.add(u);
     return { ok: true, unit: u };
   };
@@ -1584,7 +1967,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
           var rot = [0, 90, 180, 270][Math.floor(Math.random() * 4)];
           var ax = Math.floor(Math.random() * self.cols), ay = Math.floor(Math.random() * self.rows);
           var u = makeUnit(pid + '-' + (++self.uid), key, rot, ax, ay);
-          if (board.canPlace(u.cells)) { board.add(u); done = true; }
+          if (board.canPlace(u.cells, key)) { board.add(u); done = true; }
         }
       }
     });
@@ -1597,11 +1980,15 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     this.round = 1; this.turn = 'A'; this.winner = null; this.pending = [];
     this.players.A.k = K_PER_ROUND; this.players.B.k = K_PER_ROUND;
     this.players.A.kPenaltyNext = 0; this.players.B.kPenaltyNext = 0;
+    this.players.A.kPenaltyCity = false; this.players.B.kPenaltyCity = false;
+    this.players.A.repairBlocked = new Set(); this.players.B.repairBlocked = new Set();
     this.players.A.acted = new Set(); this.players.B.acted = new Set();
     this.players.A.idleCount = 0; this.players.B.idleCount = 0;
     this.players.A.turnActive = false; this.players.B.turnActive = false;
     this.winReason = null; this.idleLimit = 0;
+    this._oceanFailRound = 0; this._oceanRestRollRound = 0; this._terrainIntroLogged = false;
     this.addLog('战斗开始。你只有 2K，先侦察还是先盲炸？', 'round');
+    terrainRollWeather(this);
   };
 
   Game.prototype.attackCells = function (u, x, y, dir) {
@@ -1674,42 +2061,47 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     if (a.type === 'repair') {
       var cell = null, target = P.board.unitAt(a.x, a.y);
       if (!target) return this.err('这里没有你的单位');
+      if (terrainUnitIn(this, 'wind', target, pid)) return this.err('强风带内的飞机不可行动');
       for (var i = 0; i < target.cells.length; i++) if (target.cells[i].x === a.x && target.cells[i].y === a.y) cell = target.cells[i];
       if (!cell || !cell.hit) return this.err('这一格没有受损');
-      var repairK = repairCost(P, target);
+      if (repairBlockedAt(P, a.x, a.y)) return this.err('这一格被战略轰炸命中，本回合无法修理');
+      var baseRepairK = repairCost(P, target), repairTax = terrainActionCost(this, target, pid), repairK = baseRepairK + repairTax;
       if (P.k < repairK) return this.err('K 不足（修理要 ' + repairK + 'K）');
       P.k -= repairK; P.acted.add(target.id);
       cell.hit = false; target.hp = Math.min(HP, target.hp + cell.dmg);
-      this.addLog('修复了 ' + target.name + ' 的一格（+' + cell.dmg + ' 耐久）' + (repairK === 1 ? ' · 维修车支援仅 1K' : ''), 'repair', pid);
+      this.addLog('修复了 ' + target.name + ' 的一格（+' + cell.dmg + ' 耐久）' + (baseRepairK === 1 ? ' · 维修车支援仅 1K' : '') + (repairTax ? ' · 雷暴区行动 +1K' : ''), 'repair', pid);
       this.postAction(pid);
       return { ok: true, cost: repairK, repairK: repairK };
     }
     var u = P.board.byId(a.unitId);
     if (!u || !u.alive) return this.err('单位不存在');
     if (P.acted.has(u.id)) return this.err('该单位本回合已行动过');
-    if (u.noActRound === this.round) return this.err('该战斗机本回合不可行动（预警反击后休整）');
+    if (u.noActRound === this.round) return this.err('该单位本回合不可行动');
+    if (terrainUnitIn(this, 'wind', u, pid)) return this.err('强风带内的飞机不可行动');
     if (a.type === 'speedup') {
       if (u.key !== 'strat') return this.err('只有战略轰炸机可以加速');
       if (u.prep <= 0) return this.err('已经准备完毕');
-      if (P.k < 1) return this.err('K 不足');
-      P.k -= 1; P.acted.add(u.id); u.prep = Math.max(0, u.prep - 1);
-      this.addLog(u.name + ' 加速准备，剩余 ' + u.prep + ' 回合', 'info', pid);
+      var speedTax = terrainActionCost(this, u, pid), speedCost = 1 + speedTax;
+      if (P.k < speedCost) return this.err('K 不足');
+      P.k -= speedCost; P.acted.add(u.id); u.prep = Math.max(0, u.prep - 1);
+      this.addLog(u.name + ' 加速准备，剩余 ' + u.prep + ' 回合' + (speedTax ? '（雷暴区行动 +1K）' : ''), 'info', pid);
       this.postAction(pid);
       return { ok: true };
     }
     if (a.type === 'move') {
       if (u.key === 'repairtruck') {
-        if (P.k < 2) return this.err('K 不足（维修车移动要 2K）');
+        var truckCost = 2 + terrainActionCost(this, u, pid);
+        if (P.k < truckCost) return this.err('K 不足（维修车移动要 ' + truckCost + 'K）');
         var txr = a.x, tyr = a.y;
         if (!this.inB(txr, tyr)) return this.err('目标越界');
         if (txr === u.ax && tyr === u.ay) return this.err('原地不动');
         if (P.board.grid.has(ck(txr, tyr))) return this.err('目标格有单位');
-        P.k -= 2; P.acted.add(u.id);
+        P.k -= truckCost; P.acted.add(u.id);
         P.board.grid.delete(ck(u.ax, u.ay));
         u.ax = txr; u.ay = tyr;
         u.cells.forEach(function (c) { c.x = txr; c.y = tyr; });
         P.board.grid.set(ck(txr, tyr), u);
-        this.addLog('维修车移动到 (' + txr + ',' + tyr + ')（消耗 2K）', 'move', pid);
+        this.addLog('维修车移动到 (' + txr + ',' + tyr + ')（消耗 ' + truckCost + 'K' + (truckCost > 2 ? ' · 雷暴区 +1K' : '') + '）', 'move', pid);
         this.postAction(pid);
         return { ok: true };
       }
@@ -1727,26 +2119,30 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
         if (cx === tx && cy === ty) break;
         if (P.board.grid.has(ck(cx, cy))) return this.err('路径被挡住');
       }
-      // 3.19：诱饵移动不消耗 K；P.acted 保证同一诱饵一回合只能移动一次。
+      // 3.19：诱饵移动通常不消耗 K；雷暴区行动花费 +1K。
+      var decoyTax = terrainActionCost(this, u, pid);
+      if (P.k < decoyTax) return this.err('K 不足（雷暴区行动要 ' + decoyTax + 'K）');
+      if (decoyTax) P.k -= decoyTax;
       P.acted.add(u.id);
       P.board.grid.delete(ck(u.ax, u.ay));
       u.ax = tx; u.ay = ty;
       u.cells.forEach(function (c) { c.x = tx; c.y = ty; });
       P.board.grid.set(ck(tx, ty), u);
-      this.addLog('诱饵移动到 (' + tx + ',' + ty + ')（0K）', 'info', pid);
+      this.addLog('诱饵移动到 (' + tx + ',' + ty + ')（' + (decoyTax ? '雷暴区行动 1K' : '0K') + '）', 'info', pid);
       this.postAction(pid);
       return { ok: true };
     }
     if (a.type === 'jam') {
       if (u.key !== 'awacs') return this.err('只有预警机可以干扰');
-      if (P.k < 1) return this.err('K 不足（干扰要 1K）');
+      var jamCost = 1 + terrainActionCost(this, u, pid);
+      if (P.k < jamCost) return this.err('K 不足（干扰要 ' + jamCost + 'K）');
       var jx = a.x, jy = a.y;
       if (!this.inB(jx, jy)) return this.err('干扰区域越界');
       var jcells = [];
       for (var jdx = -1; jdx <= 1; jdx++) for (var jdy = -1; jdy <= 1; jdy++) {
         if (this.inB(jx + jdx, jy + jdy)) jcells.push([jx + jdx, jy + jdy]);
       }
-      P.k -= 1; P.acted.add(u.id);
+      P.k -= jamCost; P.acted.add(u.id);
       P.jamZones = P.jamZones || [];
       P.jamZones.push({ cx: jx, cy: jy, cells: jcells, round: this.round, awacsId: u.id });
       this.addLog('预警机部署干扰：以 (' + jx + ',' + jy + ') 为中心的 3×3 区域，下回合敌方普通侦察在该区域把已攻击格显示为未命中蓝点（不提示干扰）；高级侦察提示结果不完整', 'awacs', pid);
@@ -1758,16 +2154,18 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
       var advanced = a.mode === 'advanced';
       if (u.key === 'awacs' && advanced) return this.err('预警机只能做基础侦察');
       if (advanced && u.key === 'recon' && coreDamaged(u)) return this.err('核心受损，只能基础侦察');
-      var rc = u.key === 'awacs' ? 2 : (advanced ? 2 : 1);
+      var reconTax = terrainActionCost(this, u, pid), rc = (u.key === 'awacs' ? 2 : (advanced ? 2 : 1)) + reconTax;
       if (P.k < rc) return this.err('K 不足');
       var rcells = this.reconCells(u, a.x, a.y, a.dir || 'H', u.key === 'awacs' ? true : !advanced);
       if (!rcells.length) return this.err('侦察范围不合法');
+      if (terrainTargetIn(this, 'wind', rcells, other(pid))) return this.err('强风带内禁止侦察');
       P.k -= rc; P.acted.add(u.id);
-      var F = this.players[other(pid)], seen = 0, undamaged = 0, empty = 0;
+      var F = this.players[other(pid)], seen = 0, undamaged = 0, empty = 0, forestBlocked = 0, reconSelf = this;
       var jams = F.jamZones || [];
       var jammedN = 0;
       function isJammed(c) { return jams.some(function (z) { return z.cells.some(function (zc) { return zc[0] === c[0] && zc[1] === c[1]; }); }); }
       rcells.forEach(function (c) {
+        if (terrainForestBlindActive(reconSelf, other(pid), c[0], c[1])) { forestBlocked++; return; }
         if (isJammed(c)) {
           jammedN++;
           // 3.7 规则：普通侦察（含预警机静默基础侦察）被干扰时，区域内「已攻击过」的格子按未命中处理，
@@ -1814,8 +2212,8 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
       // 高级侦察发现 7×7 内有未受损目标：两条侦察日志改用 reconwarn（前端红色高亮 + 扫描框变红颤抖）；
       // 未发现或基础侦察仍用普通 recon（青色）。
       var reconKind = (advanced && undamaged > 0) ? 'reconwarn' : 'recon';
-      this.addLog('侦察：确认命中 ' + seen + ' 格、落空 ' + empty + ' 格' + (wreckSeen ? ('、发现 ' + wreckSeen + ' 架残骸') : ''), reconKind, pid);
-      if (advanced) this.addLog('7×7 内' + (undamaged > 0 ? '存在' : '没有') + '敌方未受损目标' + (jammedN ? '（部分区域受干扰，结果不完整）' : ''), reconKind);
+      this.addLog('侦察：确认命中 ' + seen + ' 格、落空 ' + empty + ' 格' + (wreckSeen ? ('、发现 ' + wreckSeen + ' 架残骸') : '') + (forestBlocked ? ('、森林遮蔽 ' + forestBlocked + ' 格无法确认') : ''), reconKind, pid);
+      if (advanced) this.addLog('7×7 内' + (undamaged > 0 ? '存在' : '没有') + '敌方未受损目标' + (jammedN ? '（部分区域受干扰，结果不完整）' : '') + (forestBlocked ? ('（森林遮蔽 ' + forestBlocked + ' 格无法确认，结果不完整）') : ''), reconKind);
       if (jammedN) this.addLog('预警机干扰生效：敌方侦察有 ' + jammedN + ' 格受干扰', 'awacs', other(pid));
       if (u.key === 'awacs') this.addLog('预警机静默侦察：敌方预警机不会察觉本次侦察', 'awacs', pid);
       // 预警机触发：仅普通侦察机会触发；预警机自身的侦察不会被发现
@@ -1829,13 +2227,22 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
         if (u.key !== 'strat' && u.key !== 'transport') return this.err('只有战略轰炸机和运输机可以发动自杀式攻击');
       } else if (u.key === 'recon' || u.key === 'awacs' || u.key === 'missile' || u.key === 'decoy' || u.key === 'transport' || u.key === 'balloon') return this.err('该单位不能攻击');
       var cost = suicide ? 2 : (u.key === 'fighter' ? fighterAttackCost(this, pid) : (u.key === 'strat' ? 2 : 1));
-      if (P.k < cost) return this.err('K 不足' + (u.key === 'fighter' ? '（战斗机攻击要 ' + cost + 'K）' : ''));
       if (!suicide) {
         if (u.key === 'bomber' && u.cooldown > 0) return this.err('轰炸机正在休整（本回合不可行动，下回合恢复）');
         if (u.key === 'strat' && u.prep > 0) return this.err('战略轰炸机还需准备 ' + u.prep + ' 回合');
       }
       var cells = suicide ? this.suicideCells(a.x, a.y) : this.attackCells(u, a.x, a.y, a.dir || 'H');
       if (!cells.length) return this.err('目标不合法');
+      if (terrainTargetIn(this, 'wind', cells, other(pid))) return this.err('强风带内禁止攻击');
+      if (terrainMountainHit(this, cells, other(pid)) && u.key !== 'fighter') return this.err('山地只能由战斗机攻击');
+      var terrainExtra = terrainAttackCost(this, u, cells, pid);
+      cost += terrainExtra;
+      if (P.k < cost) return this.err('K 不足' + (terrainExtra ? '（雷暴区额外 +' + terrainExtra + 'K）' : (u.key === 'fighter' ? '（战斗机攻击要 ' + cost + 'K）' : '')));
+      if (terrainCityHit(this, cells, other(pid))) {
+        P.kPenaltyNext = (P.kPenaltyNext || 0) + 1; P.kPenaltyCity = true;
+        this.addLog('误伤城市：下回合 K−1', 'bad', pid);
+        this.addLog('对方误伤城市：其下回合 K−1', 'info', other(pid));
+      }
       P.k -= cost; P.acted.add(u.id);
       // cooldown = 休整回合数 + 1：攻击当回合结束时先减 1，下个自己的回合仍为 1（不可攻击），
       // 该回合结束再减到 0，再下一个回合恢复；等价于「休整 1 回合 / 跳过一次自己的回合」。
@@ -1898,6 +2305,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     var pick = wing[Math.floor(Math.random() * wing.length)];
     pick.hit = true;
     unit.hp -= pick.dmg;
+    if (terrainHas(this, 'forest', pick.x, pick.y, pid)) { var ftd = terrainSide(this, pid); ftd.forestBlind[ck(pick.x, pick.y)] = Math.max(ftd.forestBlind[ck(pick.x, pick.y)] || 0, this.round + 1); }
     this.addLog('防空气球反击：你的 ' + unit.name + ' 机翼受到伤害：随机 1 格（-' + pick.dmg +
                 ' 耐久，剩余 ' + Math.max(0, unit.hp) + '）', 'hit', pid);
     if (unit.hp <= 0) {
@@ -1912,6 +2320,23 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     var self = this, F = this.players[other(pid)], P = this.players[pid];
     var resolved = cells.slice(), missile = null, logText = '', hitByKey = {};
     var intelOn = unit.key === 'fighter' && fighterIntelActive(this, pid);
+    if (terrainOceanAttackFails(this, pid, cells)) {
+      // 海面导致攻击失败：不提示原因，按普通的“结果未知”记录。
+      cells.forEach(function (c) { F.attackedBy.add(ck(c[0], c[1])); P.know.attacked.add(ck(c[0], c[1])); });
+      this.addLog('你攻击了 ' + cells.length + ' 格（' + (intelOn ? '结果立即确认' : '结果未知') + '）', 'attack', pid);
+      this.addLog('对方攻击了 ' + cells.length + ' 格', 'attack', other(pid));
+      if (intelOn) this.applyFighterIntel(pid, cells, cells.map(function () { return false; }));
+      if (suicide && unit.alive) {
+        P.board.remove(unit, false);
+        this.addLog('你的 ' + unit.name + ' 执行自杀式攻击后消失', 'destroy', pid);
+        this.addLog('敌方 ' + unit.name + ' 执行自杀式攻击后消失', 'destroy', other(pid));
+        F.kPenaltyNext = (F.kPenaltyNext || 0) + 1;
+        this.addLog('自杀式攻击余波：敌方下个回合 K−1', 'round', pid);
+        this.addLog('敌方自杀式攻击余波：你的下个回合 K−1', 'round', other(pid));
+        this.checkWin();
+      }
+      return;
+    }
 
     // 3.11：气球触发先于导弹拦截与正常伤害；无论本次攻击是否对敌方单位造成伤害都会触发
     if (centerX != null && centerY != null) {
@@ -1935,13 +2360,20 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     }
 
     // 2. 伤害
-    var hits = 0, destroyed = [];
+    var hits = 0, destroyed = [], damagedKeys = [];
     resolved.forEach(function (c) {
       var r = F.board.hit(c[0], c[1]);
-      if (r.damaged) hits++;
+      if (r.damaged) { hits++; damagedKeys.push(ck(c[0], c[1])); }
       if (r.damaged || r.already) hitByKey[ck(c[0], c[1])] = 1;
       if (r.destroyed && r.unit) destroyed.push(r.unit.name);
     });
+    // 战略轰炸机普通范围攻击：被攻击区域在防守方下一回合内不能修理；其他区域仍可正常修理。
+    // 被防空导弹完全拦截时 resolved 为空，本区域不会获得禁修标记。
+    if (!suicide && unit.key === 'strat' && resolved.length) {
+      F.repairBlocked = F.repairBlocked || new Set();
+      cells.forEach(function (c) { F.repairBlocked.add(ck(c[0], c[1])); });
+      this.addLog('战略轰炸余波：被炸区域在防守方下一回合内无法修理', 'round');
+    }
     // 只告诉防守方“你被打了”；攻方拿不到任何命中信息，必须侦察
     if (resolved.length) {
       this.addLog('你攻击了 ' + cells.length + ' 格（' + (intelOn ? '结果立即确认' : '结果未知') + '）', 'attack', pid);
@@ -1956,6 +2388,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     // 3. 知识更新：攻方只知道“自己打过这些格”，结果未知
     var K = P.know;
     cells.forEach(function (c) { K.attacked.add(ck(c[0], c[1])); });
+    terrainForestAfterAttack(this, pid, cells, damagedKeys);
 
     // 3.19：轰炸机或侦察机任一类全灭后，战斗机攻击立即确认命中 / 未命中；
     // 两者均全灭时 fighterAttackCost() 已把攻击花费降到 1K。
@@ -1983,6 +2416,8 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     if (resolved.length && !this.winner && unit.key !== 'fighter') {
       var eligible = F.board.units.filter(function (u) {
         if (!u.alive || u.key !== 'fighter') return false;
+        if (u.noActRound === self.round) return false;
+        if (terrainUnitIn(self, 'wind', u, other(pid))) return false;
         var core = null;
         for (var i = 0; i < u.cells.length; i++) if (u.cells[i].core) core = u.cells[i];
         if (!core) return false;
@@ -2027,17 +2462,29 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     }
     if (!Array.isArray(targets) || targets.length !== p.remaining) return this.err('反击目标数量不对');
     for (var i = 0; i < targets.length; i++) if (!this.inB(targets[i][0], targets[i][1])) return this.err('目标越界');
+    if (terrainTargetIn(this, 'wind', targets, other(pid))) return this.err('强风带内禁止攻击');
+    if (terrainMountainHit(this, targets, other(pid)) && p.kind !== 'fighter') return this.err('山地只能由战斗机攻击');
     var foe = this.players[other(pid)], know = this.players[pid].know, self = this, killed = 0;
-    var counterFlags = [];
+    var counterFlags = [], counterDamaged = [];
+    if (terrainOceanAttackFails(this, pid, targets)) {
+      targets.forEach(function (t) { know.attacked.add(ck(t[0], t[1])); });
+      if (p.kind === 'fighter') this.applyFighterIntel(pid, targets, targets.map(function () { return false; }));
+      this.pending.shift();
+      this.addLog((p.kind === 'missile' ? '导弹反击' : '战斗机反击') + '（结果未知）', 'counter');
+      this.checkWin();
+      if (!this.pending.length && !this.winner) this.postAction(this.turn);
+      return { ok: true };
+    }
     targets.forEach(function (t, ti) {
       var r = foe.board.hit(t[0], t[1]);
       counterFlags[ti] = !!(r.damaged || r.already);
       know.attacked.add(ck(t[0], t[1]));
-      if (r.damaged) self.addLog('你被反击命中', 'hit', other(pid));
+      if (r.damaged) { counterDamaged.push(ck(t[0], t[1])); self.addLog('你被反击命中', 'hit', other(pid)); }
       if (r.destroyed && r.unit) { if (r.unit.key !== 'decoy' && r.unit.key !== 'missile' && r.unit.key !== 'balloon') killed++; self.addLog('你的 ' + r.unit.name + ' 被反击击毁', 'destroy', other(pid)); }
     });
     if (killed) this.addLog('反击击毁敌方 ' + killed + ' 架（类型未知）', 'destroy', pid);
     if (p.kind === 'fighter') this.applyFighterIntel(pid, targets, counterFlags);
+    terrainForestAfterAttack(this, pid, targets, counterDamaged);
     this.pending.shift();
     this.addLog((p.kind === 'missile' ? '导弹反击' : '战斗机反击') + '（结果未知）', 'counter');
     this.checkWin();
@@ -2052,7 +2499,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     // 3.25：预警反击按整队共享冷却——任一预警机成功反击后，
     // 下一次敌方回合（此处的防守方轮次）所有预警机都不再触发。
     if (this.round <= (F.awacsCounterCdUntil || 0)) return;
-    if (!fighterAlive(F)) return;
+    if (!terrainFreeFighterAlive(this, def)) return;
     var list = awacsOf(F);
     for (var i = 0; i < list.length; i++) {
       var w = list[i];
@@ -2076,10 +2523,13 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     var f = P.board.byId(a.fighterId);
     if (!f || !f.alive || f.key !== 'fighter') return this.err('请选择一架存活的战斗机');
     if (f.noActRound === this.round) return this.err('该战斗机本回合不可行动');
+    if (terrainUnitIn(this, 'wind', f, pid)) return this.err('强风带内的战斗机不可行动');
     if (!this.inB(a.x, a.y)) return this.err('反击目标越界');
-    var r = foe.board.hit(a.x, a.y);
+    if (terrainTargetIn(this, 'wind', [[a.x, a.y]], other(pid))) return this.err('强风带内禁止攻击');
+    var ocFailed = terrainOceanAttackFails(this, pid, [[a.x, a.y]]);
+    var r = ocFailed ? { damaged: false, destroyed: false } : foe.board.hit(a.x, a.y);
     P.know.attacked.add(ck(a.x, a.y));
-    if (fighterIntelActive(this, pid)) this.applyFighterIntel(pid, [[a.x, a.y]], [!!(r.damaged || r.already)]);
+    if (fighterIntelActive(this, pid)) this.applyFighterIntel(pid, [[a.x, a.y]], [!!(!ocFailed && (r.damaged || r.already))]);
     if (r.damaged) this.addLog('你被反击命中', 'hit', other(pid));
     if (r.destroyed && r.unit) this.addLog('你的 ' + r.unit.name + ' 被反击击毁', 'destroy', other(pid));
     if (r.destroyed && r.unit && r.unit.key !== 'decoy' && r.unit.key !== 'missile' && r.unit.key !== 'balloon') {
@@ -2092,6 +2542,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     if (w && w.alive) w.awacsCdUntil = this.round + (pid === 'B' ? 1 : 0);
     P.awacsCounterCdUntil = this.round + (pid === 'B' ? 1 : 0); // 3.25：整队共享 1 个敌方回合冷却
     this.reaction = null;
+    if (!ocFailed) terrainForestAfterAttack(this, pid, [[a.x, a.y]], r.damaged ? [ck(a.x, a.y)] : []);
     this.checkWin();
     return { ok: true };
   };
@@ -2101,6 +2552,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     if (this.winner) return this.err('对局已结束');
     if (this.turn !== pid) return this.err('还没轮到你');
     var P = this.players[pid];
+    if (P.repairBlocked && P.repairBlocked.size) P.repairBlocked.clear();
     // 3.20 PvP 挂机判负：一个自己的回合内没有成功行动（仅点结束回合/超时也算），
     // 连续达到 idleLimit 次即视为投降。该规则由 PvP 房主在开局后启用 idleLimit=5。
     if (this.idleLimit > 0) {
@@ -2145,6 +2597,8 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
           }
         }, this);
       }
+      // v3.35：上一回合天气随回合结束消失；新回合按概率重新判定。
+      terrainRollWeather(this);
     } else {
       this.turn = 'B';
     }
@@ -2153,7 +2607,8 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     if (kpen > 0) {
       nextP.k = Math.max(0, nextP.k - kpen);
       nextP.kPenaltyNext = 0;
-      this.addLog('自杀式攻击余波：本回合 K−' + kpen + '（当前 ' + nextP.k + 'K）', 'round', this.turn);
+      var kpenFromCity = !!nextP.kPenaltyCity; nextP.kPenaltyCity = false;
+      this.addLog((kpenFromCity ? '城市误伤余波' : '自杀式攻击余波') + '：本回合 K−' + kpen + '（当前 ' + nextP.k + 'K）', 'round', this.turn);
     }
     // 干扰只持续到对方的下一个回合结束
     this.players[other(pid)].jamZones = [];
@@ -2162,7 +2617,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     this.players[def].awacsTrig = null;
     if (trig && !this.winner) {
       var aw = this.players[def].board.byId(trig.awacsId);
-      if (aw && aw.alive && fighterAlive(this.players[def])) {
+      if (aw && aw.alive && terrainFreeFighterAlive(this, def)) {
         this.reaction = { pid: def, by: pid, awacsId: aw.id, round: this.round };
         this.addLog('预警机发现敌方侦察：可在本回合开始前用战斗机反击一次（也可放弃）', 'awacs', def);
       }
@@ -2237,6 +2692,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     var out = {
       round: this.round, turn: this.turn, you: pid, k: P.k, started: this.started, cols: this.cols, rows: this.rows,
       transportPending: !!P.transportPending,
+      repairBlocked: arr(P.repairBlocked || new Set()),
       fighterIntel: fighterIntelActive(this, pid), fighterAttackCost: fighterAttackCost(this, pid),
       kPenaltyNext: P.kPenaltyNext || 0,
       idleCount: P.idleCount || 0, idleLimit: this.idleLimit || 0,
@@ -2249,7 +2705,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
       pending: p ? { kind: p.kind, count: p.count, remaining: p.remaining, owner: p.pid === pid ? 'you' : 'enemy' } : null,
       reaction: (this.reaction && this.reaction.pid === pid) ? {
         by: this.reaction.by, awacsId: this.reaction.awacsId,
-        fighters: P.board.units.filter(function (u) { return u.alive && u.key === 'fighter'; }).map(function (u) {
+        fighters: P.board.units.filter(function (u) { return u.alive && u.key === 'fighter' && u.noActRound !== self.round && !terrainUnitIn(self, 'wind', u, pid); }).map(function (u) {
           return { id: u.id, name: u.name, hp: u.hp, ax: u.ax, ay: u.ay, noAct: u.noActRound === self.round };
         })
       } : null,
@@ -2257,6 +2713,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
       winner: this.winner ? (this.winner === pid ? 'you' : 'enemy') : null,
       winReason: this.winReason || null,
       canAct: this.turn === pid && !this.pending.length && !this.reaction && !this.winner,
+      terrain: { A: terrainView(this, 'A'), B: terrainView(this, 'B') },
       log: this.log.filter(function (e) { return !e.to || e.to === pid; }).map(function (e) { return { text: e.text, kind: e.kind }; }).slice(-40)
     };
     if (this.winner) {
@@ -2278,7 +2735,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
   // ---------------------------------------------------------------- AI
   // 地狱难度：AI 直接看到玩家所有单位位置（不需要侦察），目标选择优先击毁高价值/残血单位
   function hellAction(g, pid, P, F, k) {
-    var ready = P.board.units.filter(function (u) { return u.alive && !P.acted.has(u.id); });
+    var ready = P.board.units.filter(function (u) { return u.alive && u.noActRound !== g.round && !P.acted.has(u.id) && !terrainUnitIn(g, 'wind', u, pid); });
     var enemy = F.board.units.filter(function (u) { return u.alive; });
     var baseVal = { strat: 5, bomber: 4, fighter: 3.2, transport: 3, recon: 2.2, repairtruck: 2.6, missile: 1.2, decoy: 1, balloon: 0.4 };
     var cellVal = {};
@@ -2336,7 +2793,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     if (sp && k >= 1) return { type: 'speedup', unitId: sp.id };
     var hurt = P.board.units.filter(function (u) { return u.alive && ['missile', 'decoy'].indexOf(u.key) < 0 && u.hp <= 6; })[0];
     if (hurt) {
-      for (var j = 0; j < hurt.cells.length; j++) if (hurt.cells[j].hit && k >= repairCost(P, hurt)) return { type: 'repair', unitId: hurt.id, x: hurt.cells[j].x, y: hurt.cells[j].y };
+      for (var j = 0; j < hurt.cells.length; j++) if (hurt.cells[j].hit && !repairBlockedAt(P, hurt.cells[j].x, hurt.cells[j].y) && k >= repairCost(P, hurt)) return { type: 'repair', unitId: hurt.id, x: hurt.cells[j].x, y: hurt.cells[j].y };
     }
     var aw = ready.filter(function (u) { return u.key === 'awacs'; })[0];
     if (aw) {
@@ -2378,7 +2835,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     action: function (g, pid, level) {
       var P = g.players[pid], F = g.players[other(pid)], k = P.k, dumb = level === 'easy', hard = level === 'hard';
       if (level === 'hell') return hellAction(g, pid, P, F, k);
-      var ready = P.board.units.filter(function (u) { return u.alive && !P.acted.has(u.id); });
+      var ready = P.board.units.filter(function (u) { return u.alive && u.noActRound !== g.round && !P.acted.has(u.id) && !terrainUnitIn(g, 'wind', u, pid); });
       var rand = function (n) { return Math.floor(Math.random() * n); };
       var hitSet = P.know.hit, missSet = P.know.miss;
       var hits = Array.from(hitSet).map(parseKey).filter(function (c) { return !missSet.has(ck(c[0], c[1])); });
@@ -2451,7 +2908,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
         var hurt = P.board.units.filter(function (u) { return u.alive && ['missile', 'decoy'].indexOf(u.key) < 0 && u.hp <= 6; })[0];
         if (hurt) {
           var hc = null;
-          for (var i = 0; i < hurt.cells.length; i++) if (hurt.cells[i].hit) { hc = hurt.cells[i]; break; }
+          for (var i = 0; i < hurt.cells.length; i++) if (hurt.cells[i].hit && !repairBlockedAt(P, hurt.cells[i].x, hurt.cells[i].y)) { hc = hurt.cells[i]; break; }
           if (hc && k >= repairCost(P, hurt)) return { type: 'repair', unitId: hurt.id, x: hc.x, y: hc.y };
         }
       }
@@ -2489,7 +2946,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     },
     awacsReaction: function (g, pid, level) {
       var P = g.players[pid];
-      var fighters = P.board.units.filter(function (u) { return u.alive && u.key === 'fighter' && u.noActRound !== g.round; });
+      var fighters = P.board.units.filter(function (u) { return u.alive && u.key === 'fighter' && u.noActRound !== g.round && !terrainUnitIn(g, 'wind', u, pid); });
       if (!fighters.length) return { counter: false };
       if (level === 'easy' && Math.random() < 0.3) return { counter: false };
       var hits = Array.from(P.know.hit).map(parseKey).filter(function (c) { return !P.know.miss.has(ck(c[0], c[1])); });
@@ -2512,8 +2969,12 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     ATTACK: ATTACK, PRICES: PRICES, CAPS: CAPS, ROSTER: ROSTER, ROSTER_LIMITS: ROSTER_LIMITS, WING_FRAC: WING_FRAC, MAP_BUDGET: MAP_BUDGET, rosterStats: rosterStats, rosterLegal: rosterLegal, budgetCap: budgetCap, reconBasicSpan: reconBasicSpan,
     allBombersDead: allBombersDead, allReconDead: allReconDead, fighterIntelActive: fighterIntelActive, fighterAttackCost: fighterAttackCost,
     Board: Board, Game: Game, AI: AI, makeUnit: makeUnit, coreDamaged: coreDamaged, ck: ck, inB: inB, rotate: rotate, other: other,
-    repairTruckAlive: repairTruckAlive, repairTruckCover: repairTruckCover, repairCost: repairCost, wingCells: wingCells,
-    MAP_DEFAULT_ROSTERS: MAP_DEFAULT_ROSTERS, defaultRosterCounts: defaultRosterCounts };
+    repairTruckAlive: repairTruckAlive, repairTruckCover: repairTruckCover, repairCost: repairCost, repairBlockedAt: repairBlockedAt, wingCells: wingCells,
+    MAP_DEFAULT_ROSTERS: MAP_DEFAULT_ROSTERS, defaultRosterCounts: defaultRosterCounts,
+    TERRAIN: TERRAIN, terrainView: terrainView, terrainRollWeather: terrainRollWeather, terrainDefaultOptions: terrainDefaultOptions, terrainNormalizeOptions: terrainNormalizeOptions,
+    terrainBuildSide: terrainBuildSide, terrainSide: terrainSide, terrainHas: terrainHas, terrainActionCost: terrainActionCost, terrainTargetIn: terrainTargetIn, terrainUnitIn: terrainUnitIn,
+    terrainCityHit: terrainCityHit, terrainMountainHit: terrainMountainHit, terrainOceanHit: terrainOceanHit, terrainSeedValue: terrainSeedValue, terrainOceanAttackFails: terrainOceanAttackFails,
+    terrainBoundaryCount: terrainBoundaryCount, terrainFreeFighterAlive: terrainFreeFighterAlive, terrainRollOceanRest: terrainRollOceanRest };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else global.BG = API;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2558,7 +3019,7 @@ var THEMES=[
 ];
 var S={mode:null,role:null,game:null,view:null,level:'normal',size:{c:26,r:36},counts:Object.assign({},BG.CLASSIC),aiCounts:Object.assign({},BG.CLASSIC),rTarget:'player',aiScored:true,aiLevel:'normal',custom:false,customBudget:450,customLevel:'normal',setup:null,turnKey:'',turnDeadline:0,prefs:Object.assign({},DEFAULT_PREFS),aiDelayOverride:null,presence:{state:'idle',room:''},
   sel:null,dir:'H',scout:'basic',repair:false,suicide:false,counterNeed:0,counterPick:[],hover:null,preview:null,jam:false,awacsMode:null,awacsTarget:null,awacsModal:false,
-  place:{queue:[],idx:0,rot:0},placePreview:null,tab:'own',over:false,guestLayout:null,hostPlaced:false,zoom:1,guestHere:false,counterWait:false,cancelMatch:false,turnSeen:'',reviewTab:'board',move:false,user:null,userPw:'',oppName:'',reported:false,lobbyBase:'',tp:null,tpPrompted:false};
+  place:{queue:[],idx:0,rot:0},placePreview:null,tab:'own',over:false,guestLayout:null,hostPlaced:false,zoom:1,guestHere:false,counterWait:false,cancelMatch:false,turnSeen:'',reviewTab:'board',move:false,user:null,userPw:'',oppName:'',reported:false,lobbyBase:'',tp:null,tpPrompted:false,hostTerrainOptions:null,randomMatchActive:false,randomMatchMyOptions:null,randomMatchFinalOptions:null,guestRandomMatchOptions:null,randomMatchOptionsSent:false};
 var Net={id:'p'+Math.random().toString(36).slice(2,9),room:null,role:null,since:0,started:false,matchId:'',lan:false,base:'',lanInfo:null,lanHosting:false,lanFailures:0,loopGen:0};
 var IS_PHONE=(function(){try{
   var ua=navigator.userAgent||'';
@@ -2946,7 +3407,7 @@ function setOpp(n){
 var MAPS=[{c:26,r:36,name:'小图 26×36',note:'编队预算 $450 · 节奏快'},{c:39,r:54,name:'中图 39×54',note:'编队预算 $600 · 节奏均衡'},{c:52,r:72,name:'大图 52×72',note:'编队预算 $750 · 侦察价值高'}];
 var AI_LEVELS=[{k:'easy',name:'简单',note:'侦察与攻击较随意，胜 +10 / 负 -8'},{k:'normal',name:'普通',note:'会侦察、利用已确认的命中，胜 +20 / 负 -5'},{k:'hard',name:'困难',note:'更积极侦察，优先攻击已确认 / 残血目标，胜 +35 / 负 -3'},{k:'hell',name:'地狱（透视）',note:'直接看到你的全部单位，胜 +60 / 负 -2'}];
 function setupHome(){S.setup=null;show('home')}
-function openSetup(kind){S.setup=kind;renderSetup(kind);show('setup')}
+function openSetup(kind){S.hostTerrainOptions=null;S.randomMatchActive=false;S.randomMatchMyOptions=null;S.randomMatchFinalOptions=null;S.guestRandomMatchOptions=null;S.randomMatchOptionsSent=false;S.setup=kind;renderSetup(kind);show('setup')}
 function customDefaultCounts(budget,cols,rows){
   cols=cols||26;rows=rows||36;
   var cands=(cols*rows<700)?[{bomber:1,fighter:1,recon:1,decoy:1},{bomber:1,recon:1,decoy:2}]:[BG.defaultRosterCounts(52,72),BG.defaultRosterCounts(39,54),Object.assign({},BG.CLASSIC),{bomber:1,fighter:1,recon:2,awacs:1,strat:1,missile:1,decoy:1},{bomber:1,fighter:1,recon:1,decoy:1},{bomber:1,recon:1,decoy:2}];
@@ -2969,7 +3430,7 @@ function renderSetup(kind){
     };
     b.querySelectorAll('.map-opt').forEach(function(btn){btn.onclick=function(){
       var m=MAPS[+btn.dataset.mi];S.size={c:m.c,r:m.r};
-      if(kind==='aiMap')renderSetup('aiLevel');else if(kind==='randomMap')beginMatch();else if(kind==='lanHostMap')beginLanHost();else beginHost();
+      if(kind==='aiMap')renderSetup('aiLevel');else if(kind==='randomMap')openRandomMatchOptions();else if(kind==='lanHostMap')beginLanHost();else beginHost();
     }});
     $('setupBack').onclick=setupHome;return;
   }
@@ -2996,7 +3457,7 @@ function renderSetup(kind){
     t.textContent='局域网联机（无需登录）';
     h='<div class="line">房间号：<input id="lanRoom" maxlength="4" inputmode="numeric" placeholder="4 位房间号" autocomplete="off"></div>'
       + '<div class="line">房主地址（可选）：<input id="lanAddr" placeholder="自动发现失败时填；IPv6 远程请粘贴大厅的完整邀请地址" autocomplete="off"></div>'
-      + '<div class="setup-note">同一 Wi-Fi / 局域网内的两台设备即可对战，无需登录、不计入账号积分与战绩。房主点「创建房间」并选地图后会得到 4 位房间号；对方输入房间号点「加入房间」，客户端会自动在局域网中查找房主。自动发现失败时，把房主界面显示的地址填到「房主地址」再试。房主需保持客户端打开。<br><b>IPv6 远程直连</b>：房主创建房间后，大厅会显示带临时邀请口令的完整地址（http://[IPv6]:端口/t/…）。把它和 4 位房间号一起发给对方，对方把完整地址粘贴到「房主地址」再加入；只填 IPv6 地址和端口不带邀请口令会被拒绝。</div>'
+      + '<div class="setup-note"><b>单 HTML 完整复刻版 · 同浏览器多窗口联机</b>：无需登录、不计入账号积分与战绩。先在一个窗口点「创建房间」并选地图，得到 4 位房间号；在另一个窗口打开同一个 index.html，进入「局域网联机」输入房间号点「加入房间」。两个窗口需属于同一浏览器配置目录。浏览器不能监听系统端口，所以这里由同浏览器窗口之间的本地中继实现；原桌面版的跨设备 Wi-Fi/IPv6 直连不在此单文件版中。房主窗口需保持打开。</div>'
       + '<div class="setup-note" id="lanMsg"></div>'
       + '<div class="setup-actions"><button id="setupBack">返回主页</button><button id="lanHost">创建房间</button><button id="lanJoin" class="primary">加入房间</button></div>';
     b.innerHTML=h;
@@ -3068,7 +3529,7 @@ function autoConfirmRoster(){
   if(!BG.rosterLegal(S.counts,S.size.c,S.size.r).ok)S.counts=mapDefaultCountsForCurrentMap();
   saveCurrentMapLineup('player');flushMapLineupSave();
   toast('时间到：已自动确认编队');
-  startPlacement();
+  if(S.randomMatchActive)beginRandomMatchPlacement();else openTerrainSetup();
 }
 function startPlaceTimer(){
   stopPlaceTimer();
@@ -3295,6 +3756,7 @@ function renderRoster(){
   }
 }
 function startRoster(mode){
+  S.hostTerrainOptions=null;
   S.mode=mode;S.rTarget='player';
   loadSavedMapLineupForCurrentMap(mode);
   if(mode==='ai'){
@@ -3363,16 +3825,136 @@ function placeTotal(){var n=0;Object.keys(S.place.remaining).forEach(function(k)
 function placeCount(){return S.place.order.length}
 function placeUnitAt(id){var us=S.game.players.A.board.units;for(var i=0;i<us.length;i++)if(us[i].id===id)return us[i];return null}
 function placedUnitAt(x,y){var us=S.game.players.A.board.units;for(var i=0;i<us.length;i++){var u=us[i];if(u.cells.some(function(c){return c.x===x&&c.y===y}))return u}return null}
+var TERRAIN_OPTION_LABELS={city:'城市',thunder:'雷暴区',wind:'强风带',mountain:'山地',ocean:'海洋',forest:'森林'};
+function terrainRandomSeedString(){return String(Math.floor(100000000+Math.random()*900000000));}
+function terrainRandomDistinctPair(){var a=terrainRandomSeedString(),b=terrainRandomSeedString();while(b===a)b=terrainRandomSeedString();return [a,b];}
+function terrainOptionBoxes(prefix,checked,opts,disabled){
+  var h='';
+  ['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){
+    var on=opts?!!opts[k]:!!checked;
+    h+='<label style="display:flex;align-items:center;gap:5px;font-size:13px"><input type="checkbox" id="'+prefix+k+'"'+(on?' checked':'')+(disabled?' disabled':'')+'>'+TERRAIN_OPTION_LABELS[k]+'</label>';
+  });
+  return h;
+}
+function terrainOptionsSummary(o){
+  var names=[];['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){if(o&&o[k])names.push(TERRAIN_OPTION_LABELS[k])});
+  return names.length?names.join('、'):'无（全部关闭）';
+}
+function terrainSyncHostOptionsUI(){
+  var note=$('tsHostOptNote');if(!note||!S.hostTerrainOptions)return;
+  ['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){var e=$('tsMyOpt'+k);if(e)e.checked=!!S.hostTerrainOptions[k]});
+  note.textContent='已同步房主的地形选项（只读）：'+terrainOptionsSummary(S.hostTerrainOptions);
+}
+function terrainSeedField(prefix,title,val,note){
+  return '<div style="flex:1;min-width:205px;border:1px solid #2c3548;border-radius:8px;padding:10px;text-align:left">'+
+    '<div style="color:var(--gold);font-weight:700;margin-bottom:5px">'+title+'</div>'+
+    '<input id="'+prefix+'Seed" type="text" maxlength="96" autocomplete="off" value="'+escS(val)+'" style="width:100%;box-sizing:border-box">'+
+    '<div style="font-size:11px;color:var(--muted);margin-top:3px">'+note+'</div></div>';
+}
+function openTerrainSetup(){
+  if(S.mode==='tutorial'){startPlacement();return;}
+  stopRosterTimer();hideOverlay();
+  var isHost=S.mode==='host',isGuest=S.mode==='guest',isAI=S.mode==='ai',isCustomAI=isAI&&!!S.custom,pvp=isHost||isGuest;
+  var pair=terrainRandomDistinctPair(),aiSeed=terrainRandomSeedString(),html='<h2>地图种子与地形</h2>';
+  if(isHost){
+    html+='<p style="text-align:left;line-height:1.6">房间对战：每位玩家只输入自己的地图种子；<b>地形选项跟随房主</b>。你的种子和这里选择的地形开关会同步给客机。输入 <b>none</b> = 你的地图不生成任何地形。</p>';
+    html+='<div style="display:flex;flex-wrap:wrap;gap:10px">'+terrainSeedField('tsMy','你的地图种子',pair[0],'默认随机；也可以输入任意文字；输入 none 关闭本地图全部地形')+'</div>';
+    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px;margin-top:10px;text-align:left"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">本局地形选项（跟随房主，双方生效）</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsMyOpt',true)+'</div></div>';
+  }else if(isGuest){
+    html+='<p style="text-align:left;line-height:1.6">房间对战：你只输入自己的地图种子；<b>地形选项跟随房主</b>，下方开关会从房主同步且只读，双方地图使用同一组开关。输入 <b>none</b> = 你的地图不生成任何地形。</p>';
+    html+='<div style="display:flex;flex-wrap:wrap;gap:10px">'+terrainSeedField('tsMy','你的地图种子',pair[0],'默认随机；也可以输入任意文字；输入 none 关闭本地图全部地形')+'</div>';
+    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px;margin-top:10px;text-align:left"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">地形选项（跟随房主 · 只读）</div><div id="tsHostOptNote" style="font-size:11px;color:var(--muted);margin-bottom:5px">'+(S.hostTerrainOptions?('已同步房主的地形选项（只读）：'+terrainOptionsSummary(S.hostTerrainOptions)):'等待房主选择地形选项…（暂时显示默认全开）')+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsMyOpt',true,S.hostTerrainOptions||BG.terrainDefaultOptions(),true)+'</div></div>';
+  }else if(isCustomAI){
+    html+='<p style="text-align:left;line-height:1.6"><b>自定义 PvE</b>：你可以分别设置我方与对手（AI）的种子和地形选项；两方地图各按自己的种子和开关生成地形。输入 <b>none</b> = 该方不生成任何地形。</p>';
+    html+='<div style="display:flex;flex-wrap:wrap;gap:10px">'+terrainSeedField('tsA','我方地图种子',pair[0],'默认随机；也可以输入任意文字；none = 无地形')+terrainSeedField('tsB','对手（AI）地图种子',pair[1],'默认随机；也可以输入任意文字；none = 无地形')+'</div>';
+    html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;text-align:left">';
+    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">我方地图地形选项</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsOpt',true)+'</div></div>';
+    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">对手（AI）地图地形选项</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsAIOpt',true)+'</div></div>';
+    html+='</div>';
+  }else if(isAI){
+    html+='<p style="text-align:left;line-height:1.6">人机对战：只输入你的种子；<b>敌方 AI 的种子由系统随机生成，无法设置</b>。地形选项跟随你，双方地图使用同一组开关。输入 <b>none</b> = 你的地图不生成任何地形。</p>';
+    html+='<div style="display:flex;flex-wrap:wrap;gap:10px">'+terrainSeedField('tsA','我方地图种子',pair[0],'默认随机；也可以输入任意文字；none = 无地形')+'</div>';
+    html+='<div id="tsAISeedNote" style="font-size:12px;color:var(--muted);margin-top:6px">敌方（AI）种子：系统随机 '+aiSeed+'（不可设置）</div>';
+    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px;margin-top:10px;text-align:left"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">地形生成选项（跟随你，双方生效）</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsOpt',true)+'</div></div>';
+  }else{return;}
+  html+='<div class="row" style="justify-content:center;gap:8px"><button id="tsCancel">返回</button><button id="tsRandom">随机种子</button><button id="tsConfirm" class="primary">生成地图</button></div>';
+  $('obox').innerHTML=html;
+  var box=$('overlay').querySelector('.box');if(box)box.classList.add('terrain-box');
+  $('overlay').classList.remove('hidden');
+  $('tsCancel').onclick=function(){hideOverlay();if(pvp)startRosterTimer();};
+  $('tsRandom').onclick=function(){
+    if(isGuest){$('tsMySeed').value=terrainRandomSeedString();return;}
+    if(isHost){var hp=terrainRandomDistinctPair();$('tsMySeed').value=hp[0];return;}
+    if(isCustomAI){var cp2=terrainRandomDistinctPair();$('tsASeed').value=cp2[0];$('tsBSeed').value=cp2[1];return;}
+    if(isAI){aiSeed=terrainRandomSeedString();$('tsASeed').value=terrainRandomSeedString();var n=$('tsAISeedNote');if(n)n.textContent='敌方（AI）种子：系统随机 '+aiSeed+'（不可设置）';}
+  };
+  $('tsConfirm').onclick=function(){
+    var a=pvp?$('tsMySeed').value.trim():$('tsASeed').value.trim();
+    if(!a){toast('请输入种子；不生成地形请输入 none');return;}
+    if(isGuest){
+      if(!S.hostTerrainOptions){toast('等待房主选择地形选项…');return;}
+      var hostOpts=BG.terrainNormalizeOptions(S.hostTerrainOptions);
+      S.terrainSetup={A:null,B:{seed:a,options:hostOpts}};
+    }else if(isHost){
+      var oa={};['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){oa[k]=$('tsMyOpt'+k).checked});
+      S.hostTerrainOptions=oa;S.terrainSetup={A:{seed:a,options:oa},B:null};
+      try{Net.send({type:'terrainOptions',options:oa})}catch(e){}
+    }else if(isCustomAI){
+      var b=$('tsBSeed').value.trim();if(!b){toast('请输入种子；不生成地形请输入 none');return;}
+      var oa={},ob={};['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){oa[k]=$('tsOpt'+k).checked;ob[k]=$('tsAIOpt'+k).checked});
+      S.terrainSetup={A:{seed:a,options:oa},B:{seed:b,options:ob}};
+    }else if(isAI){
+      var oi={};['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){oi[k]=$('tsOpt'+k).checked});
+      S.terrainSetup={A:{seed:a,options:oi},B:{seed:aiSeed,options:oi}};
+    }else return;
+    hideOverlay();startPlacement();
+  };
+}
+function terrainOptionsIntersect(a,b){
+  var out={};['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){out[k]=!!(a&&a[k]&&b&&b[k])});return out;
+}
+function openRandomMatchOptions(){
+  hideOverlay();
+  var cur=BG.terrainNormalizeOptions(S.randomMatchMyOptions||null);
+  var html='<h2>随机匹配 · 地形选项</h2><p style="text-align:left;line-height:1.6">请选择你希望出现的地形。匹配成功后，<b>只生效双方都勾选的共同选项（交集）</b>；双方种子由系统随机生成，不能手动设置。地图仍由匹配系统匹配同一张地图。</p>'+
+    '<div style="border:1px solid #2c3548;border-radius:8px;padding:10px;text-align:left"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsRM',true,cur)+'</div></div>'+
+    '<div class="row" style="justify-content:center;gap:8px"><button id="tsRMBack">返回</button><button id="tsRMGo" class="primary">进入匹配</button></div>';
+  $('obox').innerHTML=html;
+  var box=$('overlay').querySelector('.box');if(box)box.classList.add('terrain-box');
+  $('overlay').classList.remove('hidden');
+  $('tsRMBack').onclick=function(){hideOverlay();renderSetup('randomMap');};
+  $('tsRMGo').onclick=function(){
+    var o={};['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){o[k]=$('tsRM'+k).checked});
+    S.randomMatchMyOptions=o;hideOverlay();beginMatch();
+  };
+}
+function beginRandomMatchPlacement(){
+  if(!S.randomMatchFinalOptions){toast('正在等待双方地形选项…');return;}
+  var opts=BG.terrainNormalizeOptions(S.randomMatchFinalOptions),ss=terrainRandomDistinctPair();
+  S.terrainSetup={A:{seed:ss[0],options:opts},B:{seed:ss[1],options:opts}};
+  S.randomMatchActive=false;
+  toast('随机匹配：种子已随机生成；生效地形：'+terrainOptionsSummary(opts));
+  startPlacement();
+}
+function newPlacementGame(){
+  var st=S.terrainSetup||null,off=BG.terrainDefaultOptions();
+  if(S.mode==='tutorial'||!st)return new BG.Game(COLS,ROWS,'none','none',off,off);
+  if(S.mode==='ai')return new BG.Game(COLS,ROWS,st.A.seed,st.B.seed,st.A.options,st.B.options);
+  var local=(S.mode==='guest')?st.B:st.A;
+  if(!local)return new BG.Game(COLS,ROWS,'none','none',off,off);
+  return new BG.Game(COLS,ROWS,local.seed,local.seed,local.options,local.options);
+}
 function startPlacement(){
   dims(S.size.c,S.size.r);
   if(S.mode==='ai')S.aiLevel=S.custom?(S.customLevel||S.level):S.level;
-  S.game=new BG.Game(COLS,ROWS);
+  S.game=newPlacementGame();
   var rem={};Object.keys(S.counts).forEach(function(k){if(S.counts[k]>0)rem[k]=S.counts[k]});
   S.place={remaining:rem,order:[],selKey:null,rot:0,panel:false};
   S.placePreview=null;S.zoom=1;S.over=false;S.reported=false;S.tp=null;S.tpPrompted=false;S._attSeen=null;S._attInit=false;S._hitN=null;
   closePlacePanel();
   show('place');renderPlace();startPlaceTimer();
 }
+
 function curKey(){return S.place.selKey}
 function tutUnfilledTargets(key){
   if(!(S.mode==='tutorial'&&Tut.phase==='place'&&Tut.targets))return [];
@@ -3390,7 +3972,7 @@ function tutSnap(key,p){
   return null;
 }
 function drawPlace(){
-  var cs=boardCS(false),cv=$('pc'),c=setCanvas(cv,cs);grid(c,cs);
+  var cs=boardCS(false),cv=$('pc'),c=setCanvas(cv,cs);grid(c,cs);if(S.game)drawTerrain(c,cs,BG.terrainView(S.game,'A'));
   S.game.players.A.board.units.forEach(function(u){u.cells.forEach(function(cl){fill(c,cl.x,cl.y,cs,color(u.key),.9);if(cl.hit)fill(c,cl.x,cl.y,cs,'#6e1616',.7);if(cl.core){c.fillStyle='#ffd24a';c.beginPath();c.arc(cl.x*cs+cs/2,cl.y*cs+cs/2,Math.max(1.3,cs*.11),0,7);c.fill()}})});
   if(S.mode==='tutorial'&&Tut.phase==='place'&&Tut.targets){
     Tut.targets.forEach(function(t){
@@ -3404,7 +3986,7 @@ function drawPlace(){
   var gp=S.placePreview||(!isMobile()?S.hover:null);
   if(gp&&S.place.selKey){
     if(S.mode==='tutorial'&&Tut.phase==='place'){gp=tutSnap(S.place.selKey,gp)}
-    if(gp){var u=BG.makeUnit('g',S.place.selKey,S.place.rot,gp[0],gp[1]),ok=S.game.players.A.board.canPlace(u.cells);u.cells.forEach(function(cl){if(!inBoard(cl.x,cl.y))return;fill(c,cl.x,cl.y,cs,ok?color(u.key):'#c05050',.4);stroke(c,cl.x,cl.y,cs,ok?'#9fe0a0':'#ff8080',1)})}
+    if(gp){var u=BG.makeUnit('g',S.place.selKey,S.place.rot,gp[0],gp[1]),ok=S.game.players.A.board.canPlace(u.cells,u.key);u.cells.forEach(function(cl){if(!inBoard(cl.x,cl.y))return;fill(c,cl.x,cl.y,cs,ok?color(u.key):'#c05050',.4);stroke(c,cl.x,cl.y,cs,ok?'#9fe0a0':'#ff8080',1)})}
   }
 }
 function previewOk(){
@@ -3412,7 +3994,7 @@ function previewOk(){
   var p=S.placePreview;
   if(S.mode==='tutorial'&&Tut.phase==='place'){var sn=tutSnap(S.place.selKey,p);if(!sn)return false;p=sn}
   var u=BG.makeUnit('g',S.place.selKey,S.place.rot,p[0],p[1]);
-  return S.game.players.A.board.canPlace(u.cells);
+  return S.game.players.A.board.canPlace(u.cells,u.key);
 }
 function renderPlacePanel(){
   var p=$('placePanel');if(!p)return;
@@ -3462,6 +4044,7 @@ function renderPlace(){
   var total=placeTotal()+placeCount(),left=placeTotal();
   var tutP=(S.mode==='tutorial'&&Tut.phase==='place');
   $('pLeft').textContent=(tutP?'布阵教学 · ':'')+'已放 '+placeCount()+' / '+total+'（剩余 '+left+'）'+(S.place.selKey?' · 已选 '+BG.UNITS[S.place.selKey].name+' '+S.place.rot+'°':' · 请选择单位');
+  if(!tutP&&S.game&&BG.terrainView){var ptv=BG.terrainView(S.game,'A');if(ptv){$('pLeft').textContent+=' · 我方种子 '+(ptv.seedText||'none');if(!ptv.empty){var hints=[];if(ptv.cities.length)hints.push('城市不可部署');if(ptv.mountains.length)hints.push('山地仅部署一格单位');if(ptv.ocean.length)hints.push('海洋不可部署维修车/诱饵');if(hints.length)$('pLeft').textContent+=' · '+hints.join('；');}}}
   $('pPick').textContent=S.place.selKey?('已选：'+BG.UNITS[S.place.selKey].name):'选择单位';
   $('pUndo').disabled=!S.place.order.length;
   $('pRot').disabled=!S.place.selKey||tutP;
@@ -3528,12 +4111,16 @@ function confirmPlace(){
   if(S.mode==='tutorial'){if(typeof tutPlacementConfirm==='function')tutPlacementConfirm();return}
   if(S.mode==='ai'){S.game.autoPlace('B',S.aiCounts);S.game.start();S.view=S.game.viewFor('A');show('game');sync();maybeAI();return}
   if(S.mode==='host'){S.hostPlaced=true;if(S.guestLayout)startHostGame();else waitBox('房间 '+Net.room,'等待对手…');return}
-  if(S.mode==='guest'){Net.send({type:'layout',units:S.game.players.A.board.layout()});waitBox('已发送','等待开始…')}
+  if(S.mode==='guest'){var gst=S.terrainSetup&&S.terrainSetup.B;Net.send({type:'layout',units:S.game.players.A.board.layout(),terrainSeed:gst?gst.seed:'none',terrainOptions:gst?gst.options:null});waitBox('已发送','等待开始…')}
 }
 function startHostGame(){
   if(!S.hostPlaced||!S.guestLayout)return;
-  var g=S.game,b=new BG.Board(g.cols,g.rows);
-  for(var i=0;i<S.guestLayout.length;i++){var u=S.guestLayout[i],unit=BG.makeUnit('B-'+(++g.uid),u.key,u.rot,u.ax,u.ay);if(!b.canPlace(unit.cells)){toast('阵型非法');return}b.add(unit)}
+  var g=S.game;
+  if(!S.guestTerrain){toast('对手没有发送地形种子，无法开始');return}
+  var hostOpts=(S.terrainSetup&&S.terrainSetup.A&&S.terrainSetup.A.options)||S.guestTerrain.options;
+  g.setTerrainSide('B',S.guestTerrain.seed,hostOpts);
+  var b=new BG.Board(g.cols,g.rows,g.terrainSides.B);
+  for(var i=0;i<S.guestLayout.length;i++){var u=S.guestLayout[i],unit=BG.makeUnit('B-'+(++g.uid),u.key,u.rot,u.ax,u.ay);if(!b.canPlace(unit.cells,unit.key)){toast('阵型非法');return}b.add(unit)}
   g.players.B.board=b;g.start();g.idleLimit=5;hideOverlay();S.view=g.viewFor('A');show('game');sync();
 }
 
@@ -3541,8 +4128,84 @@ function startHostGame(){
 /* game */
 function awacsViewRadius(u){return u.cells.some(function(c){return c.hit&&Math.abs(c.x-u.ax)<=1&&Math.abs(c.y-u.ay)<=1})?2:3}
 function zoneRect(c,cs,ax,ay,r,col){var x0=Math.max(0,ax-r),y0=Math.max(0,ay-r),x1=Math.min(COLS-1,ax+r),y1=Math.min(ROWS-1,ay+r);c.save();c.strokeStyle=col;c.lineWidth=Math.max(1.4,cs*.12);c.setLineDash([cs*.45,cs*.3]);c.strokeRect(x0*cs+1.5,y0*cs+1.5,(x1-x0+1)*cs-3,(y1-y0+1)*cs-3);c.restore()}
+function terrainUiSide(v,side){return v&&v.terrain&&v.terrain[side]?v.terrain[side]:null}
+function terrainUiOther(side){return side==='A'?'B':'A'}
+function terrainUiUnitIn(v,u,kind){
+  if(!v||!u||!u.cells)return false;
+  var t=terrainUiSide(v,v.you)||{},arr=t[kind]||[],i,j;
+  for(i=0;i<u.cells.length;i++)for(j=0;j<arr.length;j++)if(u.cells[i].x===arr[j][0]&&u.cells[i].y===arr[j][1])return true;
+  return false;
+}
+function terrainUiKindAt(v,x,y,side){
+  var t=terrainUiSide(v,side||v.you);if(!t)return '';
+  var kinds=['wind','thunder','ocean','mountain','forest','city'];
+  for(var a=0;a<kinds.length;a++){var arr=t[kinds[a]]||[];for(var i=0;i<arr.length;i++)if(arr[i][0]===x&&arr[i][1]===y)return kinds[a];}
+  return '';
+}
+function repairBlockedUi(v,x,y){
+  if(!v||!v.repairBlocked)return false;
+  for(var i=0;i<v.repairBlocked.length;i++)if(v.repairBlocked[i][0]===x&&v.repairBlocked[i][1]===y)return true;
+  return false;
+}
+function terrainUiRuleText(kind){
+  if(kind==='city')return '城市：不可部署；误炸城市 → 下回合 K−1';
+  if(kind==='thunder')return '雷暴区：攻击落入该区 +1K；区内飞机行动 +1K';
+  if(kind==='wind')return '强风带：不可攻击、侦察该区；区内飞机不可行动';
+  if(kind==='mountain')return '山地：只能部署一格单位；只能由战斗机攻击（其他飞机无效）';
+  if(kind==='ocean')return '海洋：维修车/诱饵不可部署；攻击海洋有小概率失败；机体大部分在海上的单位可能无法行动';
+  if(kind==='forest')return '森林：内部单位受损后一整轮无法被侦察确认；在森林的攻击有1/3概率向四向相邻格扩散；受击森林下回合开始消失';
+  return '';
+}
+function drawTerrain(c,cs,t){
+  if(!t)return;
+  function border(cells,color,width){
+    if(!cells||!cells.length)return;
+    for(var i=0;i<cells.length;i++)stroke(c,cells[i][0],cells[i][1],cs,color,width);
+  }
+  border(t.ocean,'rgba(111,190,218,.9)',Math.max(1,cs*.07));
+  border(t.cities,'#aab3c3',Math.max(1,cs*.07));
+  border(t.mountains,'#d8b986',Math.max(1,cs*.075));
+  border(t.forest,'#7fbf75',Math.max(1,cs*.075));
+  border(t.thunder,'#b999ff',Math.max(1,cs*.07));
+  border(t.wind,'#7fcee2',Math.max(1,cs*.07));
+}
+function renderTerrainHud(v){
+  var tip=$('terrainTip');if(!tip)return;
+  var own=v&&terrainUiSide(v,v.you),foe=v&&terrainUiSide(v,terrainUiOther(v.you));
+  if(!own||!foe){tip.classList.add('hidden');return}
+  function num(n){return isFinite(n)?n:0}
+  function summary(t,label){
+    if(!t)return label+'：未设置';
+    if(t.empty)return label+'：种子 none（无地形）';
+    return label+'：种子 '+escS(String(t.seedText==null?'':t.seedText))+'（城'+num((t.cities||[]).length)+' 山'+num((t.mountains||[]).length)+' 海'+num((t.ocean||[]).length)+' 林'+num((t.forest||[]).length)+'）';
+  }
+  var parts=['<span class="tt-side">'+summary(own,'我方地形')+'</span>','<span class="tt-side">'+summary(foe,'敌方地形')+'</span>'];
+  var any=false;
+  var flags={city:false,thunder:false,wind:false,mountain:false,ocean:false,forest:false};
+  [own,foe].forEach(function(t){if(!t)return;if((t.cities||[]).length)flags.city=true;if((t.thunder||[]).length)flags.thunder=true;if((t.wind||[]).length)flags.wind=true;if((t.mountains||[]).length)flags.mountain=true;if((t.ocean||[]).length)flags.ocean=true;if((t.forest||[]).length)flags.forest=true});
+  if(flags.city)parts.push('<b class="tt-city">城市：不可部署 · 误炸→下回合 K−1</b>');
+  if(flags.thunder)parts.push('<b class="tt-thunder">雷暴区（3×3）：攻入 +1K · 区内飞机行动 +1K</b>');
+  if(flags.wind)parts.push('<b class="tt-wind">强风带（6格）：不可攻击/侦察 · 区内飞机不可行动</b>');
+  if(flags.mountain)parts.push('<b class="tt-mountain">山地：仅单格单位可部署 · 仅战斗机可攻击</b>');
+  if(flags.ocean)parts.push('<b class="tt-ocean">海洋（0~2/3）：维修车/诱饵不可部署 · 攻击可能失败 · 机体大部分在海上的单位可能无法行动</b>');
+  if(flags.forest)parts.push('<b class="tt-forest">森林：受损后一整轮不可被侦察确认 · 森林攻击可能向四向蔓延 · 受击林格下回合消失</b>');
+  if(!flags.city&&!flags.thunder&&!flags.wind&&!flags.mountain&&!flags.ocean&&!flags.forest)parts.push('<span class="tt-none">双方本局均未生成地形</span>');
+  var u=v.units.filter(function(z){return z.id===S.sel})[0];
+  if(u&&terrainUiUnitIn(v,u,'wind'))parts.push('<span class="tt-extra">所选单位在强风带内：不可行动</span>');
+  else if(u&&terrainUiUnitIn(v,u,'thunder'))parts.push('<span class="tt-extra">所选单位在雷暴区：行动 +1K</span>');
+  tip.innerHTML=parts.join('');tip.classList.toggle('hidden',!parts.length);
+  tip.title='双方各自输入地图种子并分别开关地形；种子 none 时不生成任何地形。城市按种子分散成2×2块、不可部署，误炸城市使下回合K−1。雷暴区每回合按种子判定生成3×3、强风带每回合按种子判定生成1×6，回合结束消失。山地按种子生成且所有格四向相连，每处≤6×6；小/中图最多1处，大图最多2处；只能部署一格单位，只能由战斗机攻击。海洋按种子在0到2/3之间随机面积（可为0），生成时为一个四向相连的整体；除维修车和诱饵外可部署；攻击到海洋有3%概率整次失败（每回合最多1次，不提示原因）；机体大部分在海上的单位（所有格都在海面或最多2格不在海面）时，每回合有3%概率整回合无法行动（每回合最多1个）。森林按种子生成最多64格（1–3个四向连通大块）：里面的单位受损后一整轮不能被侦察确认；在森林的攻击有1/3概率向四向相邻格扩散，每个相邻格独立1/3受伤害；被攻击位置与扩散命中的森林在下一回合开始时消失。';
+  function titleFor(side){
+    if(!S.hover)return '';
+    var kind=terrainUiKindAt(v,S.hover[0],S.hover[1],side);if(!kind)return '';
+    return (side===v.you?'我方地形 · ':'敌方地形 · ')+terrainUiRuleText(kind);
+  }
+  var hs=S.hoverSide==='enemy'?terrainUiOther(v.you):v.you;
+  $('oc').title=S.hover?titleFor(v.you):'';$('ec').title=S.hover?titleFor(terrainUiOther(v.you)):'';tip.dataset.hoverSide=hs||'';
+}
 function drawOwn(c,cs,v){
   grid(c,cs);
+  drawTerrain(c,cs,terrainUiSide(v,v.you));
   (v.myAttacked||[]).forEach(function(a){var x=a[0],y=a[1];c.strokeStyle='rgba(255,120,120,.85)';c.lineWidth=Math.max(1,cs*.07);c.strokeRect(x*cs+cs*.2,y*cs+cs*.2,cs*.6,cs*.6)});
   (v.wrecks||[]).forEach(function(w){w.forEach(function(cl){fill(c,cl.x,cl.y,cs,'#565b63',.9);stroke(c,cl.x,cl.y,cs,'#7c838d',1)})});
 v.units.forEach(function(u){u.cells.forEach(function(cl){fill(c,cl.x,cl.y,cs,color(u.key),u.acted?.42:.92);if(cl.hit){fill(c,cl.x,cl.y,cs,'#c21f1f',.55);c.fillStyle='#ff7070';c.beginPath();c.arc(cl.x*cs+cs/2,cl.y*cs+cs/2,Math.max(1.1,cs*.16),0,7);c.fill()}if(cl.core){c.fillStyle='#ffd24a';c.beginPath();c.arc(cl.x*cs+cs/2,cl.y*cs+cs/2,Math.max(1.1,cs*.1),0,7);c.fill()}if(cl.center){c.strokeStyle='#eef6ff';c.lineWidth=Math.max(1,cs*.1);c.beginPath();c.arc(cl.x*cs+cs/2,cl.y*cs+cs/2,Math.max(1.5,cs*.22),0,7);c.stroke();c.fillStyle='#eef6ff';c.beginPath();c.arc(cl.x*cs+cs/2,cl.y*cs+cs/2,Math.max(.7,cs*.08),0,7);c.fill()}});if(S.sel===u.id)u.cells.forEach(function(cl){stroke(c,cl.x,cl.y,cs,'#ffd24a',2)})});if(S.move){var du=v.units.filter(function(z){return z.id===S.sel})[0];
@@ -3557,7 +4220,7 @@ v.units.forEach(function(u){u.cells.forEach(function(cl){fill(c,cl.x,cl.y,cs,col
   (v.jamZones||[]).forEach(function(z){z.cells.forEach(function(cl){fill(c,cl[0],cl[1],cs,'rgba(90,155,216,.26)',1);stroke(c,cl[0],cl[1],cs,'#5a9bd8',2)})});
   var suA=v.units.filter(function(z){return z.id===S.sel})[0];
   if(suA&&suA.key==='awacs')zoneRect(c,cs,suA.ax,suA.ay,awacsViewRadius(suA),'#e0a83c');
-  if(S.repair){v.units.forEach(function(x){if(x.key==='repairtruck')zoneRect(c,cs,x.ax,x.ay,3,'#c9a45c');x.cells.forEach(function(cl){if(cl.hit)stroke(c,cl.x,cl.y,cs,x.repairK===1?'#7fd6c2':'#ffd24a',2)})})}
+  if(S.repair){v.units.forEach(function(x){if(x.key==='repairtruck')zoneRect(c,cs,x.ax,x.ay,3,'#c9a45c');x.cells.forEach(function(cl){if(cl.hit)stroke(c,cl.x,cl.y,cs,repairBlockedUi(v,cl.x,cl.y)?'#8a4a45':(x.repairK===1?'#7fd6c2':'#ffd24a'),2)})})}
   if(S.jam&&suA&&suA.key==='awacs'&&!isMobile()&&S.hover){for(var jdx=-1;jdx<=1;jdx++)for(var jdy=-1;jdy<=1;jdy++){var jxx=S.hover[0]+jdx,jyy=S.hover[1]+jdy;if(!inBoard(jxx,jyy))continue;fill(c,jxx,jyy,cs,'rgba(90,155,216,.4)',1);stroke(c,jxx,jyy,cs,'#5a9bd8',2)}}
   if(S.tp){var pv=S.tp.preview||(!isMobile()?S.hover:null);if(pv){var tu=BG.makeUnit('tp','transport',S.tp.rot,pv[0],pv[1]);var tok=tpOk(tu,v);
     tu.cells.forEach(function(cl){fill(c,cl.x,cl.y,cs,tok?'rgba(127,214,194,.5)':'rgba(255,90,90,.42)',1);stroke(c,cl.x,cl.y,cs,tok?'#7fd6c2':'#ff5a5a',2)})}}
@@ -3565,6 +4228,7 @@ v.units.forEach(function(u){u.cells.forEach(function(cl){fill(c,cl.x,cl.y,cs,col
 }
 function drawEnemy(c,cs,v){
   grid(c,cs);
+  drawTerrain(c,cs,terrainUiSide(v,terrainUiOther(v.you)));
   var hit={},miss={},dmg={},att={};
   v.know.hit.forEach(function(a){hit[a[0]+','+a[1]]=1});v.know.miss.forEach(function(a){miss[a[0]+','+a[1]]=1});v.know.dmg.forEach(function(a){dmg[a[0]+','+a[1]]=1});v.know.attacked.forEach(function(a){att[a[0]+','+a[1]]=1});
 v.know.wrecks=v.know.wrecks||[];var wr={};v.know.wrecks.forEach(function(a){wr[a[0]+','+a[1]]=1});
@@ -3641,7 +4305,7 @@ function renderGame(){
   $('gRoom').textContent=Net.room?('房间 '+Net.room):'';
   updateTurnTimer(v);
   // 先更新顶部栏（含运输机提示/其他提示条）再按可用高度计算棋盘尺寸，避免提示出现后第一帧压住棋盘。
-  renderUnits(v);renderLog(v);renderActs(v);
+  renderUnits(v);renderLog(v);renderActs(v);renderTerrainHud(v);
   var cs=boardCS(!isMobile());
   var co=setCanvas($('oc'),cs), ce=setCanvas($('ec'),cs);
   drawOwn(co,cs,v);FX.draw(co,cs,'own',performance.now());
@@ -3668,11 +4332,11 @@ function renderGame(){
   if(v.pending&&v.pending.owner==='you'&&!v.winner&&!S.counterNeed&&!S.counterWait){S.counterWait=true;startCounter(v.pending.remaining);return}
   if(v.winner&&!S.over){S.over=true;if(S.mode==='tutorial')tutorialComplete();else gameOver(v.winner)}
 }
-function unitReady(u,v){return v.canAct&&!u.acted&&!u.noAct&&!(u.key==='bomber'&&u.cooldown>0)&&!(u.key==='strat'&&u.prep>0)}
+function unitReady(u,v){return v.canAct&&!u.acted&&!u.noAct&&!terrainUiUnitIn(v,u,'wind')&&!(u.key==='bomber'&&u.cooldown>0)&&!(u.key==='strat'&&u.prep>0)}
 function renderUnits(v){
   var sel=$('gUnits');sel.innerHTML='<option value="">'+escS(TT('选择单位'))+'</option>';
   ['bomber','fighter','recon','awacs','strat','missile','decoy'].forEach(function(k){v.units.filter(function(u){return u.key===k}).forEach(function(u,i){
-var st=(u.noAct?TT('本回合不可行动'):u.acted?TT('已行动'):u.key==='bomber'&&u.cooldown>0?TT('休整 1 回合'):u.key==='strat'&&u.prep>0?TT('准备')+' '+u.prep:TT('可用'))+(u.key==='awacs'&&u.awacsCd>0?' · '+TT('预警冷却'):'');
+var st=(u.noAct?TT('本回合不可行动'):u.acted?TT('已行动'):u.key==='bomber'&&u.cooldown>0?TT('休整 1 回合'):u.key==='strat'&&u.prep>0?TT('准备')+' '+u.prep:terrainUiUnitIn(v,u,'wind')?TT('强风带内不可行动'):TT('可用'))+(u.key==='awacs'&&u.awacsCd>0?' · '+TT('预警冷却'):'')+(!u.acted&&!u.noAct&&terrainUiUnitIn(v,u,'thunder')?' · '+TT('雷暴区行动 +1K'):'');
     var o=document.createElement('option');o.value=u.id;o.textContent=TT(u.name)+(i?' '+(i+1):'')+' · '+st;if(S.sel===u.id)o.selected=true;sel.appendChild(o);
   })});
   if(S.sel)sel.value=S.sel;else sel.value='';
@@ -3696,6 +4360,7 @@ function openUnitPanel(){
 function renderLog(v){var box=$('gLog');box.innerHTML='';v.log.slice(-12).forEach(function(e){var d=document.createElement('div');d.className=e.kind;d.textContent=e.text;box.appendChild(d)});box.scrollTop=box.scrollHeight}
 function renderActs(v){
   var u=v.units.filter(function(z){return z.id===S.sel})[0];
+  var stormTax=(u&&terrainUiUnitIn(v,u,'thunder'))?1:0;
   var showDir=!!u&&(u.key==='bomber'||u.key==='recon'||u.key==='awacs');
   var showScout=!!u&&(u.key==='recon'||u.key==='awacs');
   var showSpeed=!!u&&u.key==='strat';
@@ -3704,16 +4369,16 @@ function renderActs(v){
   $('aDir').classList.toggle('hidden',!showDir);$('aScout').classList.toggle('hidden',!showScout);$('aSpeed').classList.toggle('hidden',!showSpeed);$('aJam').classList.toggle('hidden',!showJam);$('aSuicide').classList.toggle('hidden',!showSuicide);
   $('aDir').disabled=!showDir||!v.canAct;$('aDir').textContent='方向:'+(S.dir==='H'?'横':'纵')+(isMobile()?'':' (R)');$('aDir').classList.toggle('on',S.dir==='V');
   if(u&&u.key==='awacs'){
-    $('aScout').disabled=!v.canAct;$('aScout').textContent='侦察 2K';$('aScout').classList.toggle('on',!S.jam);
-    $('aJam').disabled=!v.canAct||u.acted||v.k<1;$('aJam').textContent='干扰 1K';$('aJam').classList.toggle('on',!!S.jam);
+    $('aScout').disabled=!v.canAct||v.k<(2+stormTax);$('aScout').textContent='侦察 '+(2+stormTax)+'K'+(stormTax?'（雷暴）':'');$('aScout').classList.toggle('on',!S.jam);
+    $('aJam').disabled=!v.canAct||u.acted||v.k<(1+stormTax);$('aJam').textContent='干扰 '+(1+stormTax)+'K';$('aJam').classList.toggle('on',!!S.jam);
   }else{
     $('aScout').disabled=!u||u.key!=='recon';$('aScout').textContent='侦察:'+(S.scout==='basic'?'基础':'高级');$('aScout').classList.toggle('on',S.scout==='advanced');
     $('aJam').disabled=true;$('aJam').classList.remove('on');
   }
-  var repairMin=2;v.units.forEach(function(x){if(x.repairK===1&&x.cells.some(function(c){return c.hit}))repairMin=1});
-  $('aRepair').disabled=!v.canAct||v.k<repairMin;$('aRepair').textContent=repairMin===1?'修理 1K':'修理';$('aRepair').classList.toggle('on',S.repair);
-  $('aSpeed').disabled=!showSpeed||u.prep<=0||!v.canAct||u.acted||u.noAct;
-  $('aSuicide').disabled=!showSuicide||!v.canAct||u.acted||u.noAct||v.k<2;$('aSuicide').textContent='自杀攻击 2K';$('aSuicide').classList.toggle('on',!!S.suicide);
+  var repairMin=2,repairAny=false;v.units.forEach(function(x){x.cells.forEach(function(c){if(c.hit&&!repairBlockedUi(v,c.x,c.y)){repairAny=true;if(x.repairK===1)repairMin=1}})});
+  $('aRepair').disabled=!v.canAct||!repairAny||v.k<repairMin;$('aRepair').textContent=repairMin===1?'修理 1K':'修理';$('aRepair').classList.toggle('on',S.repair);
+  $('aSpeed').disabled=!showSpeed||u.prep<=0||!v.canAct||u.acted||u.noAct||v.k<(1+stormTax);
+  $('aSuicide').disabled=!showSuicide||!v.canAct||u.acted||u.noAct||v.k<(2+stormTax);$('aSuicide').textContent='自杀攻击 '+(2+stormTax)+'K';$('aSuicide').classList.toggle('on',!!S.suicide);
   $('gEnd').disabled=!v.canAct;
   var tip=$('tpTip');
   if(tip){
@@ -3728,7 +4393,7 @@ function renderActs(v){
   else if(S.tp){$('bar2').classList.add('hidden');$('bar2').innerHTML=''}
   else if(S.awacsTarget){var tutR=(S.mode==='tutorial'&&Tut.active&&tutCurrent()&&tutCurrent().kind==='awacsReact');$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>预警机反击：点击敌方棋盘选择 1 格目标</span>'+(tutR?'':'<button id="bAwSkip">放弃</button>');if(!tutR)$('bAwSkip').onclick=function(){awacsSkip()}}
   else if(S.suicide&&u&&(u.key==='strat'||u.key==='transport')){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>自杀式攻击：点敌方棋盘选择 7×7 中心（消耗 2K，该单位攻击后消失）</span><button id="bSuicideOff">取消</button>';$('bSuicideOff').onclick=function(){S.suicide=false;S.preview=null;renderGame()}}
-  else if(S.repair){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>修理：点击受损格'+(repairMin===1?'（维修车 7×7 范围内 1K，其余 2K）':'（2K）')+'</span>'}
+  else if(S.repair){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>修理：点击受损格'+(repairMin===1?'（维修车 7×7 范围内 1K，其余 2K）':'（2K）')+(v.repairBlocked&&v.repairBlocked.length?' · 被炸格本回合禁修':'')+'</span>'}
   else if(u&&u.key==='fighter'&&v.fighterIntel){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>战斗机攻击 '+v.fighterAttackCost+'K · 攻击后立即确认命中 / 未命中'+(v.fighterAttackCost===1?'（轰炸机、侦察机全灭，−1K）':'（轰炸机或侦察机已全灭）')+'</span>'}
   else $('bar2').classList.add('hidden');
   if(S.preview){$('bar3').classList.remove('hidden');$('bar3').innerHTML='<span>预览 ('+S.preview[0]+','+S.preview[1]+')</span><button id="bCancel">取消</button><button id="bDo" class="primary">确认</button>';$('bCancel').onclick=function(){S.preview=null;renderGame()};$('bDo').onclick=function(){doTarget(S.preview[0],S.preview[1])}}
@@ -3743,6 +4408,7 @@ function pick(u,v){
   if(!v.canAct){toast(v.turn!==v.you?'还没轮到你':'现在不能操作');return}
   if(u.noAct){toast('该战斗机本回合不可行动（预警反击后休整）');return}
   if(u.acted){toast('该单位已行动');return}
+  if(terrainUiUnitIn(v,u,'wind')){toast('强风带内的飞机不可行动');return}
 if(u.key==='bomber'&&u.cooldown>0){toast('轰炸机休整中：本回合不可行动，下回合恢复');return}
   S.sel=u.id;S.repair=false;S.suicide=false;S.preview=null;S.move=(u.key==='decoy'||u.key==='repairtruck');S.jam=false;S.awacsTarget=null;S.awacsModal=false;
   if(u.key==='awacs'){S.awacsMode='recon';S.scout='basic'}else S.awacsMode=null;
@@ -3783,6 +4449,37 @@ function aiDelayMs(){
   return Math.random()<0.7 ? Math.random()*1000 : 1000+Math.random()*1000;
 }
 function aiPause(base){var on=!!(S.prefs&&S.prefs.aiWait);return Math.round(on?aiDelayMs():base)}
+function terrainAIFallback(g){
+  // 雷暴会让原定攻击超出 K；强风带会让目标或单位不可行动。这里给 AI 找一个合法行动，避免它直接空过回合。
+  var P=g.players.B, k=P.k;
+  var ready=P.board.units.filter(function(u){return u.alive&&u.noActRound!==g.round&&!P.acted.has(u.id)&&!BG.terrainUnitIn(g,'wind',u,'B');});
+  for(var i=0;i<ready.length;i++){
+    var u=ready[i];
+    if(['fighter','bomber','strat'].indexOf(u.key)<0) continue;
+    if(u.key==='bomber'&&u.cooldown>0) continue;
+    if(u.key==='strat'&&u.prep>0) continue;
+    var base=u.key==='fighter'?BG.fighterAttackCost(g,'B'):(u.key==='strat'?2:1);
+    var unitK=base+BG.terrainActionCost(g,u,'B');
+    if(unitK>k) continue;
+    for(var t=0;t<120;t++){
+      var x=Math.floor(Math.random()*g.cols),y=Math.floor(Math.random()*g.rows),dir=Math.random()<.5?'H':'V';
+      var cells=g.attackCells(u,x,y,dir);
+      if(!cells.length||BG.terrainTargetIn(g,'wind',cells,'A'))continue;
+      if(u.key!=='fighter'&&BG.terrainMountainHit(g,cells,'A'))continue;
+      if(unitK+(BG.terrainTargetIn(g,'thunder',cells,'A')?1:0)<=k)return {type:'attack',unitId:u.id,x:x,y:y,dir:dir};
+    }
+  }
+  for(var j=0;j<ready.length;j++){
+    var su=ready[j]; if(su.key!=='recon'&&su.key!=='awacs')continue;
+    var scanK=(su.key==='awacs'?2:1)+BG.terrainActionCost(g,su,'B'); if(scanK>k)continue;
+    for(var q=0;q<80;q++){
+      var sx=Math.floor(Math.random()*g.cols),sy=Math.floor(Math.random()*g.rows),sd=Math.random()<.5?'H':'V';
+      var sc=g.reconCells(su,sx,sy,sd,true);
+      if(sc.length&&!BG.terrainTargetIn(g,'wind',sc,'A'))return {type:'recon',unitId:su.id,mode:'basic',x:sx,y:sy,dir:sd};
+    }
+  }
+  return null;
+}
 function maybeAI(){
   if(S.mode!=='ai'||!S.game||S.game.winner)return;
   var g=S.game;
@@ -3802,7 +4499,7 @@ function maybeAI(){
   }
   if(g.turn!=='B')return;
   clearTimeout(aiT);
-  aiT=setTimeout(function(){if(!S.game||g.winner)return;aiPlaceTransport();var a=BG.AI.action(g,'B',S.aiLevel||S.level),r=a?g.act('B',a):{ok:false};if(!r.ok)g.act('B',{type:'endTurn'});autoAI();sync();if(!g.winner)maybeAI()},aiPause(420));
+  aiT=setTimeout(function(){if(!S.game||g.winner)return;aiPlaceTransport();var a=BG.AI.action(g,'B',S.aiLevel||S.level),r=a?g.act('B',a):{ok:false};for(var at=0;!r.ok&&at<6;at++){a=BG.AI.action(g,'B',S.aiLevel||S.level);if(!a)break;r=g.act('B',a)}if(!r.ok){var fb=terrainAIFallback(g);if(fb)r=g.act('B',fb)}if(!r.ok)g.act('B',{type:'endTurn'});autoAI();sync();if(!g.winner)maybeAI()},aiPause(420));
 }
 function startCounter(n){S.counterNeed=n;S.counterPick=[];if(isMobile())S.tab='enemy';renderGame()}
 function finishCounter(t){
@@ -3857,7 +4554,9 @@ function reconWarnSig(v){
 function doSuicideTarget(u,x,y){
   var v=S.view;
   var cells=preview(v,u,[x,y]);
-  var msg='确认发动<b>自杀式攻击</b>？<br>目标中心 ('+x+','+y+')，攻击范围 <b>7×7</b>（'+cells.length+' 格）；<br>消耗 <b>2K</b>，<b>'+escS(u.name)+'</b> 攻击后消失（不留残骸），并令敌方下个回合 <b>K−1</b>。<br><span style="color:var(--muted);font-size:12px">确认后不可撤销；若中心是防空气球，将先触发气球反击。</span>';
+  var suicideK=2+(terrainUiUnitIn(v,u,'thunder')?1:0)+(cells.some(function(c){return terrainUiKindAt(v,c[0],c[1],terrainUiOther(v.you))==='thunder'})?1:0);
+  if(v.k<suicideK){toast('K 不足（本次自杀式攻击要 '+suicideK+'K）');return}
+  var msg='确认发动<b>自杀式攻击</b>？<br>目标中心 ('+x+','+y+')，攻击范围 <b>7×7</b>（'+cells.length+' 格）；<br>消耗 <b>'+suicideK+'K</b>，<b>'+escS(u.name)+'</b> 攻击后消失（不留残骸），并令敌方下个回合 <b>K−1</b>。<br><span style="color:var(--muted);font-size:12px">确认后不可撤销；若中心是防空气球，将先触发气球反击。</span>';
   askConfirm(msg,function(){
     var ok=humanAct({type:'attack',unitId:u.id,mode:'suicide',x:x,y:y});
     if(ok){
@@ -3873,7 +4572,7 @@ function doTarget(x,y){
     if(v.k<2){toast('K 不足（自杀式攻击要 2K）');return}
     doSuicideTarget(u,x,y);return;
   }
-  if(!u||!unitReady(u,v)){toast('该单位不能行动');return}
+  if(!u||!unitReady(u,v)){toast(terrainUiUnitIn(v,u,'wind')?'强风带内的飞机不可行动':'该单位不能行动');return}
   if(u.key==='missile'||u.key==='decoy'||u.key==='transport'){toast('该单位不能攻击');return}
   S.preview=null;
   var cells=preview(v,u,[x,y]);
@@ -3969,11 +4668,11 @@ Net.endLan=function(delayStop){
 };
 function lanErrorText(e){
   var code=String((e&&e.message)||e||'');
-  if(code==='not_found')return '未找到局域网房间：请确认房主已创建房间、双方在同一 Wi-Fi/局域网，或填写房主地址重试';
+  if(code==='not_found')return '未找到同浏览器局域网房间：请确认房主窗口已创建房间并保持打开，然后用另一个窗口输入相同 4 位房间号重试';
   if(code==='bad_address'||code==='bad_room')return '房主地址或房间号格式不正确：房间号为 4 位数字；IPv4 地址如 192.168.1.20:54321，IPv6 地址须带方括号并粘贴大厅的完整邀请地址';
   if(code==='remote_invite_required')return '远程直连需要房主大厅里复制的完整邀请地址（包含 /t/… 邀请口令），只填 IPv6 地址和端口不够';
   if(code==='room_full')return '该局域网房间已满（仅支持两名玩家）';
-  if(code==='room_not_found')return '找不到该房间：房主可能已经退出，请确认房间号';
+  if(code==='room_not_found')return '找不到该房间：请确认房主窗口仍然打开，房主可能已经退出或更换了房间号';
   if(code==='discovery_port_unavailable')return '局域网服务启动失败：发现端口被占用，请关闭其他房主窗口后重试';
   if(code==='local_network_permission_denied'||code==='permission_denied')return '需要允许“附近设备/本地网络”权限才能局域网联机；请在系统权限弹窗中点允许，或到系统设置→应用→空战指挥官→权限中开启后重试';
   if(code==='lan_unavailable')return '当前版本不支持局域网联机，请使用桌面客户端';
@@ -3982,16 +4681,18 @@ function lanErrorText(e){
 function onNet(m){
   if(!m||!m.type)return;
   if(Net.role==='host'){
-    if(m.type==='hello'){S.guestHere=true;Net.send({type:'size',cols:S.size.c,rows:S.size.r});Net.send({type:'name',name:S.user?S.user.name:'房主'});$('lobbyInfo').textContent='对手已加入';$('lobbyGo').disabled=false}
+    if(m.type==='hello'){S.guestHere=true;Net.send({type:'size',cols:S.size.c,rows:S.size.r});Net.send({type:'name',name:S.user?S.user.name:'房主'});$('lobbyInfo').textContent=S.randomMatchActive?'对手已加入 · 正在交换地形选项…':'对手已加入';$('lobbyGo').disabled=false;if(S.randomMatchActive)$('lobbyGo').disabled=true}
     else if(m.type==='name'){setOpp(m.name)}
-    else if(m.type==='layout'){S.guestLayout=m.units;startHostGame()}
+    else if(m.type==='randomOptions'){S.guestRandomMatchOptions=BG.terrainNormalizeOptions(m.options);tryStartRandomMatchHost()}
+    else if(m.type==='layout'){S.guestLayout=m.units;S.guestTerrain={seed:m.terrainSeed,options:m.terrainOptions};startHostGame()}
     else if(m.type==='action'){var r=S.game.act('B',m.action);if(!r.ok)Net.send({type:'error',text:r.error});sync()}
     else if(m.type==='surrender'){if(S.game&&!S.game.winner){S.game.surrender('B',m.reason||'surrender');sync()}}
     else if(m.type==='counter'){var r2=S.game.act('B',{type:'counter',targets:m.targets});if(!r2.ok)Net.send({type:'error',text:r2.error});S.counterWait=false;sync();S.counterWait=false;renderGame()}
   }else{
     if(m.type==='size'){S.size={c:m.cols,r:m.rows};$('lobbyInfo').textContent='地图 '+S.size.c+'×'+S.size.r+' · 等待房主'}
     else if(m.type==='name'){setOpp(m.name)}
-    else if(m.type==='go'){startRoster('guest')}
+    else if(m.type==='go'){if(m.terrainOptions)S.randomMatchFinalOptions=BG.terrainNormalizeOptions(m.terrainOptions);startRoster('guest')}
+    else if(m.type==='terrainOptions'){S.hostTerrainOptions=BG.terrainNormalizeOptions(m.options);terrainSyncHostOptionsUI()}
     else if(m.type==='view'){S.view=m.view;S.counterWait=false;S.counterNeed=0;S.counterPick=[];S.awacsModal=false;S.awacsTarget=null;S.tp=null;S.tpPrompted=false;hideOverlay();show('game');renderGame()}
     else if(m.type==='error'){toast(m.text);S.tpPrompted=false;S.awacsModal=false;S.awacsTarget=null;if(S.view)renderGame()}
     else if(m.type==='surrender'){
@@ -4084,7 +4785,7 @@ var GUIDE_UNITS = {
   bomber: '3 格直线攻击（核心受损后变 2 格）；攻击后休整 1 回合（下个自己的回合不可行动，再下一回合恢复）。',
   fighter: '单格攻击；被攻击时 7×7 内可免费反击（最多 2 架）；战斗机攻击不会引发对方反击。友方轰炸机或侦察机任一全灭后，战斗机攻击后立即确认是否命中；两者均全灭时战斗机攻击只花 1K。',
   recon: '唯一情报来源：基础侦察范围随地图放大——小图 26×36 为 7 整行/5 整列，中图 39×54 为 11 整行/7 整列，大图 52×72 为 13 整行/9 整列（核心受损：5/3、7/5、9/5；自定义地图按同样比例）；被干扰时已攻击格按未命中蓝点显示，不提示干扰。高级侦察固定 7×7 并判断有无未受损目标（有目标时扫描框变红颤抖+警报音）。',
-  strat: '5×5 去角范围攻击（21 格）；需准备 4 回合；只确认命中/未命中，被炸区域不能修理。可花 2K 发动自杀式攻击：7×7 全范围，攻击后本机消失，并使敌方下个回合 K−1（无需准备完毕，需弹窗确认）。',
+  strat: '5×5 去角范围攻击（21 格）；需准备 4 回合；只确认命中/未命中，被攻击区域在防守方下一回合内不能修理，其他区域可正常修理。可花 2K 发动自杀式攻击：7×7 全范围，攻击后本机消失，并使敌方下个回合 K−1（无需准备完毕，需弹窗确认）。',
   missile: '9×9 内一次性拦截来袭攻击，拦截后获得 1 格反击；不能被主动攻击或移动。',
   decoy: '需要 3 次命中才被击毁；可花 0K 沿同行/同列移动，不能穿过单位（残骸可以），每回合只能移动一次。',
   repairtruck: '单格 1/1（任意一次命中即被击毁）；存活时以它为中心的 7×7 范围内，我方单位修理仅需 1K（范围外 2K）；可花 2K 移动到任意空格（无路径限制，可覆盖残骸），移动算该车本回合行动；不算攻击机、不参与胜负判定。',
@@ -4359,6 +5060,14 @@ function renderGuide() {
   h('地图');
   ul(['标准地图：26×36（小，预算 $450）、39×54（中，$600）、52×72（大，$750）；在模式选择之后选择地图；随机匹配只匹配相同地图。',
       '自定义 PvE 可自己输入地图宽高（宽 12–80、高 16–120）与编队总价上限（$70–$3000），并使用自定义棋盘与规则。']);
+  h('天气与地形（地图种子）');
+  ul(['每局布阵前按模式设置种子与地形：普通人机对战只输入我方种子，敌方 AI 种子由系统随机生成且不可设置，地形选项跟随玩家（双方共用玩家选的开关）；自定义 PvE 可分别设置我方与对手（AI）的种子，并分别选择两方地图的地形选项；房间 PvP 每位玩家只输入自己的种子，地形选项跟随房主并由房主同步给客机（双方地图共用房主选择）；随机匹配时双方种子由系统随机生成，匹配前各自选择地形选项，生效的是双方都勾选的重叠部分（交集）。输入 none 时该方地图不生成任何地形。城市、雷暴区、强风带、山地、海洋、森林六个复选框默认全开，可单独关闭；进入对局后双方都能看到双方种子和地形。地形由种子和开关确定性生成，雷暴区/强风带的每回合判定也由种子和回合序号决定。',
+      '天气：雷暴区每回合按种子判定，35% 概率生成一个 3×3 区域，回合结束消失；攻击范围覆盖它则本次攻击 +1K，飞机任意一格在雷暴区内则主动行动 +1K，可叠加。强风带每回合按种子判定，15% 概率生成一条 1×6 横带或竖带，回合结束消失；攻击/侦察范围含风带格时整次拒绝，任意一格在风带内的飞机不可行动、不可被修理，也不进入反击候选。雷暴区和强风带会避开城市、山地、森林和海洋。',
+      '城市：按种子分散生成 2×2 城块（小图2处、中图3处、大图5处），不可部署；攻击范围含城市格则误伤城市：攻击者下个自己的回合 K−1，同回合多次按次累计。',
+      '山地：按种子生成，小/中图最多1处、大图最多2处；每处所有格四向连通且不超过6×6。山地只能部署一格单位（维修车、防空导弹、防空气球、诱饵），多格单位与运输机不可部署；只有战斗机可以攻击山地格，轰炸机/战略轰炸机/运输机自杀攻击以及导弹反击的范围含山地时整次无效。',
+      '海洋：按种子在 0 到全图 2/3 面积之间随机取一个格数生成一块四向连通水域（可为 0 格），每方最多一块；除维修车、诱饵外都可部署。攻击范围含海洋格有 3% 概率整次攻击无效（每整轮最多1次，不提示原因）；机体大部分在海上的单位（所有格都在海面或最多2格不在海面），每整轮有 3% 概率随机1个单位本回合无法行动（每整轮最多1个）。海洋不会与城市、山地、森林或天气区域重叠。',
+      '森林：按种子生成1–3个四向连通的大块，总格数不超过64格，避开城市/山地/海洋。森林内的单位受损后，接下来一整轮内侦察不能确认该格。在森林的攻击有1/3概率向周围扩散：触发后，对原攻击范围外四向相邻的每个格独立1/3受到一次普通命中伤害；被攻击位置与扩散命中的森林在下一回合开始时消失。',
+      '棋盘上的地形只画每个格子的彩色边框，不填充、不写字：城市灰、雷暴紫、强风青、山地赭、森林绿、海洋蓝；HUD 会显示双方种子、地形数量及规则说明。']);
   h('运输机');
   ul(['第 10 回合开始时双方各收到提示，可在自己棋盘手动放置一架或跳过。',
       '可以覆盖单位残骸，不能压在存活单位上；不能普通攻击，可花 2K 发动 7×7 自杀式攻击（攻击后消失，需弹窗确认）；在场时每回合 K=3。',
@@ -4535,7 +5244,7 @@ var Sfx={
     var src=list[Math.floor(Math.random()*list.length)];
     var self=this;
     try{
-      var a=new Audio(src);a.preload='auto';
+      var a=new Audio(window.bcAudioSource(src));a.preload='auto';
       a.addEventListener('error',function(){
         try{self._playing=(self._playing||[]).filter(function(x){return x!==a})}catch(e){}
         self._noSample=self._noSample||{};self._noSample[name]=true;
@@ -4566,7 +5275,7 @@ var Sfx={
     if(this._warm)return;this._warm=true;
     try{
       var list=[];for(var k in this.samples){list=list.concat(this.samples[k])}
-      for(var i=0;i<list.length;i++){try{var a=new Audio(list[i]);a.preload='auto';if(a.load)a.load()}catch(e){}}
+      for(var i=0;i<list.length;i++){try{var a=new Audio(window.bcAudioSource(list[i]));a.preload='auto';if(a.load)a.load()}catch(e){}}
     }catch(e){}
   },
   toggle:function(){
@@ -4716,7 +5425,7 @@ var Bgm={
     var t=this.tracks[key]||this.tracks.steel;
     this._track=key;
     if(this.audio){
-      try{this.audio.pause();this.audio.currentTime=0;this.audio.src=t.src;this.audio.load();this.audio.volume=Math.max(0,Math.min(1,this.volume/100))}catch(e){}
+      try{this.audio.pause();this.audio.currentTime=0;this.audio.src=window.bcAudioSource(t.src);this.audio.load();this.audio.volume=Math.max(0,Math.min(1,this.volume/100))}catch(e){}
     }
   },
   init:function(){
@@ -4724,7 +5433,7 @@ var Bgm={
     try{
       var key=this._track||this.battleTrackKey();
       var t=this.tracks[key]||this.tracks.steel;
-      var a=new Audio(t.src);a.loop=true;a.preload='auto';
+      var a=new Audio(window.bcAudioSource(t.src));a.loop=true;a.preload='auto';
       a.volume=Math.max(0,Math.min(1,this.volume/100));
       a.addEventListener('error',function(){},false);
       this.audio=a;this._track=key;
@@ -4785,7 +5494,7 @@ try{Bgm.loadPrefs()}catch(e){}
 /* ===== src/app/13-overlays.js · 弹窗/提示/结算/完整战报/回放等覆盖层 ===== */
 /* boxes */
 function waitBox(t,s){$('obox').innerHTML='<h2>'+t+'</h2><p>'+s+'</p>';$('overlay').classList.remove('hidden')}
-function hideOverlay(){$('overlay').classList.add('hidden')}
+function hideOverlay(){$('overlay').classList.add('hidden');var tb=$('overlay').querySelector('.box');if(tb)tb.classList.remove('terrain-box')}
 function banner(text){var b=$('banner');b.innerHTML='<span>'+text+'</span>';b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('on')},1000)}
 function winReasonText(w,reason){
   if(reason==='app_closed')return w==='you'?'对手关闭软件，视为投降':'你关闭软件，视为投降';
@@ -5006,8 +5715,17 @@ function beginLanJoin(){
     toast(text);
   });
 }
+function tryStartRandomMatchHost(){
+  if(Net.role!=='host'||!S.randomMatchActive||S.randomMatchOptionsSent)return;
+  if(!S.guestRandomMatchOptions)return;
+  S.randomMatchFinalOptions=terrainOptionsIntersect(S.randomMatchMyOptions,S.guestRandomMatchOptions);
+  S.randomMatchOptionsSent=true;
+  Net.send({type:'go',terrainOptions:S.randomMatchFinalOptions});
+  startRoster('host');
+}
 function beginMatch(){
   if(loginRequired('请先登录在线账号后再随机匹配'))return;
+  S.randomMatchMyOptions=BG.terrainNormalizeOptions(S.randomMatchMyOptions);
   S.cancelMatch=false;
   lobbyShow('','匹配中…',false);
   (function tryMatch(){
@@ -5018,10 +5736,11 @@ function beginMatch(){
       Net.room=j.room;Net.role=j.role;S.role=j.role;
       Net.since=0;Net.matchId=j.matchId||'';S.matchId=Net.matchId;
       S.size={c:j.cols||S.size.c,r:j.rows||S.size.r};
-      lobbyShow(j.room,'已匹配 · '+S.size.c+'×'+S.size.r,false);
+      S.randomMatchActive=true;S.randomMatchFinalOptions=null;S.guestRandomMatchOptions=null;S.randomMatchOptionsSent=false;
+      lobbyShow(j.room,'已匹配 · '+S.size.c+'×'+S.size.r+' · 交换地形选项…',false);
       $('lobbyGo').disabled=true;Net.loop();
-      if(j.role==='host'){setTimeout(function(){Net.send({type:'go'});startRoster('host')},900)}
-      else {Net.send({type:'hello'});Net.send({type:'name',name:S.user?S.user.name:''})}
+      Net.send({type:'randomOptions',options:BG.terrainNormalizeOptions(S.randomMatchMyOptions)});
+      if(j.role!=='host'){Net.send({type:'hello'});Net.send({type:'name',name:S.user?S.user.name:''})}
     }).catch(function(){S.cancelMatch=true;toast('匹配服务不可用');show('home')});
   })();
 }
@@ -5031,7 +5750,7 @@ $('lobbyCancel').onclick=function(){
   if(!Net.lan){try{fetch('/api/match/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({peer:Net.id}),keepalive:true}).catch(function(){})}catch(e){}}
   if(Net.room){try{fetch(Net.endpoint('/api/leave'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:Net.room,peer:Net.id}),keepalive:true}).catch(function(){})}catch(e){}}
   Net.endLan(180);
-  S.mode=null;S.role=null;S.guestHere=false;S.guestLayout=null;S.lobbyBase='';S.counterWait=false;
+  S.mode=null;S.role=null;S.guestHere=false;S.guestLayout=null;S.lobbyBase='';S.counterWait=false;S.hostTerrainOptions=null;S.randomMatchActive=false;S.randomMatchMyOptions=null;S.randomMatchFinalOptions=null;S.guestRandomMatchOptions=null;S.randomMatchOptionsSent=false;
   hideOverlay();
   show('home');renderUserBar();
 };
@@ -5060,7 +5779,7 @@ $('rGo').onclick=function(){
   saveCurrentMapLineup('player');
   if(S.mode==='ai')saveCurrentMapLineup('ai');
   flushMapLineupSave();
-  startPlacement();
+  if(S.randomMatchActive)beginRandomMatchPlacement();else openTerrainSetup();
 };
 $('rTabP').onclick=function(){S.rTarget='player';renderRoster();try{Sfx.play('toggle')}catch(e){}};
 $('rTabA').onclick=function(){S.rTarget='ai';renderRoster();try{Sfx.play('toggle')}catch(e){}};
@@ -5105,7 +5824,7 @@ $('pRand').onclick=randomPlace;
 $('pUndo').onclick=undoPlace;
 $('pPick').onclick=togglePlacePanel;
 $('pReset').onclick=function(){
-  S.game=new BG.Game(COLS,ROWS);
+  S.game=newPlacementGame();
   var rem={};Object.keys(S.counts).forEach(function(k){if(S.counts[k]>0)rem[k]=S.counts[k]});
   S.place={remaining:rem,order:[],selKey:null,rot:0,panel:false};S.placePreview=null;closePlacePanel();renderPlace();try{Sfx.play('reset')}catch(e){}
 };
@@ -5152,7 +5871,7 @@ pc.addEventListener('contextmenu',function(e){
   if(u){cancelPlaced(u.id);return}
   S.placePreview=null;renderPlace();
 });
-function bind(cv,fn){cv.addEventListener('pointerdown',function(e){e.preventDefault();var p=cellAt(cv,e);if(p){S.hover=p;fn(p)}});cv.addEventListener('pointermove',function(e){if(isMobile())return;S.hover=cellAt(cv,e);if(S.view)renderGame()});cv.addEventListener('pointerleave',function(){S.hover=null;if(S.view)renderGame()})}
+function bind(cv,fn){cv.addEventListener('pointerdown',function(e){e.preventDefault();var p=cellAt(cv,e);if(p){S.hover=p;S.hoverSide=cv.id==='ec'?'enemy':'own';fn(p)}});cv.addEventListener('pointermove',function(e){if(isMobile())return;S.hover=cellAt(cv,e);S.hoverSide=S.hover?(cv.id==='ec'?'enemy':'own'):null;if(S.view)renderGame()});cv.addEventListener('pointerleave',function(){S.hover=null;S.hoverSide=null;if(S.view)renderGame()})}
 bind($('oc'),function(p){
   var v=S.view;if(!v)return;
   if(S.tp){
@@ -5166,6 +5885,7 @@ bind($('oc'),function(p){
   if(S.repair){
     var ru=v.units.filter(function(z){return z.cells.some(function(c){return c.x===p[0]&&c.y===p[1]&&c.hit})})[0];
     if(!ru){toast('这里没有可修理的受损格');return}
+    if(repairBlockedUi(v,p[0],p[1])){toast('被战略轰炸的区域本回合无法修理，其他区域可正常修理');return}
     humanAct({type:'repair',unitId:ru.id,x:p[0],y:p[1]});S.repair=false;renderGame();return
   }
   if(S.jam){
@@ -5195,7 +5915,7 @@ bind($('ec'),function(p){
   if(S.jam){toast('干扰请点击我方棋盘选择 3×3 中心');return}
   if(!v.canAct){toast(v.turn!==v.you?'还没轮到你':'现在不能操作');return}
   var u=v.units.filter(function(z){return z.id===S.sel})[0];if(!u){toast('先选单位');return}
-  if(!unitReady(u,v)){toast('该单位不能行动');return}
+  if(!unitReady(u,v)){toast(terrainUiUnitIn(v,u,'wind')?'强风带内的飞机不可行动':'该单位不能行动');return}
   if(isMobile()){S.preview=(S.preview&&S.preview[0]===p[0]&&S.preview[1]===p[1])?null:p;renderGame();if(S.preview===null)doTarget(p[0],p[1])}
   else doTarget(p[0],p[1]);
 });
@@ -5229,7 +5949,7 @@ window.addEventListener('pagehide',function(){if(typeof Net!=='undefined'&&Net.f
 // 关闭软件仍由 pagehide / beforeunload 以及 Android 原生活动销毁等真正离开事件处理。
 window.addEventListener('resize',function(){if(!$('place').classList.contains('hidden'))renderPlace();if(!$('game').classList.contains('hidden'))renderGame()});
 
-/* ===== src/app/15-tutorial.js · 教学关卡：编队/布阵/26 步战斗流程与提示 ===== */
+/* ===== src/app/15-tutorial.js · 教学关卡：编队/布阵/规则卡补全/30 步战斗流程与提示 ===== */
 /* ================= 教学关卡 ================= */
 var Tut={active:false,step:0,steps:[],idx:{},ids:{},bQueue:[],afterB:null,returnTo:'home',done:false,phase:null,targets:[],transportCells:[],aStratCells:[]};
 var TUT_ROSTER_START={bomber:1,fighter:1,recon:1,awacs:1,strat:6,missile:1,decoy:1};
@@ -5273,6 +5993,7 @@ function tutGoto(i){
   if(st.kind==='info'){
     $('obox').innerHTML='<h2>'+st.title+'</h2>'+st.html+'<div class="row"><button id="tutQuit2">退出教学</button><button id="tutNext" class="primary">'+(st.btn||'继续')+'</button></div>';
     $('overlay').classList.remove('hidden');
+    if(st.wide){var tutBox=$('overlay').querySelector('.box');if(tutBox){tutBox.classList.add('terrain-box');tutBox.scrollTop=0}}
     $('tutQuit2').onclick=tutExit;
     $('tutNext').onclick=function(){hideOverlay();if(st.onNext)st.onNext();else tutGoto(i+1)};
     if(S.view)renderGame();
@@ -5337,6 +6058,7 @@ function tutShowComplete(){
   $('obox').innerHTML='<h2>教学完成</h2>'+
     '<div class="tut-legend">你已走完这场固定对局：完成侦察确认、反击、导弹拦截、修理、诱饵机动、战略轰炸机准备与范围攻击、运输机经济、预警机干扰/静默侦察/预警反击，并击毁对手全部攻击机获胜。教学不记录积分与战绩。</div>'+
     '<ul class="tut-list">'+
+    '<li><b>已补齐规则卡：</b>地图种子与各模式规则、六类地形与天气、森林、维修车、防空气球、自杀式攻击、战斗机立即确认。</li>'+
     '<li><b>已体验单位：</b>轰炸机（3 格直线）、战斗机（单格 + 7×7 反击）、侦察机（基础/高级侦察）、预警机（干扰 3×3、潜行基础侦察、7×7 预警反击）、战略轰炸机（加速 + 21 格范围）、防空导弹（9×9 拦截 + 1 格反击）、诱饵（移动 + 3 次命中）、运输机（K=3 / 被击毁恢复 2K）。</li>'+
     '<li><b>已体验操作：</b>编队调整（预算限制）、任选单位布阵、撤销/取消放置、选择单位、切换方向、攻击（无反馈、? 标记）、侦察确认、反击选目标、修理、诱饵移动、结束回合、运输机放置、预警机干扰与预警反击、查看完整战报。</li>'+
     '<li>想复习时随时可以再进教学；正常对局请从主页选择人机、自定义 PvE 或 PvP。</li>'+
@@ -5377,11 +6099,38 @@ function tutBuildSteps(){
       html:'<p>欢迎来到《空战指挥官》的教学关卡。你刚刚亲手完成了<b>编队</b>与<b>布阵</b>：8 个单位已按固定位置摆好，对手为固定阵容；接下来进入<b>固定对局战斗教学</b>，你执 A 方，按屏幕上方提示逐步操作即可。</p>'+
         '<div class="tut-legend">正常对局流程：登录 → 人机 / 随机匹配 / 创建 / 加入房间 → 选地图（人机还要选难度）→ 编队（至少 4 架、必带 1 轰炸机 + 1 侦察机，总价不超过预算）→ 布阵（任选单位放置，可撤销、右键取消）→ 对战。</div>'+
         '<ul class="tut-list">'+
-        '<li><b>你将体验全部 8 种单位：</b>轰炸机、战斗机、侦察机、预警机、战略轰炸机、防空导弹、诱饵、运输机。</li>'+
-        '<li><b>你将学会所有对战步骤：</b>选择单位、切换方向、攻击（无反馈）、基础/高级侦察、战斗机反击、战斗机攻击、防空导弹拦截与反击、修理、诱饵移动、战略轰炸机加速与 21 格攻击、结束回合、运输机（K=3 / 被击毁恢复 2K）、预警机干扰/静默侦察/预警反击、获胜结算与完整战报。</li>'+
+        '<li><b>先补全规则卡：</b>地图种子与地形开关、六类地形与天气、维修车、防空气球、自杀式攻击、战斗机确认等本次新增规则。</li>'+
+        '<li><b>实机演练 8 种单位：</b>轰炸机、战斗机、侦察机、预警机、战略轰炸机、防空导弹、诱饵、运输机。</li>'+
+        '<li><b>你将学会以下对战步骤：</b>选择单位、切换方向、攻击（无反馈）、基础/高级侦察、战斗机反击、战斗机攻击、防空导弹拦截与反击、修理、诱饵移动、战略轰炸机加速与 21 格攻击、结束回合、运输机（K=3 / 被击毁恢复 2K）、预警机干扰/静默侦察/预警反击、获胜结算与完整战报。</li>'+
         '<li>高亮格就是本步要点击的位置；点提示条右侧的「退出教学」可随时离开，不影响积分和战绩。</li>'+
         '</ul>',
-      onNext:function(){tutGoto(Tut.idx.bomber)}},
+      onNext:function(){tutGoto(Tut.idx.seedTerrainInfo)}},
+    {key:'seedTerrainInfo',kind:'info',wide:true,title:'补全规则① 地图种子与地形开关',
+      html:'<p>正式对局布阵前会先设置<b>地图种子</b>和<b>地形选项</b>；教学固定棋盘不生成地形，以便安心练习操作。</p>'+
+        '<ul class="tut-list">'+
+        '<li><b>人机对战：</b>只输入我方种子；敌方 AI 种子由系统随机生成且不能设置；地形选项跟随你，双方地图共用同一组开关。</li>'+
+        '<li><b>房间 PvP：</b>每位玩家只输入自己的种子；地形选项跟随房主，并同步给客机只读显示，双方地图使用房主的开关。</li>'+
+        '<li><b>随机匹配：</b>双方种子由系统随机生成；匹配前各自选择地形选项，匹配后只生效双方都勾选的重叠部分（交集）。</li>'+
+        '<li><b>自定义 PvE：</b>可分别设置我方与对手（AI）的种子和各自的地形选项。</li>'+
+        '<li>种子可输入任意文字；输入 <b>none</b> = 该方不生成任何地形。六个选项（城市、雷暴区、强风带、山地、海洋、森林）默认全开，可单独关闭。同一种子、地图尺寸和开关得到同一布局，双方都能看到双方种子和地形。</li>'+
+        '</ul><div class="tut-legend">棋盘地形只画每格彩色边框：城市灰、雷暴紫、强风青、山地赭、海洋蓝、森林绿（不填色、不写字）。</div>'},
+    {key:'weatherCityInfo',kind:'info',wide:true,title:'补全规则② 天气与城市',btn:'下一项：山地、海洋与森林',
+      html:'<ul class="tut-list">'+
+        '<li><b>雷暴区：</b>每回合按种子判定，35% 概率生成一个 3×3 区域，回合结束消失。攻击范围覆盖它则本次攻击 +1K；飞机任意一格在雷暴区内则主动行动 +1K，可叠加。免费反击/预警机反击不额外收费。</li>'+
+        '<li><b>强风带：</b>每回合按种子判定，15% 概率生成一条 1×6 横带或竖带，回合结束消失。攻击/侦察范围含风带格时整次拒绝；任意一格在风带内的飞机不可行动、不可被修理，也不进入反击候选。</li>'+
+        '<li><b>城市：</b>按种子分散生成 2×2 城块（小图2处、中图3处、大图5处），不可部署。攻击范围含城市格则误伤：攻击者下个自己的回合 K−1，同回合多次按次累计。</li>'+
+        '<li>雷暴区和强风带会避开城市、山地、海洋和森林。</li></ul>'},
+    {key:'landSeaForestInfo',kind:'info',wide:true,title:'补全规则③ 山地、海洋与森林',
+      html:'<ul class="tut-list">'+
+        '<li><b>山地：</b>按种子生成，小/中图最多1处、大图最多2处；每处所有格四向连通且不超过6×6。只能部署一格单位（维修车、防空导弹、防空气球、诱饵）；只有战斗机可以攻击山地格，轰炸机/战略轰炸机/运输机自杀攻击以及导弹反击的范围含山地时整次无效。</li>'+
+        '<li><b>海洋：</b>按种子在 0 到全图 2/3 面积之间随机生成一块四向连通水域（可为0格），每方最多一块；除维修车、诱饵外都可部署。攻击范围含海洋格有3%概率整次攻击无效（每整轮最多1次，不提示原因）；机体大部分在海上的单位（所有格都在海面或最多2格不在海面），每整轮有3%概率随机1个单位本回合无法行动（每整轮最多1个）。</li>'+
+        '<li><b>森林：</b>按种子生成1–3个四向连通的大块，总格数32–64（上限64格）。森林内的单位受损后，本轮和下一整轮不能靠侦察确认；对森林的攻击有1/3概率向四向相邻格扩散，每个相邻格独立1/3受到一次普通命中伤害；被攻击位置和扩散命中的森林在下一回合开始时消失。</li></ul>'},
+    {key:'unitsExtrasInfo',kind:'info',wide:true,title:'补全规则④ 维修车、防空气球与自杀式攻击',
+      html:'<ul class="tut-list">'+
+        '<li><b>维修车：</b>单格1/1，不算攻击机；存活时若目标任意一格在以它为中心的7×7内，修理只需1K（范围外2K）；可花2K移动到任意空格，可覆盖残骸、无路径限制，移动算本回合行动。</li>'+
+        '<li><b>防空气球：</b>单格1/1；只有被选为主动攻击的中心格时才会被击毁——范围溅射、反击和预警机反击不能击毁。被选为中心时立即消失，并随机伤攻击者一个未受损机翼格：轰炸机 −3、战斗机 −6、战略轰炸机 −2；触发先于防空导弹拦截。</li>'+
+        '<li><b>自杀式攻击：</b>运输机或战略轰炸机花2K发动7×7全范围攻击；战略轰炸机无需准备完毕。攻击后本机消失且不留残骸，并使敌方下个自己的回合 K−1（可叠加）；若这是己方最后的攻击机，则判负。</li>'+
+        '<li><b>战斗机确认：</b>当你的轰炸机或侦察机任一类全灭，战斗机攻击后会立即确认命中/未命中；两类都全灭时，战斗机攻击只花1K。</li></ul>'},
     {key:'bomber',kind:'act',title:'轰炸机攻击',unitKey:'bomber',tab:'enemy',ui:['gUnits','aDir'],
       hl:{enemy:tutLine(6,8,'H')},
       text:'① 在「选择单位」里选「轰炸机」；② 点「方向」把方向切到「横」；③ 点击敌方高亮三格的中心 (6,8) 攻击。消耗 1K；攻击不会告诉你是否命中，只会留下 ?。'+tutTapHint(),
@@ -5453,7 +6202,7 @@ function tutBuildSteps(){
       onSuccess:function(){tutGoto(Tut.idx.stratAttack)}},
     {key:'stratAttack',kind:'act',title:'战略轰炸机攻击（21 格）',unitKey:'strat',tab:'enemy',ui:['gUnits'],
       hl:{enemy:tutStrat(22,13)},
-      text:'① 选择「战略轰炸机」；② 点击敌方高亮区域中心 (22,13)。5×5 去角共 21 格范围攻击，消耗 2K；只确认命中/未命中，被炸区域不能修理。这次会命中一个诱饵 1 次（诱饵还不会死）。'+tutTapHint(),
+      text:'① 选择「战略轰炸机」；② 点击敌方高亮区域中心 (22,13)。5×5 去角共 21 格范围攻击，消耗 2K；只确认命中/未命中；被攻击区域在敌方下一回合内不能修理，其他区域可正常修理。这次会命中一个诱饵 1 次（诱饵还不会死）。'+tutTapHint(),
       onEnter:function(){S.dir='H'},
       match:function(a){return a.type==='attack'&&a.unitId===ids.aStrat&&a.x===22&&a.y===13},
       why:'请选择「战略轰炸机」，再点击敌方高亮区域中心 (22,13)',
@@ -6426,7 +7175,7 @@ window.BPSocial = {
 };
 
 /* ===== src/app/16-bootstrap.js · 窗口 __DBG 调试接口、初始化、?demo=game 演示入口 ===== */
-window.__DBG={S:S,Net:Net,sync:sync,show:show,renderRoster:renderRoster,renderSettings:renderSettings,applyTheme:applyTheme,THEMES:THEMES,DEFAULT_PREFS:DEFAULT_PREFS,I18N:window.I18N,gameOver:gameOver,sendTransport:sendTransport,FX:FX,Sfx:Sfx,Bgm:Bgm,doTarget:doTarget,preview:preview,renderGame:renderGame,AI_POINTS:AI_POINTS,Store:Store,startRoster:startRoster,startPlacement:startPlacement,resetLegalRoster:resetLegalRoster,autoFillRemaining:autoFillRemaining,reportText:reportText,copyReport:copyReport,fullLogEntries:fullLogEntries,humanAct:humanAct,finishCounter:finishCounter,pick:pick,placeAt:placeAt,selectPlane:selectPlane,cancelPlaced:cancelPlaced,placeInfo:function(){return {remaining:Object.assign({},S.place.remaining),order:S.place.order.slice(),placed:placeCount(),left:placeTotal(),board:S.game&&S.game.players&&S.game.players.A?S.game.players.A.board.units.length:0}},aiDelayMs:aiDelayMs,setAiDelay:function(ms){S.aiDelayOverride=(ms==null?null:ms)},tutStart:tutStart,tutExit:tutExit,tutGoto:tutGoto,tutStartPlacement:tutStartPlacement,tutStartCombat:tutStartCombat,Tut:Tut,tutState:function(){return {active:Tut.active,step:Tut.step,key:Tut.steps[Tut.step]&&Tut.steps[Tut.step].key,done:Tut.done,total:Tut.steps.length,phase:Tut.phase}},setTimers:function(r,p,t){ROSTER_MS=r;PLACE_MS=p;if(t)TURN_MS=t;timerOverride=true},device:function(){return {phone:IS_PHONE,mobile:isMobile(),roster:ROSTER_MS,place:PLACE_MS,turn:TURN_MS,aiWait:!!(S.prefs&&S.prefs.aiWait)}}};
+window.__DBG={S:S,Net:Net,sync:sync,show:show,renderRoster:renderRoster,renderSettings:renderSettings,applyTheme:applyTheme,THEMES:THEMES,DEFAULT_PREFS:DEFAULT_PREFS,I18N:window.I18N,gameOver:gameOver,sendTransport:sendTransport,FX:FX,Sfx:Sfx,Bgm:Bgm,doTarget:doTarget,preview:preview,renderGame:renderGame,AI_POINTS:AI_POINTS,Store:Store,startRoster:startRoster,startPlacement:startPlacement,resetLegalRoster:resetLegalRoster,autoFillRemaining:autoFillRemaining,reportText:reportText,copyReport:copyReport,fullLogEntries:fullLogEntries,humanAct:humanAct,finishCounter:finishCounter,pick:pick,placeAt:placeAt,selectPlane:selectPlane,cancelPlaced:cancelPlaced,placeInfo:function(){return {remaining:Object.assign({},S.place.remaining),order:S.place.order.slice(),placed:placeCount(),left:placeTotal(),board:S.game&&S.game.players&&S.game.players.A?S.game.players.A.board.units.length:0}},aiDelayMs:aiDelayMs,setAiDelay:function(ms){S.aiDelayOverride=(ms==null?null:ms)},tutStart:tutStart,tutExit:tutExit,tutGoto:tutGoto,tutStartPlacement:tutStartPlacement,tutStartCombat:tutStartCombat,Tut:Tut,tutState:function(){return {active:Tut.active,step:Tut.step,key:Tut.steps[Tut.step]&&Tut.steps[Tut.step].key,done:Tut.done,total:Tut.steps.length,phase:Tut.phase}},setTimers:function(r,p,t){ROSTER_MS=r;PLACE_MS=p;if(t)TURN_MS=t;timerOverride=true},device:function(){return {phone:IS_PHONE,mobile:isMobile(),roster:ROSTER_MS,place:PLACE_MS,turn:TURN_MS,aiWait:!!(S.prefs&&S.prefs.aiWait)}},openSetup:openSetup,openRandomMatchOptions:openRandomMatchOptions,beginMatch:beginMatch,onNet:onNet,tryStartRandomMatchHost:tryStartRandomMatchHost,beginRandomMatchPlacement:beginRandomMatchPlacement,terrainOptionsIntersect:terrainOptionsIntersect};
 window.__DBG.Social=window.BPSocial||null;
 S.level=S.level||'normal';
 applyDevice(IS_PHONE);
@@ -6435,7 +7184,7 @@ applyTheme('default');
 try{Sfx.setVolume(DEFAULT_PREFS.volume)}catch(e){}
 if(Store.online){fetch('/api/device').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.mobile)applyDevice(true)}).catch(function(){})}
 initLogin();
-(function(){var q=new URLSearchParams(location.search),d=q.get('demo');if(!d)return;S.user={name:'测试',uid:0,aiPoints:0,ai:{games:0,wins:0},pvp:{games:0,wins:0},prefs:{aiWait:false}};applyUserPrefs(S.user);S.mode='ai';S.aiScored=true;S.aiLevel='normal';if(d==='game'){startPlacement();randomPlace();S.game.autoPlace('B');S.game.start();S.view=S.game.viewFor('A');show('game');sync();maybeAI()}else startRoster('ai')})();
+(function(){var q=new URLSearchParams(location.search),d=q.get('demo');if(!d)return;S.user={name:'测试',uid:0,aiPoints:0,ai:{games:0,wins:0},pvp:{games:0,wins:0},prefs:{aiWait:false}};applyUserPrefs(S.user);S.mode='ai';S.aiScored=true;S.aiLevel='normal';S.terrainSetup={A:{seed:'demo-seed-A',options:BG.terrainDefaultOptions()},B:{seed:'demo-seed-B',options:BG.terrainDefaultOptions()}};if(d==='game'){startPlacement();randomPlace();S.game.autoPlace('B');S.game.start();S.view=S.game.viewFor('A');show('game');sync();maybeAI()}else startRoster('ai')})();
 })();
 </script>
 </body>

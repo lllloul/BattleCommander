@@ -4,8 +4,12 @@
     ATTACK: ATTACK, PRICES: PRICES, CAPS: CAPS, ROSTER: ROSTER, ROSTER_LIMITS: ROSTER_LIMITS, WING_FRAC: WING_FRAC, MAP_BUDGET: MAP_BUDGET, rosterStats: rosterStats, rosterLegal: rosterLegal, budgetCap: budgetCap, reconBasicSpan: reconBasicSpan,
     allBombersDead: allBombersDead, allReconDead: allReconDead, fighterIntelActive: fighterIntelActive, fighterAttackCost: fighterAttackCost,
     Board: Board, Game: Game, AI: AI, makeUnit: makeUnit, coreDamaged: coreDamaged, ck: ck, inB: inB, rotate: rotate, other: other,
-    repairTruckAlive: repairTruckAlive, repairTruckCover: repairTruckCover, repairCost: repairCost, wingCells: wingCells,
-    MAP_DEFAULT_ROSTERS: MAP_DEFAULT_ROSTERS, defaultRosterCounts: defaultRosterCounts };
+    repairTruckAlive: repairTruckAlive, repairTruckCover: repairTruckCover, repairCost: repairCost, repairBlockedAt: repairBlockedAt, wingCells: wingCells,
+    MAP_DEFAULT_ROSTERS: MAP_DEFAULT_ROSTERS, defaultRosterCounts: defaultRosterCounts,
+    TERRAIN: TERRAIN, terrainView: terrainView, terrainRollWeather: terrainRollWeather, terrainDefaultOptions: terrainDefaultOptions, terrainNormalizeOptions: terrainNormalizeOptions,
+    terrainBuildSide: terrainBuildSide, terrainSide: terrainSide, terrainHas: terrainHas, terrainActionCost: terrainActionCost, terrainTargetIn: terrainTargetIn, terrainUnitIn: terrainUnitIn,
+    terrainCityHit: terrainCityHit, terrainMountainHit: terrainMountainHit, terrainOceanHit: terrainOceanHit, terrainSeedValue: terrainSeedValue, terrainOceanAttackFails: terrainOceanAttackFails,
+    terrainBoundaryCount: terrainBoundaryCount, terrainFreeFighterAlive: terrainFreeFighterAlive, terrainRollOceanRest: terrainRollOceanRest };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else global.BG = API;
 })(typeof window !== 'undefined' ? window : globalThis);

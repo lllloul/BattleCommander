@@ -35,7 +35,7 @@ var THEMES=[
 ];
 var S={mode:null,role:null,game:null,view:null,level:'normal',size:{c:26,r:36},counts:Object.assign({},BG.CLASSIC),aiCounts:Object.assign({},BG.CLASSIC),rTarget:'player',aiScored:true,aiLevel:'normal',custom:false,customBudget:450,customLevel:'normal',setup:null,turnKey:'',turnDeadline:0,prefs:Object.assign({},DEFAULT_PREFS),aiDelayOverride:null,presence:{state:'idle',room:''},
   sel:null,dir:'H',scout:'basic',repair:false,suicide:false,counterNeed:0,counterPick:[],hover:null,preview:null,jam:false,awacsMode:null,awacsTarget:null,awacsModal:false,
-  place:{queue:[],idx:0,rot:0},placePreview:null,tab:'own',over:false,guestLayout:null,hostPlaced:false,zoom:1,guestHere:false,counterWait:false,cancelMatch:false,turnSeen:'',reviewTab:'board',move:false,user:null,userPw:'',oppName:'',reported:false,lobbyBase:'',tp:null,tpPrompted:false};
+  place:{queue:[],idx:0,rot:0},placePreview:null,tab:'own',over:false,guestLayout:null,hostPlaced:false,zoom:1,guestHere:false,counterWait:false,cancelMatch:false,turnSeen:'',reviewTab:'board',move:false,user:null,userPw:'',oppName:'',reported:false,lobbyBase:'',tp:null,tpPrompted:false,hostTerrainOptions:null,randomMatchActive:false,randomMatchMyOptions:null,randomMatchFinalOptions:null,guestRandomMatchOptions:null,randomMatchOptionsSent:false};
 var Net={id:'p'+Math.random().toString(36).slice(2,9),room:null,role:null,since:0,started:false,matchId:'',lan:false,base:'',lanInfo:null,lanHosting:false,lanFailures:0,loopGen:0};
 var IS_PHONE=(function(){try{
   var ua=navigator.userAgent||'';

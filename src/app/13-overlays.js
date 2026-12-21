@@ -1,7 +1,7 @@
 /* ===== src/app/13-overlays.js · 弹窗/提示/结算/完整战报/回放等覆盖层 ===== */
 /* boxes */
 function waitBox(t,s){$('obox').innerHTML='<h2>'+t+'</h2><p>'+s+'</p>';$('overlay').classList.remove('hidden')}
-function hideOverlay(){$('overlay').classList.add('hidden')}
+function hideOverlay(){$('overlay').classList.add('hidden');var tb=$('overlay').querySelector('.box');if(tb)tb.classList.remove('terrain-box')}
 function banner(text){var b=$('banner');b.innerHTML='<span>'+text+'</span>';b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('on')},1000)}
 function winReasonText(w,reason){
   if(reason==='app_closed')return w==='you'?'对手关闭软件，视为投降':'你关闭软件，视为投降';

@@ -118,7 +118,7 @@ var Sfx={
     var src=list[Math.floor(Math.random()*list.length)];
     var self=this;
     try{
-      var a=new Audio(src);a.preload='auto';
+      var a=new Audio(window.bcAudioSource(src));a.preload='auto';
       a.addEventListener('error',function(){
         try{self._playing=(self._playing||[]).filter(function(x){return x!==a})}catch(e){}
         self._noSample=self._noSample||{};self._noSample[name]=true;
@@ -149,7 +149,7 @@ var Sfx={
     if(this._warm)return;this._warm=true;
     try{
       var list=[];for(var k in this.samples){list=list.concat(this.samples[k])}
-      for(var i=0;i<list.length;i++){try{var a=new Audio(list[i]);a.preload='auto';if(a.load)a.load()}catch(e){}}
+      for(var i=0;i<list.length;i++){try{var a=new Audio(window.bcAudioSource(list[i]));a.preload='auto';if(a.load)a.load()}catch(e){}}
     }catch(e){}
   },
   toggle:function(){
@@ -299,7 +299,7 @@ var Bgm={
     var t=this.tracks[key]||this.tracks.steel;
     this._track=key;
     if(this.audio){
-      try{this.audio.pause();this.audio.currentTime=0;this.audio.src=t.src;this.audio.load();this.audio.volume=Math.max(0,Math.min(1,this.volume/100))}catch(e){}
+      try{this.audio.pause();this.audio.currentTime=0;this.audio.src=window.bcAudioSource(t.src);this.audio.load();this.audio.volume=Math.max(0,Math.min(1,this.volume/100))}catch(e){}
     }
   },
   init:function(){
@@ -307,7 +307,7 @@ var Bgm={
     try{
       var key=this._track||this.battleTrackKey();
       var t=this.tracks[key]||this.tracks.steel;
-      var a=new Audio(t.src);a.loop=true;a.preload='auto';
+      var a=new Audio(window.bcAudioSource(t.src));a.loop=true;a.preload='auto';
       a.volume=Math.max(0,Math.min(1,this.volume/100));
       a.addEventListener('error',function(){},false);
       this.audio=a;this._track=key;

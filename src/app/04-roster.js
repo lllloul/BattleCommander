@@ -160,6 +160,7 @@ function renderRoster(){
   }
 }
 function startRoster(mode){
+  S.hostTerrainOptions=null;
   S.mode=mode;S.rTarget='player';
   loadSavedMapLineupForCurrentMap(mode);
   if(mode==='ai'){

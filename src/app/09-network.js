@@ -62,11 +62,11 @@ Net.endLan=function(delayStop){
 };
 function lanErrorText(e){
   var code=String((e&&e.message)||e||'');
-  if(code==='not_found')return '未找到局域网房间：请确认房主已创建房间、双方在同一 Wi-Fi/局域网，或填写房主地址重试';
+  if(code==='not_found')return '未找到同浏览器局域网房间：请确认房主窗口已创建房间并保持打开，然后用另一个窗口输入相同 4 位房间号重试';
   if(code==='bad_address'||code==='bad_room')return '房主地址或房间号格式不正确：房间号为 4 位数字；IPv4 地址如 192.168.1.20:54321，IPv6 地址须带方括号并粘贴大厅的完整邀请地址';
   if(code==='remote_invite_required')return '远程直连需要房主大厅里复制的完整邀请地址（包含 /t/… 邀请口令），只填 IPv6 地址和端口不够';
   if(code==='room_full')return '该局域网房间已满（仅支持两名玩家）';
-  if(code==='room_not_found')return '找不到该房间：房主可能已经退出，请确认房间号';
+  if(code==='room_not_found')return '找不到该房间：请确认房主窗口仍然打开，房主可能已经退出或更换了房间号';
   if(code==='discovery_port_unavailable')return '局域网服务启动失败：发现端口被占用，请关闭其他房主窗口后重试';
   if(code==='local_network_permission_denied'||code==='permission_denied')return '需要允许“附近设备/本地网络”权限才能局域网联机；请在系统权限弹窗中点允许，或到系统设置→应用→空战指挥官→权限中开启后重试';
   if(code==='lan_unavailable')return '当前版本不支持局域网联机，请使用桌面客户端';
@@ -75,16 +75,18 @@ function lanErrorText(e){
 function onNet(m){
   if(!m||!m.type)return;
   if(Net.role==='host'){
-    if(m.type==='hello'){S.guestHere=true;Net.send({type:'size',cols:S.size.c,rows:S.size.r});Net.send({type:'name',name:S.user?S.user.name:'房主'});$('lobbyInfo').textContent='对手已加入';$('lobbyGo').disabled=false}
+    if(m.type==='hello'){S.guestHere=true;Net.send({type:'size',cols:S.size.c,rows:S.size.r});Net.send({type:'name',name:S.user?S.user.name:'房主'});$('lobbyInfo').textContent=S.randomMatchActive?'对手已加入 · 正在交换地形选项…':'对手已加入';$('lobbyGo').disabled=false;if(S.randomMatchActive)$('lobbyGo').disabled=true}
     else if(m.type==='name'){setOpp(m.name)}
-    else if(m.type==='layout'){S.guestLayout=m.units;startHostGame()}
+    else if(m.type==='randomOptions'){S.guestRandomMatchOptions=BG.terrainNormalizeOptions(m.options);tryStartRandomMatchHost()}
+    else if(m.type==='layout'){S.guestLayout=m.units;S.guestTerrain={seed:m.terrainSeed,options:m.terrainOptions};startHostGame()}
     else if(m.type==='action'){var r=S.game.act('B',m.action);if(!r.ok)Net.send({type:'error',text:r.error});sync()}
     else if(m.type==='surrender'){if(S.game&&!S.game.winner){S.game.surrender('B',m.reason||'surrender');sync()}}
     else if(m.type==='counter'){var r2=S.game.act('B',{type:'counter',targets:m.targets});if(!r2.ok)Net.send({type:'error',text:r2.error});S.counterWait=false;sync();S.counterWait=false;renderGame()}
   }else{
     if(m.type==='size'){S.size={c:m.cols,r:m.rows};$('lobbyInfo').textContent='地图 '+S.size.c+'×'+S.size.r+' · 等待房主'}
     else if(m.type==='name'){setOpp(m.name)}
-    else if(m.type==='go'){startRoster('guest')}
+    else if(m.type==='go'){if(m.terrainOptions)S.randomMatchFinalOptions=BG.terrainNormalizeOptions(m.terrainOptions);startRoster('guest')}
+    else if(m.type==='terrainOptions'){S.hostTerrainOptions=BG.terrainNormalizeOptions(m.options);terrainSyncHostOptionsUI()}
     else if(m.type==='view'){S.view=m.view;S.counterWait=false;S.counterNeed=0;S.counterPick=[];S.awacsModal=false;S.awacsTarget=null;S.tp=null;S.tpPrompted=false;hideOverlay();show('game');renderGame()}
     else if(m.type==='error'){toast(m.text);S.tpPrompted=false;S.awacsModal=false;S.awacsTarget=null;if(S.view)renderGame()}
     else if(m.type==='surrender'){
