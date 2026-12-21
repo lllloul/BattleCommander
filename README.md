@@ -10,7 +10,7 @@
 | --- | --- | ---: | --- |
 | Windows 直接玩 | [Windows x64 文件夹版 ZIP](https://github.com/lllloul/BattleCommander/releases/download/v3.34.4/BattleCommander-3.34.4-Windows-x64.zip) | 约 170 MB | 解压后双击文件夹内唯一的 `空战指挥官.exe` |
 | Android 直接玩 | [Android 离线 APK](https://github.com/lllloul/BattleCommander/releases/download/v3.34.4/BattleCommander-3.34.4-Android-offline.apk) | 约 10.8 MB | 公开离线 / LAN 版；Android 8.0+ |
-| 浏览器离线玩 | [Web 单文件 HTML](https://github.com/lllloul/BattleCommander/releases/download/v3.34.4/BattleCommander-3.34.4-Web-standalone.html) | 约 470 KB | 下载后用浏览器打开，无需安装 |
+| 浏览器离线玩 | [Web 单文件 HTML](https://github.com/lllloul/BattleCommander/releases/download/v3.34.4/BattleCommander-3.34.4-Web-standalone.html) | 约 530 KB | 下载后用浏览器打开，无需安装 |
 | 查看本版更新 | [地形与天气更新说明 PDF](https://github.com/lllloul/BattleCommander/releases/download/v3.34.4/BattleCommander-3.34.4-Terrain-Weather-Update.pdf) | 约 0.9 MB | 7 页：六类地形、天气、森林、教学与验证 |
 | 查看 / 修改源码 | [Source code (zip)](https://github.com/lllloul/BattleCommander/archive/refs/tags/v3.34.4.zip) | — | 或在仓库 Code → Download ZIP |
 
