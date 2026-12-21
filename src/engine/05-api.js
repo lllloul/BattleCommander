@@ -6,7 +6,7 @@
     Board: Board, Game: Game, AI: AI, makeUnit: makeUnit, coreDamaged: coreDamaged, ck: ck, inB: inB, rotate: rotate, other: other,
     repairTruckAlive: repairTruckAlive, repairTruckCover: repairTruckCover, repairCost: repairCost, repairBlockedAt: repairBlockedAt, wingCells: wingCells,
     MAP_DEFAULT_ROSTERS: MAP_DEFAULT_ROSTERS, defaultRosterCounts: defaultRosterCounts,
-    TERRAIN: TERRAIN, terrainView: terrainView, terrainRollWeather: terrainRollWeather, terrainDefaultOptions: terrainDefaultOptions, terrainNormalizeOptions: terrainNormalizeOptions,
+    TERRAIN: TERRAIN, terrainView: terrainView, terrainRollWeather: terrainRollWeather, terrainDefaultOptions: terrainDefaultOptions, terrainNormalizeOptions: terrainNormalizeOptions, terrainForestMaxCells: terrainForestMaxCells,
     terrainBuildSide: terrainBuildSide, terrainSide: terrainSide, terrainHas: terrainHas, terrainActionCost: terrainActionCost, terrainTargetIn: terrainTargetIn, terrainUnitIn: terrainUnitIn,
     terrainCityHit: terrainCityHit, terrainMountainHit: terrainMountainHit, terrainOceanHit: terrainOceanHit, terrainSeedValue: terrainSeedValue, terrainOceanAttackFails: terrainOceanAttackFails,
     terrainBoundaryCount: terrainBoundaryCount, terrainFreeFighterAlive: terrainFreeFighterAlive, terrainRollOceanRest: terrainRollOceanRest };

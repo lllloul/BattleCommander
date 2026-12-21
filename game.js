@@ -224,6 +224,10 @@
     oceanMaxAreaRatio:2/3, forestMaxCells:64, forestSpreadChance:1/3, forestSpreadNeighborChance:1/3,
     oceanAttackFailChance:0.03, oceanUnitRestChance:0.03
   };
+  // 森林总格数上限与地图面积成正比（26×36 基准 = 64）：39×54 = 144，52×72 = 256。
+  function terrainForestMaxCells(cols,rows){
+    return Math.max(4,Math.round(TERRAIN.forestMaxCells*cols*rows/(26*36)));
+  }
   function terrainHashString(str){
     var h=2166136261>>>0; str=String(str);
     for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
@@ -372,7 +376,8 @@
   }
   function terrainGenerateForest(cols,rows,seed,occupied){
     var rng=terrainRng(terrainHashString(seed+'|forest'));
-    var wantBlocks=1+Math.floor(rng()*3), total=Math.min(TERRAIN.forestMaxCells,32+Math.floor(rng()*33));
+    var forestMax=terrainForestMaxCells(cols,rows);
+    var wantBlocks=1+Math.floor(rng()*3), total=Math.min(forestMax,32+Math.floor(rng()*Math.max(1,forestMax-31)));
     var free=cols*rows;for(var z in occupied)free--;
     if(total>free)total=free;
     if(total<1)return {groups:[],list:[]};
@@ -1697,7 +1702,7 @@
     Board: Board, Game: Game, AI: AI, makeUnit: makeUnit, coreDamaged: coreDamaged, ck: ck, inB: inB, rotate: rotate, other: other,
     repairTruckAlive: repairTruckAlive, repairTruckCover: repairTruckCover, repairCost: repairCost, repairBlockedAt: repairBlockedAt, wingCells: wingCells,
     MAP_DEFAULT_ROSTERS: MAP_DEFAULT_ROSTERS, defaultRosterCounts: defaultRosterCounts,
-    TERRAIN: TERRAIN, terrainView: terrainView, terrainRollWeather: terrainRollWeather, terrainDefaultOptions: terrainDefaultOptions, terrainNormalizeOptions: terrainNormalizeOptions,
+    TERRAIN: TERRAIN, terrainView: terrainView, terrainRollWeather: terrainRollWeather, terrainDefaultOptions: terrainDefaultOptions, terrainNormalizeOptions: terrainNormalizeOptions, terrainForestMaxCells: terrainForestMaxCells,
     terrainBuildSide: terrainBuildSide, terrainSide: terrainSide, terrainHas: terrainHas, terrainActionCost: terrainActionCost, terrainTargetIn: terrainTargetIn, terrainUnitIn: terrainUnitIn,
     terrainCityHit: terrainCityHit, terrainMountainHit: terrainMountainHit, terrainOceanHit: terrainOceanHit, terrainSeedValue: terrainSeedValue, terrainOceanAttackFails: terrainOceanAttackFails,
     terrainBoundaryCount: terrainBoundaryCount, terrainFreeFighterAlive: terrainFreeFighterAlive, terrainRollOceanRest: terrainRollOceanRest };
