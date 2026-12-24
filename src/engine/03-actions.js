@@ -34,6 +34,7 @@
     if (P.acted.has(u.id)) return this.err('该单位本回合已行动过');
     if (u.noActRound === this.round) return this.err('该单位本回合不可行动');
     if (terrainUnitIn(this, 'wind', u, pid)) return this.err('强风带内的飞机不可行动');
+    if (terrainBoardColdwaveFrozen(P.board, u)) return this.err('寒潮内的一格单位无法行动');
     if (a.type === 'speedup') {
       if (u.key !== 'strat') return this.err('只有战略轰炸机可以加速');
       if (u.prep <= 0) return this.err('已经准备完毕');
@@ -249,6 +250,8 @@
     var P = this.players[pid], F = this.players[other(pid)];
     var b = F.board.unitAt(cx, cy);
     if (!b || !b.alive || b.key !== 'balloon') return false;
+    // 寒潮：被冻住的防空气球无法发挥作用，不触发击破与机翼反击，并按普通单格单位结算命中。
+    if (terrainBoardColdwaveFrozen(F.board, b)) return false;
     F.board.remove(b, false);
     this.addLog('你的 防空气球 被击破，并对攻击单位的机翼造成伤害', 'destroy', other(pid));
     var frac = WING_FRAC[unit.key];
@@ -302,7 +305,7 @@
 
     // 1. 防空导弹
     var missiles = F.board.units.filter(function (m) {
-      return m.alive && m.key === 'missile' && cells.some(function (c) { return Math.abs(c[0] - m.ax) <= 4 && Math.abs(c[1] - m.ay) <= 4; });
+      return m.alive && m.key === 'missile' && !terrainBoardColdwaveFrozen(F.board, m) && cells.some(function (c) { return Math.abs(c[0] - m.ax) <= 4 && Math.abs(c[1] - m.ay) <= 4; });
     });
     if (missiles.length) {
       missile = missiles[Math.floor(Math.random() * missiles.length)];
@@ -638,7 +641,7 @@
     var units = P.board.units.map(function (u) {
       return {
         id: u.id, key: u.key, name: u.name, hp: u.hp, cooldown: u.cooldown, prep: u.prep,
-        acted: P.acted.has(u.id), coreDamaged: coreDamaged(u), ax: u.ax, ay: u.ay, repairK: repairCost(P, u),
+        acted: P.acted.has(u.id), coreDamaged: coreDamaged(u), ax: u.ax, ay: u.ay, repairK: repairCost(P, u), coldDisabled: terrainBoardColdwaveFrozen(P.board, u),
         noAct: u.noActRound === self.round, awacsCd: u.key === 'awacs' ? Math.max(0, Math.max(u.awacsCdUntil || 0, P.awacsCounterCdUntil || 0) - self.round + 1) : 0,
         cells: u.cells.map(function (c) { return { x: c.x, y: c.y, hit: c.hit, dmg: c.dmg, core: c.core, center: c.center }; })
       };

@@ -4,25 +4,39 @@ function placeTotal(){var n=0;Object.keys(S.place.remaining).forEach(function(k)
 function placeCount(){return S.place.order.length}
 function placeUnitAt(id){var us=S.game.players.A.board.units;for(var i=0;i<us.length;i++)if(us[i].id===id)return us[i];return null}
 function placedUnitAt(x,y){var us=S.game.players.A.board.units;for(var i=0;i<us.length;i++){var u=us[i];if(u.cells.some(function(c){return c.x===x&&c.y===y}))return u}return null}
-var TERRAIN_OPTION_LABELS={city:'城市',thunder:'雷暴区',wind:'强风带',mountain:'山地',ocean:'海洋',forest:'森林'};
+var TERRAIN_STATIC_KEYS=['city','mountain','ocean','forest'];
+var WEATHER_OPTION_KEYS=['thunder','wind','coldwave'];
+var TERRAIN_OPTION_KEYS=TERRAIN_STATIC_KEYS.concat(WEATHER_OPTION_KEYS);
+var TERRAIN_OPTION_LABELS={city:'城市',mountain:'山地',ocean:'海洋',forest:'森林',thunder:'雷暴区',wind:'强风带',coldwave:'寒潮'};
 function terrainRandomSeedString(){return String(Math.floor(100000000+Math.random()*900000000));}
 function terrainRandomDistinctPair(){var a=terrainRandomSeedString(),b=terrainRandomSeedString();while(b===a)b=terrainRandomSeedString();return [a,b];}
 function terrainOptionBoxes(prefix,checked,opts,disabled){
   var h='';
-  ['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){
-    var on=opts?!!opts[k]:!!checked;
-    h+='<label style="display:flex;align-items:center;gap:5px;font-size:13px"><input type="checkbox" id="'+prefix+k+'"'+(on?' checked':'')+(disabled?' disabled':'')+'>'+TERRAIN_OPTION_LABELS[k]+'</label>';
-  });
+  function head(title,note){return '<div class="terrain-opt-head" style="grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--gold);margin-top:2px">'+title+' <span style="font-weight:400;color:var(--muted);letter-spacing:0">'+note+'</span></div>'}
+  function boxes(keys,group){
+    var s='';
+    keys.forEach(function(k){
+      var on=opts?!!opts[k]:!!checked;
+      s+='<label style="display:flex;align-items:center;gap:5px;font-size:13px"><input type="checkbox" id="'+prefix+k+'" data-option-group="'+group+'"'+(on?' checked':'')+(disabled?' disabled':'')+'>'+TERRAIN_OPTION_LABELS[k]+'</label>';
+    });
+    return s;
+  }
+  h+=head('地形','城市 / 山地 / 海洋 / 森林 · 按种子整局生成');
+  h+=boxes(TERRAIN_STATIC_KEYS,'terrain');
+  h+=head('天气','雷暴区 / 强风带 / 寒潮 · 每方每回合最多出现两种');
+  h+=boxes(WEATHER_OPTION_KEYS,'weather');
   return h;
 }
 function terrainOptionsSummary(o){
-  var names=[];['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){if(o&&o[k])names.push(TERRAIN_OPTION_LABELS[k])});
-  return names.length?names.join('、'):'无（全部关闭）';
+  function names(keys){var a=[];keys.forEach(function(k){if(o&&o[k])a.push(TERRAIN_OPTION_LABELS[k])});return a.join('、');}
+  var t=names(TERRAIN_STATIC_KEYS),w=names(WEATHER_OPTION_KEYS),out=[];
+  if(t)out.push('地形：'+t);if(w)out.push('天气：'+w);
+  return out.length?out.join('；'):'无（全部关闭）';
 }
 function terrainSyncHostOptionsUI(){
   var note=$('tsHostOptNote');if(!note||!S.hostTerrainOptions)return;
-  ['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){var e=$('tsMyOpt'+k);if(e)e.checked=!!S.hostTerrainOptions[k]});
-  note.textContent='已同步房主的地形选项（只读）：'+terrainOptionsSummary(S.hostTerrainOptions);
+  TERRAIN_OPTION_KEYS.forEach(function(k){var e=$('tsMyOpt'+k);if(e)e.checked=!!S.hostTerrainOptions[k]});
+  note.textContent='已同步房主的地形与天气选项（只读）：'+terrainOptionsSummary(S.hostTerrainOptions);
 }
 function terrainSeedField(prefix,title,val,note){
   return '<div style="flex:1;min-width:205px;border:1px solid #2c3548;border-radius:8px;padding:10px;text-align:left">'+
@@ -34,27 +48,27 @@ function openTerrainSetup(){
   if(S.mode==='tutorial'){startPlacement();return;}
   stopRosterTimer();hideOverlay();
   var isHost=S.mode==='host',isGuest=S.mode==='guest',isAI=S.mode==='ai',isCustomAI=isAI&&!!S.custom,pvp=isHost||isGuest;
-  var pair=terrainRandomDistinctPair(),aiSeed=terrainRandomSeedString(),html='<h2>地图种子与地形</h2>';
+  var pair=terrainRandomDistinctPair(),aiSeed=terrainRandomSeedString(),html='<h2>地图种子、地形与天气</h2>';
   if(isHost){
-    html+='<p style="text-align:left;line-height:1.6">房间对战：每位玩家只输入自己的地图种子；<b>地形选项跟随房主</b>。你的种子和这里选择的地形开关会同步给客机。输入 <b>none</b> = 你的地图不生成任何地形。</p>';
-    html+='<div style="display:flex;flex-wrap:wrap;gap:10px">'+terrainSeedField('tsMy','你的地图种子',pair[0],'默认随机；也可以输入任意文字；输入 none 关闭本地图全部地形')+'</div>';
-    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px;margin-top:10px;text-align:left"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">本局地形选项（跟随房主，双方生效）</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsMyOpt',true)+'</div></div>';
+    html+='<p style="text-align:left;line-height:1.6">房间对战：每位玩家只输入自己的地图种子；<b>地形与天气选项跟随房主</b>。你的种子和这里选择的地形与天气开关会同步给客机。输入 <b>none</b> = 你的地图不生成任何地形与天气。</p>';
+    html+='<div style="display:flex;flex-wrap:wrap;gap:10px">'+terrainSeedField('tsMy','你的地图种子',pair[0],'默认随机；也可以输入任意文字；输入 none 关闭本地图全部地形与天气')+'</div>';
+    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px;margin-top:10px;text-align:left"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">本局地形与天气选项（跟随房主，双方生效）</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsMyOpt',true)+'</div></div>';
   }else if(isGuest){
-    html+='<p style="text-align:left;line-height:1.6">房间对战：你只输入自己的地图种子；<b>地形选项跟随房主</b>，下方开关会从房主同步且只读，双方地图使用同一组开关。输入 <b>none</b> = 你的地图不生成任何地形。</p>';
-    html+='<div style="display:flex;flex-wrap:wrap;gap:10px">'+terrainSeedField('tsMy','你的地图种子',pair[0],'默认随机；也可以输入任意文字；输入 none 关闭本地图全部地形')+'</div>';
-    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px;margin-top:10px;text-align:left"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">地形选项（跟随房主 · 只读）</div><div id="tsHostOptNote" style="font-size:11px;color:var(--muted);margin-bottom:5px">'+(S.hostTerrainOptions?('已同步房主的地形选项（只读）：'+terrainOptionsSummary(S.hostTerrainOptions)):'等待房主选择地形选项…（暂时显示默认全开）')+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsMyOpt',true,S.hostTerrainOptions||BG.terrainDefaultOptions(),true)+'</div></div>';
+    html+='<p style="text-align:left;line-height:1.6">房间对战：你只输入自己的地图种子；<b>地形与天气选项跟随房主</b>，下方开关会从房主同步且只读，双方地图使用同一组开关。输入 <b>none</b> = 你的地图不生成任何地形与天气。</p>';
+    html+='<div style="display:flex;flex-wrap:wrap;gap:10px">'+terrainSeedField('tsMy','你的地图种子',pair[0],'默认随机；也可以输入任意文字；输入 none 关闭本地图全部地形与天气')+'</div>';
+    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px;margin-top:10px;text-align:left"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">地形与天气选项（跟随房主 · 只读）</div><div id="tsHostOptNote" style="font-size:11px;color:var(--muted);margin-bottom:5px">'+(S.hostTerrainOptions?('已同步房主的地形与天气选项（只读）：'+terrainOptionsSummary(S.hostTerrainOptions)):'等待房主选择地形与天气选项…（暂时显示默认全开）')+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsMyOpt',true,S.hostTerrainOptions||BG.terrainDefaultOptions(),true)+'</div></div>';
   }else if(isCustomAI){
-    html+='<p style="text-align:left;line-height:1.6"><b>自定义 PvE</b>：你可以分别设置我方与对手（AI）的种子和地形选项；两方地图各按自己的种子和开关生成地形。输入 <b>none</b> = 该方不生成任何地形。</p>';
-    html+='<div style="display:flex;flex-wrap:wrap;gap:10px">'+terrainSeedField('tsA','我方地图种子',pair[0],'默认随机；也可以输入任意文字；none = 无地形')+terrainSeedField('tsB','对手（AI）地图种子',pair[1],'默认随机；也可以输入任意文字；none = 无地形')+'</div>';
+    html+='<p style="text-align:left;line-height:1.6"><b>自定义 PvE</b>：你可以分别设置我方与对手（AI）的种子和地形与天气选项；两方地图各按自己的种子和开关生成地形。输入 <b>none</b> = 该方不生成任何地形与天气。</p>';
+    html+='<div style="display:flex;flex-wrap:wrap;gap:10px">'+terrainSeedField('tsA','我方地图种子',pair[0],'默认随机；也可以输入任意文字；none = 无地形与天气')+terrainSeedField('tsB','对手（AI）地图种子',pair[1],'默认随机；也可以输入任意文字；none = 无地形与天气')+'</div>';
     html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;text-align:left">';
-    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">我方地图地形选项</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsOpt',true)+'</div></div>';
-    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">对手（AI）地图地形选项</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsAIOpt',true)+'</div></div>';
+    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">我方地图地形与天气选项</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsOpt',true)+'</div></div>';
+    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">对手（AI）地图地形与天气选项</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsAIOpt',true)+'</div></div>';
     html+='</div>';
   }else if(isAI){
-    html+='<p style="text-align:left;line-height:1.6">人机对战：只输入你的种子；<b>敌方 AI 的种子由系统随机生成，无法设置</b>。地形选项跟随你，双方地图使用同一组开关。输入 <b>none</b> = 你的地图不生成任何地形。</p>';
-    html+='<div style="display:flex;flex-wrap:wrap;gap:10px">'+terrainSeedField('tsA','我方地图种子',pair[0],'默认随机；也可以输入任意文字；none = 无地形')+'</div>';
+    html+='<p style="text-align:left;line-height:1.6">人机对战：只输入你的种子；<b>敌方 AI 的种子由系统随机生成，无法设置</b>。地形与天气选项跟随你，双方地图使用同一组开关。输入 <b>none</b> = 你的地图不生成任何地形与天气。</p>';
+    html+='<div style="display:flex;flex-wrap:wrap;gap:10px">'+terrainSeedField('tsA','我方地图种子',pair[0],'默认随机；也可以输入任意文字；none = 无地形与天气')+'</div>';
     html+='<div id="tsAISeedNote" style="font-size:12px;color:var(--muted);margin-top:6px">敌方（AI）种子：系统随机 '+aiSeed+'（不可设置）</div>';
-    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px;margin-top:10px;text-align:left"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">地形生成选项（跟随你，双方生效）</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsOpt',true)+'</div></div>';
+    html+='<div style="border:1px solid #2c3548;border-radius:8px;padding:10px;margin-top:10px;text-align:left"><div style="color:var(--gold);font-weight:700;margin-bottom:5px">地形与天气生成选项（跟随你，双方生效）</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsOpt',true)+'</div></div>';
   }else{return;}
   html+='<div class="row" style="justify-content:center;gap:8px"><button id="tsCancel">返回</button><button id="tsRandom">随机种子</button><button id="tsConfirm" class="primary">生成地图</button></div>';
   $('obox').innerHTML=html;
@@ -69,33 +83,33 @@ function openTerrainSetup(){
   };
   $('tsConfirm').onclick=function(){
     var a=pvp?$('tsMySeed').value.trim():$('tsASeed').value.trim();
-    if(!a){toast('请输入种子；不生成地形请输入 none');return;}
+    if(!a){toast('请输入种子；不生成地形与天气请输入 none');return;}
     if(isGuest){
-      if(!S.hostTerrainOptions){toast('等待房主选择地形选项…');return;}
+      if(!S.hostTerrainOptions){toast('等待房主选择地形与天气选项…');return;}
       var hostOpts=BG.terrainNormalizeOptions(S.hostTerrainOptions);
       S.terrainSetup={A:null,B:{seed:a,options:hostOpts}};
     }else if(isHost){
-      var oa={};['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){oa[k]=$('tsMyOpt'+k).checked});
+      var oa={};TERRAIN_OPTION_KEYS.forEach(function(k){oa[k]=$('tsMyOpt'+k).checked});
       S.hostTerrainOptions=oa;S.terrainSetup={A:{seed:a,options:oa},B:null};
       try{Net.send({type:'terrainOptions',options:oa})}catch(e){}
     }else if(isCustomAI){
-      var b=$('tsBSeed').value.trim();if(!b){toast('请输入种子；不生成地形请输入 none');return;}
-      var oa={},ob={};['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){oa[k]=$('tsOpt'+k).checked;ob[k]=$('tsAIOpt'+k).checked});
+      var b=$('tsBSeed').value.trim();if(!b){toast('请输入种子；不生成地形与天气请输入 none');return;}
+      var oa={},ob={};TERRAIN_OPTION_KEYS.forEach(function(k){oa[k]=$('tsOpt'+k).checked;ob[k]=$('tsAIOpt'+k).checked});
       S.terrainSetup={A:{seed:a,options:oa},B:{seed:b,options:ob}};
     }else if(isAI){
-      var oi={};['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){oi[k]=$('tsOpt'+k).checked});
+      var oi={};TERRAIN_OPTION_KEYS.forEach(function(k){oi[k]=$('tsOpt'+k).checked});
       S.terrainSetup={A:{seed:a,options:oi},B:{seed:aiSeed,options:oi}};
     }else return;
     hideOverlay();startPlacement();
   };
 }
 function terrainOptionsIntersect(a,b){
-  var out={};['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){out[k]=!!(a&&a[k]&&b&&b[k])});return out;
+  var out={};TERRAIN_OPTION_KEYS.forEach(function(k){out[k]=!!(a&&a[k]&&b&&b[k])});return out;
 }
 function openRandomMatchOptions(){
   hideOverlay();
   var cur=BG.terrainNormalizeOptions(S.randomMatchMyOptions||null);
-  var html='<h2>随机匹配 · 地形选项</h2><p style="text-align:left;line-height:1.6">请选择你希望出现的地形。匹配成功后，<b>只生效双方都勾选的共同选项（交集）</b>；双方种子由系统随机生成，不能手动设置。地图仍由匹配系统匹配同一张地图。</p>'+
+  var html='<h2>随机匹配 · 地形与天气选项</h2><p style="text-align:left;line-height:1.6">请选择你希望出现的地形与天气。匹配成功后，<b>只生效双方都勾选的共同选项（交集）</b>；双方种子由系统随机生成，不能手动设置。地图仍由匹配系统匹配同一张地图。</p>'+
     '<div style="border:1px solid #2c3548;border-radius:8px;padding:10px;text-align:left"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">'+terrainOptionBoxes('tsRM',true,cur)+'</div></div>'+
     '<div class="row" style="justify-content:center;gap:8px"><button id="tsRMBack">返回</button><button id="tsRMGo" class="primary">进入匹配</button></div>';
   $('obox').innerHTML=html;
@@ -103,16 +117,16 @@ function openRandomMatchOptions(){
   $('overlay').classList.remove('hidden');
   $('tsRMBack').onclick=function(){hideOverlay();renderSetup('randomMap');};
   $('tsRMGo').onclick=function(){
-    var o={};['city','thunder','wind','mountain','ocean','forest'].forEach(function(k){o[k]=$('tsRM'+k).checked});
+    var o={};TERRAIN_OPTION_KEYS.forEach(function(k){o[k]=$('tsRM'+k).checked});
     S.randomMatchMyOptions=o;hideOverlay();beginMatch();
   };
 }
 function beginRandomMatchPlacement(){
-  if(!S.randomMatchFinalOptions){toast('正在等待双方地形选项…');return;}
+  if(!S.randomMatchFinalOptions){toast('正在等待双方地形与天气选项…');return;}
   var opts=BG.terrainNormalizeOptions(S.randomMatchFinalOptions),ss=terrainRandomDistinctPair();
   S.terrainSetup={A:{seed:ss[0],options:opts},B:{seed:ss[1],options:opts}};
   S.randomMatchActive=false;
-  toast('随机匹配：种子已随机生成；生效地形：'+terrainOptionsSummary(opts));
+  toast('随机匹配：种子已随机生成；生效地形与天气：'+terrainOptionsSummary(opts));
   startPlacement();
 }
 function newPlacementGame(){

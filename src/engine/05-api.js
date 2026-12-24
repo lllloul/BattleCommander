@@ -6,8 +6,9 @@
     Board: Board, Game: Game, AI: AI, makeUnit: makeUnit, coreDamaged: coreDamaged, ck: ck, inB: inB, rotate: rotate, other: other,
     repairTruckAlive: repairTruckAlive, repairTruckCover: repairTruckCover, repairCost: repairCost, repairBlockedAt: repairBlockedAt, wingCells: wingCells,
     MAP_DEFAULT_ROSTERS: MAP_DEFAULT_ROSTERS, defaultRosterCounts: defaultRosterCounts,
-    TERRAIN: TERRAIN, terrainView: terrainView, terrainRollWeather: terrainRollWeather, terrainDefaultOptions: terrainDefaultOptions, terrainNormalizeOptions: terrainNormalizeOptions, terrainForestMaxCells: terrainForestMaxCells,
+    TERRAIN: TERRAIN, TERRAIN_KINDS: TERRAIN_KINDS, WEATHER_KINDS: WEATHER_KINDS, TERRAIN_OPTION_KINDS: TERRAIN_OPTION_KINDS, terrainView: terrainView, terrainRollWeather: terrainRollWeather, terrainDefaultOptions: terrainDefaultOptions, terrainNormalizeOptions: terrainNormalizeOptions, terrainForestMaxCells: terrainForestMaxCells,
     terrainBuildSide: terrainBuildSide, terrainSide: terrainSide, terrainHas: terrainHas, terrainActionCost: terrainActionCost, terrainTargetIn: terrainTargetIn, terrainUnitIn: terrainUnitIn,
+    terrainColdwaveFrozen: terrainColdwaveFrozen, terrainBoardColdwaveFrozen: terrainBoardColdwaveFrozen, terrainColdwaveShapes: terrainColdwaveShapes, terrainIsWeatherKind: terrainIsWeatherKind, terrainWeatherTypes: terrainWeatherTypes,
     terrainCityHit: terrainCityHit, terrainMountainHit: terrainMountainHit, terrainOceanHit: terrainOceanHit, terrainSeedValue: terrainSeedValue, terrainOceanAttackFails: terrainOceanAttackFails,
     terrainBoundaryCount: terrainBoundaryCount, terrainFreeFighterAlive: terrainFreeFighterAlive, terrainRollOceanRest: terrainRollOceanRest };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

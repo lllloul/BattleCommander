@@ -75,7 +75,7 @@ function lanErrorText(e){
 function onNet(m){
   if(!m||!m.type)return;
   if(Net.role==='host'){
-    if(m.type==='hello'){S.guestHere=true;Net.send({type:'size',cols:S.size.c,rows:S.size.r});Net.send({type:'name',name:S.user?S.user.name:'房主'});$('lobbyInfo').textContent=S.randomMatchActive?'对手已加入 · 正在交换地形选项…':'对手已加入';$('lobbyGo').disabled=false;if(S.randomMatchActive)$('lobbyGo').disabled=true}
+    if(m.type==='hello'){S.guestHere=true;Net.send({type:'size',cols:S.size.c,rows:S.size.r});Net.send({type:'name',name:S.user?S.user.name:'房主'});$('lobbyInfo').textContent=S.randomMatchActive?'对手已加入 · 正在交换地形与天气选项…':'对手已加入';$('lobbyGo').disabled=false;if(S.randomMatchActive)$('lobbyGo').disabled=true}
     else if(m.type==='name'){setOpp(m.name)}
     else if(m.type==='randomOptions'){S.guestRandomMatchOptions=BG.terrainNormalizeOptions(m.options);tryStartRandomMatchHost()}
     else if(m.type==='layout'){S.guestLayout=m.units;S.guestTerrain={seed:m.terrainSeed,options:m.terrainOptions};startHostGame()}

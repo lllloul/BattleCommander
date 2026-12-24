@@ -136,6 +136,11 @@ html:lang(ru) #home .home-title{font-size:22px;letter-spacing:.08em;text-indent:
 #terrainTip .tt-city{color:#d5d7e0}
 #terrainTip .tt-thunder{color:#ccb4ff}
 #terrainTip .tt-wind{color:#9dddec}
+#terrainTip .tt-coldwave{color:#e6f7ff}
+#terrainTip .tt-group{font-size:10.5px;font-weight:700;letter-spacing:1px;padding:0 5px;border-radius:4px;border:1px solid #2c3548}
+#terrainTip .tt-group-terrain{color:#e8d2a8;background:#211b12}
+#terrainTip .tt-group-weather{color:#bfe9ff;background:#0f2230}
+#terrainTip .tt-group small{font-weight:400;letter-spacing:0;color:var(--muted)}
 #terrainTip .tt-mountain{color:#edd0a3}
 #terrainTip .tt-ocean{color:#9adcf0}
 #terrainTip .tt-forest{color:#96d78a}

@@ -201,6 +201,7 @@
     var trucks = P.board.units.filter(function (u) { return u.alive && u.key === 'repairtruck'; });
     if (!trucks.length || !target || !target.cells) return false;
     return trucks.some(function (t) {
+      if (terrainBoardColdwaveFrozen(P.board, t)) return false;
       return target.cells.some(function (c) { return Math.abs(c.x - t.ax) <= 3 && Math.abs(c.y - t.ay) <= 3; });
     });
   }
@@ -215,11 +216,15 @@
     });
   }
 
-  // ---------------------------------------------------------------- terrain v2 (per-side seeds/options)
-  // 每方各有种子与地形开关：城市/雷暴区/强风带/山地/海洋。none=该方无地形。
-  var TERRAIN_KINDS = ['city','thunder','wind','mountain','ocean','forest'];
+  // ---------------------------------------------------------------- terrain/weather v3 (per-side seeds/options)
+  // 地形（静态，按种子整局生成）：城市/山地/海洋/森林。none=该方不生成任何地形或天气。
+  // 天气（动态，每回合重新判定）：雷暴区/强风带/寒潮；每方每个回合最多出现两种天气。
+  var TERRAIN_KINDS = ['city','mountain','ocean','forest'];
+  var WEATHER_KINDS = ['thunder','wind','coldwave'];
+  var TERRAIN_OPTION_KINDS = TERRAIN_KINDS.concat(WEATHER_KINDS);
   var TERRAIN = {
-    thunderChance:0.35, windChance:0.15, thunderSize:3, windLength:6, thunderAttackCost:1, thunderActionCost:1,
+    thunderChance:0.35, windChance:0.15, coldwaveChance:0.12, thunderSize:3, windLength:6, thunderAttackCost:1, thunderActionCost:1,
+    coldwaveMaxCells:48, maxWeatherTypes:2,
     mountainMinSize:3, mountainMaxSize:6, mountainMaxSmall:1, mountainMaxMedium:1, mountainMaxLarge:2,
     oceanMaxAreaRatio:2/3, forestMaxCells:64, forestSpreadChance:1/3, forestSpreadNeighborChance:1/3,
     oceanAttackFailChance:0.03, oceanUnitRestChance:0.03
@@ -245,10 +250,10 @@
     var a=seed>>>0;
     return function(){a|=0;a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
   }
-  function terrainDefaultOptions(){ return {city:true,thunder:true,wind:true,mountain:true,ocean:true,forest:true}; }
+  function terrainDefaultOptions(){ return {city:true,mountain:true,ocean:true,forest:true,thunder:true,wind:true,coldwave:true}; }
   function terrainNormalizeOptions(raw){
     var d=terrainDefaultOptions();
-    if(raw&&typeof raw==='object')for(var i=0;i<TERRAIN_KINDS.length;i++){var k=TERRAIN_KINDS[i];if(Object.prototype.hasOwnProperty.call(raw,k))d[k]=!!raw[k];}
+    if(raw&&typeof raw==='object')for(var i=0;i<TERRAIN_OPTION_KINDS.length;i++){var k=TERRAIN_OPTION_KINDS[i];if(Object.prototype.hasOwnProperty.call(raw,k))d[k]=!!raw[k];}
     return d;
   }
   function terrainOffTutorial(){
@@ -270,6 +275,26 @@
     if(!u||!u.cells)return false;
     for(var i=0;i<u.cells.length;i++)if(terrainHas(g,kind,u.cells[i].x,u.cells[i].y,side))return true;
     return false;
+  }
+  // 寒潮只影响恰好占一格、且该格位于寒潮矩形内的单位（维修车/防空气球/防空导弹/诱饵）。
+  // 直接读棋盘上该方的实时天气集合，单格单位移动进出寒潮后立即生效，无需额外缓存状态。
+  function terrainBoardColdwaveFrozen(board,u){
+    if(!board||!u||!u.cells||u.cells.length!==1)return false;
+    var td=board.terrainSide;if(!td||!td.sets||!td.sets.coldwave)return false;
+    var c=u.cells[0];return !!td.sets.coldwave[ck(c.x,c.y)];
+  }
+  function terrainColdwaveFrozen(g,u,side){
+    side=side||'A';
+    var P=g&&g.players&&g.players[side];if(!P||!P.board)return false;
+    return terrainBoardColdwaveFrozen(P.board,u);
+  }
+  function terrainIsWeatherKind(kind){ return WEATHER_KINDS.indexOf(kind)>=0; }
+  function terrainWeatherTypes(td){
+    var out=[];if(!td)return out;
+    if(td.thunder&&td.thunder.length)out.push('thunder');
+    if(td.wind&&td.wind.length)out.push('wind');
+    if(td.coldwave&&td.coldwave.length)out.push('coldwave');
+    return out;
   }
   function terrainBoundaryCount(g,u,kind,side){
     if(!u||!u.cells)return 0;
@@ -408,7 +433,7 @@
   }
   function terrainBuildSide(cols,rows,rawSeed,rawOptions){
     var text=terrainSeedText(rawSeed),empty=terrainIsNone(text),opt=terrainNormalizeOptions(rawOptions);
-    var td={rawSeed:text,seed:terrainSeedValue(text,cols,rows),empty:empty,options:opt,cities:[],cityGroups:[],mountains:[],mountainGroups:[],ocean:[],thunder:[],wind:[],forest:[],forestGroups:[],forestBlind:{},forestBurnAt:{},sets:{city:{},thunder:{},wind:{},mountain:{},ocean:{},forest:{}},staticSet:{},round:1};
+    var td={rawSeed:text,seed:terrainSeedValue(text,cols,rows),empty:empty,options:opt,cities:[],cityGroups:[],mountains:[],mountainGroups:[],ocean:[],thunder:[],wind:[],coldwave:[],forest:[],forestGroups:[],forestBlind:{},forestBurnAt:{},sets:{city:{},thunder:{},wind:{},coldwave:{},mountain:{},ocean:{},forest:{}},staticSet:{},round:1};
     if(empty||terrainOffTutorial())return td;
     var occupied={};
     if(opt.city){td.cityGroups=terrainGenerateCityGroups(cols,rows,td.seed);for(var i=0;i<td.cityGroups.length;i++)for(var j=0;j<td.cityGroups[i].length;j++){var c=td.cityGroups[i][j];td.cities.push(c);occupied[ck(c[0],c[1])]=1}}
@@ -423,6 +448,10 @@
     g.addLog((side==='A'?'我方地形：':'敌方地形：')+text,kind||'round','A');
     g.addLog((side==='B'?'我方地形：':'敌方地形：')+text,kind||'round','B');
   }
+  function weatherLogBoth(g,side,text,kind){
+    g.addLog((side==='A'?'我方天气：':'敌方天气：')+text,kind||'round','A');
+    g.addLog((side==='B'?'我方天气：':'敌方天气：')+text,kind||'round','B');
+  }
   function terrainLogInitial(g){
     if(g._terrainIntroLogged)return;
     g._terrainIntroLogged=true;
@@ -431,24 +460,39 @@
       terrainLogBoth(g,side,'种子 '+td.rawSeed+' · 城市 '+(td.options.city?td.cityGroups.length+'处'+td.cities.length+'格':'关')+' · 山地 '+(td.options.mountain?td.mountainGroups.length+'处'+td.mountains.length+'格':'关')+' · 海洋 '+(td.options.ocean?td.ocean.length+'格（≤2/3）':'关')+' · 森林 '+(td.options.forest?td.forestGroups.length+'块'+td.forest.length+'格':'关'),'round');
     }
   }
+  // 寒潮形状：宽高均为正整数、面积不超过 48 格（严格小于 49 格）的所有矩形，按地图尺寸裁剪。
+  // 不额外限制长边，因此 9×5、12×4、24×2 等面积合法的矩形也可能出现。
+  function terrainColdwaveShapes(cols,rows){
+    var out=[],maxCells=TERRAIN.coldwaveMaxCells;
+    for(var w=1;w<=Math.min(cols,maxCells);w++)for(var h=1;h<=Math.min(rows,Math.floor(maxCells/w));h++)out.push([w,h]);
+    return out;
+  }
   function terrainRollSideWeather(g,side){
     var td=terrainSide(g,side);if(!td)return;
-    td.round=g.round;td.thunder=[];td.wind=[];td.sets.thunder={};td.sets.wind={};
+    td.round=g.round;td.thunder=[];td.wind=[];td.coldwave=[];
+    td.sets.thunder={};td.sets.wind={};td.sets.coldwave={};
     if(td.empty||terrainOffTutorial())return;
     var blocked={};for(var z in td.staticSet)blocked[z]=1;
+    var activeWeather=0,maxWeather=TERRAIN.maxWeatherTypes;
+    function commitWeather(kind,cells){
+      td[kind]=cells;td.sets[kind]=terrainListToSet(cells);
+      for(var i=0;i<cells.length;i++)blocked[ck(cells[i][0],cells[i][1])]=1;
+      activeWeather++;
+    }
     var ts=TERRAIN.thunderSize;
-    if(td.options.thunder&&g.cols>=ts&&g.rows>=ts){
+    if(activeWeather<maxWeather&&td.options.thunder&&g.cols>=ts&&g.rows>=ts){
       var rng=terrainRng(terrainHashString(td.seed+'|thunder|'+g.round));
-      if(rng()<TERRAIN.thunderChance){var maxX=g.cols-ts,maxY=g.rows-ts;
+      if(rng()<TERRAIN.thunderChance){
+        var maxX=g.cols-ts,maxY=g.rows-ts;
         for(var a=0;a<400;a++){
           var x=Math.floor(rng()*(maxX+1)),y=Math.floor(rng()*(maxY+1)),cells=[],ok=true;
           for(var dy=0;dy<ts&&ok;dy++)for(var dx=0;dx<ts;dx++){var k=ck(x+dx,y+dy);if(blocked[k]){ok=false;break}cells.push([x+dx,y+dy])}
-          if(ok){td.thunder=cells;for(var b=0;b<cells.length;b++)blocked[ck(cells[b][0],cells[b][1])]=1;break}
+          if(ok){commitWeather('thunder',cells);break}
         }
       }
     }
     var wl=Math.min(TERRAIN.windLength,g.cols,g.rows);
-    if(td.options.wind&&wl>=2){
+    if(activeWeather<maxWeather&&td.options.wind&&wl>=2){
       var rng2=terrainRng(terrainHashString(td.seed+'|wind|'+g.round));
       if(rng2()<TERRAIN.windChance){
         for(var t=0;t<400;t++){
@@ -456,7 +500,22 @@
           if(horiz){var wx=Math.floor(rng2()*(g.cols-wl+1)),wy=Math.floor(rng2()*g.rows);for(var q=0;q<wl;q++)wc.push([wx+q,wy])}
           else{var wy2=Math.floor(rng2()*(g.rows-wl+1)),wx2=Math.floor(rng2()*g.cols);for(var q2=0;q2<wl;q2++)wc.push([wx2,wy2+q2])}
           for(var q3=0;q3<wc.length;q3++)if(blocked[ck(wc[q3][0],wc[q3][1])]){wok=false;break}
-          if(wok){td.wind=wc;break}
+          if(wok){commitWeather('wind',wc);break}
+        }
+      }
+    }
+    // 固定按 雷暴区→强风带→寒潮 顺序判定；已达到两种天气时不再生成后续种类。
+    if(activeWeather<maxWeather&&td.options.coldwave){
+      var rng3=terrainRng(terrainHashString(td.seed+'|coldwave|'+g.round));
+      if(rng3()<TERRAIN.coldwaveChance){
+        var shapes=terrainColdwaveShapes(g.cols,g.rows);
+        if(shapes.length){
+          var shp=shapes[Math.floor(rng3()*shapes.length)],cw=shp[0],ch=shp[1];
+          for(var cwa=0;cwa<400;cwa++){
+            var cx=Math.floor(rng3()*(g.cols-cw+1)),cy=Math.floor(rng3()*(g.rows-ch+1)),ccells=[],cok=true;
+            for(var cdy=0;cdy<ch&&cok;cdy++)for(var cdx=0;cdx<cw;cdx++){var ckey=ck(cx+cdx,cy+cdy);if(blocked[ckey]){cok=false;break}ccells.push([cx+cdx,cy+cdy])}
+            if(cok){commitWeather('coldwave',ccells);break}
+          }
         }
       }
     }
@@ -544,17 +603,19 @@
     var any=false;
     ['A','B'].forEach(function(side){
       var td=terrainSide(g,side);
-      if(td.thunder.length){any=true;terrainLogBoth(g,side,'本回合雷暴区 '+terrainBoxText(td.thunder)+'：攻击落入该区 +1K；区内飞机行动 +1K','warn')}
-      if(td.wind.length){any=true;terrainLogBoth(g,side,'本回合强风带 '+terrainBoxText(td.wind)+'：不可攻击/侦察该区；区内飞机不可行动','warn')}
+      if(td.thunder.length){any=true;weatherLogBoth(g,side,'本回合雷暴区 '+terrainBoxText(td.thunder)+'：攻击落入该区 +1K；区内飞机行动 +1K','warn')}
+      if(td.wind.length){any=true;weatherLogBoth(g,side,'本回合强风带 '+terrainBoxText(td.wind)+'：不可攻击/侦察该区；区内飞机不可行动','warn')}
+      if(td.coldwave.length){any=true;weatherLogBoth(g,side,'本回合寒潮 '+terrainBoxText(td.coldwave)+'：区内单格单位无法行动与发挥作用','warn')}
     });
-    if(!any)g.addLog('本回合双方均无雷暴区或强风带。','info');
+    if(!any)g.addLog('本回合双方均无雷暴区、强风带或寒潮。','info');
   }
   function terrainView(g,side){
     side=side||'A';var td=terrainSide(g,side);if(!td)return null;
     function cp(arr){return (arr||[]).map(function(c){return [c[0],c[1]]})}
-    return {cities:cp(td.cities),mountains:cp(td.mountains),ocean:cp(td.ocean),forest:cp(td.forest),thunder:cp(td.thunder),wind:cp(td.wind),round:g.round,
+    var wth={thunder:cp(td.thunder),wind:cp(td.wind),coldwave:cp(td.coldwave)};
+    return {cities:cp(td.cities),mountains:cp(td.mountains),ocean:cp(td.ocean),forest:cp(td.forest),thunder:wth.thunder,wind:wth.wind,coldwave:wth.coldwave,weather:wth,weatherTypes:terrainWeatherTypes(td),round:g.round,
       seed:td.seed,seedText:td.rawSeed,empty:!!td.empty,options:terrainNormalizeOptions(td.options),side:side,
-      cfg:{thunderChance:TERRAIN.thunderChance,windChance:TERRAIN.windChance,thunderSize:TERRAIN.thunderSize,windLength:TERRAIN.windLength,mountainMaxSize:TERRAIN.mountainMaxSize}};
+      cfg:{thunderChance:TERRAIN.thunderChance,windChance:TERRAIN.windChance,coldwaveChance:TERRAIN.coldwaveChance,thunderSize:TERRAIN.thunderSize,windLength:TERRAIN.windLength,coldwaveMaxCells:TERRAIN.coldwaveMaxCells,maxWeatherTypes:TERRAIN.maxWeatherTypes,mountainMaxSize:TERRAIN.mountainMaxSize}};
   }
 
   // ---------------------------------------------------------------- Board
@@ -597,7 +658,8 @@
     if (!u) return { occup: false, damaged: false, destroyed: false };
     // 3.19：防空气球只能由“主动攻击选其为中心”的 triggerBalloon 击破；
     // 范围溅射、战斗机/导弹反击、预警机反击等普通命中均无法伤害它。
-    if (u.key === 'balloon') return { occup: true, damaged: false, destroyed: false, unit: u, guarded: true };
+    // 寒潮：位于寒潮内的防空气球无法发挥作用，不再拥有上述保护，可按普通单格单位被命中击毁。
+    if (u.key === 'balloon' && !terrainBoardColdwaveFrozen(this, u)) return { occup: true, damaged: false, destroyed: false, unit: u, guarded: true };
     if (u.key === 'decoy') {
       u.hits++;
       if (u.hits >= 3) { this.remove(u); return { occup: true, damaged: true, destroyed: true, unit: u }; }
@@ -809,6 +871,7 @@
     if (P.acted.has(u.id)) return this.err('该单位本回合已行动过');
     if (u.noActRound === this.round) return this.err('该单位本回合不可行动');
     if (terrainUnitIn(this, 'wind', u, pid)) return this.err('强风带内的飞机不可行动');
+    if (terrainBoardColdwaveFrozen(P.board, u)) return this.err('寒潮内的一格单位无法行动');
     if (a.type === 'speedup') {
       if (u.key !== 'strat') return this.err('只有战略轰炸机可以加速');
       if (u.prep <= 0) return this.err('已经准备完毕');
@@ -1024,6 +1087,8 @@
     var P = this.players[pid], F = this.players[other(pid)];
     var b = F.board.unitAt(cx, cy);
     if (!b || !b.alive || b.key !== 'balloon') return false;
+    // 寒潮：被冻住的防空气球无法发挥作用，不触发击破与机翼反击，并按普通单格单位结算命中。
+    if (terrainBoardColdwaveFrozen(F.board, b)) return false;
     F.board.remove(b, false);
     this.addLog('你的 防空气球 被击破，并对攻击单位的机翼造成伤害', 'destroy', other(pid));
     var frac = WING_FRAC[unit.key];
@@ -1077,7 +1142,7 @@
 
     // 1. 防空导弹
     var missiles = F.board.units.filter(function (m) {
-      return m.alive && m.key === 'missile' && cells.some(function (c) { return Math.abs(c[0] - m.ax) <= 4 && Math.abs(c[1] - m.ay) <= 4; });
+      return m.alive && m.key === 'missile' && !terrainBoardColdwaveFrozen(F.board, m) && cells.some(function (c) { return Math.abs(c[0] - m.ax) <= 4 && Math.abs(c[1] - m.ay) <= 4; });
     });
     if (missiles.length) {
       missile = missiles[Math.floor(Math.random() * missiles.length)];
@@ -1413,7 +1478,7 @@
     var units = P.board.units.map(function (u) {
       return {
         id: u.id, key: u.key, name: u.name, hp: u.hp, cooldown: u.cooldown, prep: u.prep,
-        acted: P.acted.has(u.id), coreDamaged: coreDamaged(u), ax: u.ax, ay: u.ay, repairK: repairCost(P, u),
+        acted: P.acted.has(u.id), coreDamaged: coreDamaged(u), ax: u.ax, ay: u.ay, repairK: repairCost(P, u), coldDisabled: terrainBoardColdwaveFrozen(P.board, u),
         noAct: u.noActRound === self.round, awacsCd: u.key === 'awacs' ? Math.max(0, Math.max(u.awacsCdUntil || 0, P.awacsCounterCdUntil || 0) - self.round + 1) : 0,
         cells: u.cells.map(function (c) { return { x: c.x, y: c.y, hit: c.hit, dmg: c.dmg, core: c.core, center: c.center }; })
       };
@@ -1466,7 +1531,7 @@
   // ---------------------------------------------------------------- AI
   // 地狱难度：AI 直接看到玩家所有单位位置（不需要侦察），目标选择优先击毁高价值/残血单位
   function hellAction(g, pid, P, F, k) {
-    var ready = P.board.units.filter(function (u) { return u.alive && u.noActRound !== g.round && !P.acted.has(u.id) && !terrainUnitIn(g, 'wind', u, pid); });
+    var ready = P.board.units.filter(function (u) { return u.alive && u.noActRound !== g.round && !P.acted.has(u.id) && !terrainUnitIn(g, 'wind', u, pid) && !terrainBoardColdwaveFrozen(P.board, u); });
     var enemy = F.board.units.filter(function (u) { return u.alive; });
     var baseVal = { strat: 5, bomber: 4, fighter: 3.2, transport: 3, recon: 2.2, repairtruck: 2.6, missile: 1.2, decoy: 1, balloon: 0.4 };
     var cellVal = {};
@@ -1566,7 +1631,7 @@
     action: function (g, pid, level) {
       var P = g.players[pid], F = g.players[other(pid)], k = P.k, dumb = level === 'easy', hard = level === 'hard';
       if (level === 'hell') return hellAction(g, pid, P, F, k);
-      var ready = P.board.units.filter(function (u) { return u.alive && u.noActRound !== g.round && !P.acted.has(u.id) && !terrainUnitIn(g, 'wind', u, pid); });
+      var ready = P.board.units.filter(function (u) { return u.alive && u.noActRound !== g.round && !P.acted.has(u.id) && !terrainUnitIn(g, 'wind', u, pid) && !terrainBoardColdwaveFrozen(P.board, u); });
       var rand = function (n) { return Math.floor(Math.random() * n); };
       var hitSet = P.know.hit, missSet = P.know.miss;
       var hits = Array.from(hitSet).map(parseKey).filter(function (c) { return !missSet.has(ck(c[0], c[1])); });
@@ -1677,7 +1742,7 @@
     },
     awacsReaction: function (g, pid, level) {
       var P = g.players[pid];
-      var fighters = P.board.units.filter(function (u) { return u.alive && u.key === 'fighter' && u.noActRound !== g.round && !terrainUnitIn(g, 'wind', u, pid); });
+      var fighters = P.board.units.filter(function (u) { return u.alive && u.key === 'fighter' && u.noActRound !== g.round && !terrainUnitIn(g, 'wind', u, pid) && !terrainBoardColdwaveFrozen(P.board, u); });
       if (!fighters.length) return { counter: false };
       if (level === 'easy' && Math.random() < 0.3) return { counter: false };
       var hits = Array.from(P.know.hit).map(parseKey).filter(function (c) { return !P.know.miss.has(ck(c[0], c[1])); });
@@ -1702,8 +1767,9 @@
     Board: Board, Game: Game, AI: AI, makeUnit: makeUnit, coreDamaged: coreDamaged, ck: ck, inB: inB, rotate: rotate, other: other,
     repairTruckAlive: repairTruckAlive, repairTruckCover: repairTruckCover, repairCost: repairCost, repairBlockedAt: repairBlockedAt, wingCells: wingCells,
     MAP_DEFAULT_ROSTERS: MAP_DEFAULT_ROSTERS, defaultRosterCounts: defaultRosterCounts,
-    TERRAIN: TERRAIN, terrainView: terrainView, terrainRollWeather: terrainRollWeather, terrainDefaultOptions: terrainDefaultOptions, terrainNormalizeOptions: terrainNormalizeOptions, terrainForestMaxCells: terrainForestMaxCells,
+    TERRAIN: TERRAIN, TERRAIN_KINDS: TERRAIN_KINDS, WEATHER_KINDS: WEATHER_KINDS, TERRAIN_OPTION_KINDS: TERRAIN_OPTION_KINDS, terrainView: terrainView, terrainRollWeather: terrainRollWeather, terrainDefaultOptions: terrainDefaultOptions, terrainNormalizeOptions: terrainNormalizeOptions, terrainForestMaxCells: terrainForestMaxCells,
     terrainBuildSide: terrainBuildSide, terrainSide: terrainSide, terrainHas: terrainHas, terrainActionCost: terrainActionCost, terrainTargetIn: terrainTargetIn, terrainUnitIn: terrainUnitIn,
+    terrainColdwaveFrozen: terrainColdwaveFrozen, terrainBoardColdwaveFrozen: terrainBoardColdwaveFrozen, terrainColdwaveShapes: terrainColdwaveShapes, terrainIsWeatherKind: terrainIsWeatherKind, terrainWeatherTypes: terrainWeatherTypes,
     terrainCityHit: terrainCityHit, terrainMountainHit: terrainMountainHit, terrainOceanHit: terrainOceanHit, terrainSeedValue: terrainSeedValue, terrainOceanAttackFails: terrainOceanAttackFails,
     terrainBoundaryCount: terrainBoundaryCount, terrainFreeFighterAlive: terrainFreeFighterAlive, terrainRollOceanRest: terrainRollOceanRest };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

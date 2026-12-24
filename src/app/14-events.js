@@ -61,7 +61,7 @@ function beginMatch(){
       Net.since=0;Net.matchId=j.matchId||'';S.matchId=Net.matchId;
       S.size={c:j.cols||S.size.c,r:j.rows||S.size.r};
       S.randomMatchActive=true;S.randomMatchFinalOptions=null;S.guestRandomMatchOptions=null;S.randomMatchOptionsSent=false;
-      lobbyShow(j.room,'已匹配 · '+S.size.c+'×'+S.size.r+' · 交换地形选项…',false);
+      lobbyShow(j.room,'已匹配 · '+S.size.c+'×'+S.size.r+' · 交换地形与天气选项…',false);
       $('lobbyGo').disabled=true;Net.loop();
       Net.send({type:'randomOptions',options:BG.terrainNormalizeOptions(S.randomMatchMyOptions)});
       if(j.role!=='host'){Net.send({type:'hello'});Net.send({type:'name',name:S.user?S.user.name:''})}
@@ -239,7 +239,7 @@ bind($('ec'),function(p){
   if(S.jam){toast('干扰请点击我方棋盘选择 3×3 中心');return}
   if(!v.canAct){toast(v.turn!==v.you?'还没轮到你':'现在不能操作');return}
   var u=v.units.filter(function(z){return z.id===S.sel})[0];if(!u){toast('先选单位');return}
-  if(!unitReady(u,v)){toast(terrainUiUnitIn(v,u,'wind')?'强风带内的飞机不可行动':'该单位不能行动');return}
+  if(!unitReady(u,v)){toast(terrainUiUnitIn(v,u,'wind')?'强风带内的飞机不可行动':terrainUiColdwaveFrozen(v,u)?'寒潮内的一格单位无法行动':'该单位不能行动');return}
   if(isMobile()){S.preview=(S.preview&&S.preview[0]===p[0]&&S.preview[1]===p[1])?null:p;renderGame();if(S.preview===null)doTarget(p[0],p[1])}
   else doTarget(p[0],p[1]);
 });

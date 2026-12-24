@@ -5,15 +5,22 @@ function awacsViewRadius(u){return u.cells.some(function(c){return c.hit&&Math.a
 function zoneRect(c,cs,ax,ay,r,col){var x0=Math.max(0,ax-r),y0=Math.max(0,ay-r),x1=Math.min(COLS-1,ax+r),y1=Math.min(ROWS-1,ay+r);c.save();c.strokeStyle=col;c.lineWidth=Math.max(1.4,cs*.12);c.setLineDash([cs*.45,cs*.3]);c.strokeRect(x0*cs+1.5,y0*cs+1.5,(x1-x0+1)*cs-3,(y1-y0+1)*cs-3);c.restore()}
 function terrainUiSide(v,side){return v&&v.terrain&&v.terrain[side]?v.terrain[side]:null}
 function terrainUiOther(side){return side==='A'?'B':'A'}
+function terrainUiWeather(v,side){var t=terrainUiSide(v,side);return t?(t.weather||{thunder:t.thunder||[],wind:t.wind||[],coldwave:t.coldwave||[]}):{thunder:[],wind:[],coldwave:[]}}
+function terrainIsWeatherUiKind(kind){return ['thunder','wind','coldwave'].indexOf(kind)>=0}
 function terrainUiUnitIn(v,u,kind){
   if(!v||!u||!u.cells)return false;
   var t=terrainUiSide(v,v.you)||{},arr=t[kind]||[],i,j;
   for(i=0;i<u.cells.length;i++)for(j=0;j<arr.length;j++)if(u.cells[i].x===arr[j][0]&&u.cells[i].y===arr[j][1])return true;
   return false;
 }
+function terrainUiColdwaveFrozen(v,u){
+  if(!u||!u.cells||u.cells.length!==1)return false;
+  if(typeof u.coldDisabled==='boolean')return u.coldDisabled;
+  return terrainUiUnitIn(v,u,'coldwave');
+}
 function terrainUiKindAt(v,x,y,side){
   var t=terrainUiSide(v,side||v.you);if(!t)return '';
-  var kinds=['wind','thunder','ocean','mountain','forest','city'];
+  var kinds=['wind','thunder','coldwave','ocean','mountain','forest','city'];
   for(var a=0;a<kinds.length;a++){var arr=t[kinds[a]]||[];for(var i=0;i<arr.length;i++)if(arr[i][0]===x&&arr[i][1]===y)return kinds[a];}
   return '';
 }
@@ -23,14 +30,16 @@ function repairBlockedUi(v,x,y){
   return false;
 }
 function terrainUiRuleText(kind){
-  if(kind==='city')return '城市：不可部署；误炸城市 → 下回合 K−1';
-  if(kind==='thunder')return '雷暴区：攻击落入该区 +1K；区内飞机行动 +1K';
-  if(kind==='wind')return '强风带：不可攻击、侦察该区；区内飞机不可行动';
-  if(kind==='mountain')return '山地：只能部署一格单位；只能由战斗机攻击（其他飞机无效）';
-  if(kind==='ocean')return '海洋：维修车/诱饵不可部署；攻击海洋有小概率失败；机体大部分在海上的单位可能无法行动';
-  if(kind==='forest')return '森林：总格上限随地图面积等比（26×36=64 / 39×54=144 / 52×72=256）；内部单位受损后一整轮无法被侦察确认；在森林的攻击有1/3概率向四向相邻格扩散；受击森林下回合开始消失';
+  if(kind==='city')return '地形·城市：不可部署；误炸城市 → 下回合 K−1';
+  if(kind==='mountain')return '地形·山地：只能部署一格单位；只能由战斗机攻击（其他飞机无效）';
+  if(kind==='ocean')return '地形·海洋：维修车/诱饵不可部署；攻击海洋有小概率失败；机体大部分在海上的单位可能无法行动';
+  if(kind==='forest')return '地形·森林：总格上限随地图面积等比（26×36=64 / 39×54=144 / 52×72=256）；内部单位受损后一整轮无法被侦察确认；在森林的攻击有1/3概率向四向相邻格扩散；受击森林下回合开始消失';
+  if(kind==='thunder')return '天气·雷暴区：攻击落入该区 +1K；区内飞机行动 +1K';
+  if(kind==='wind')return '天气·强风带：不可攻击、侦察该区；区内飞机不可行动、不可被修理';
+  if(kind==='coldwave')return '天气·寒潮：面积小于49格的矩形；区内一格大小的单位（维修车、防空导弹、防空气球、诱饵）无法行动，且无法发挥作用';
   return '';
 }
+// 静态地形：按种子整局存在，画实线彩边。
 function drawTerrain(c,cs,t){
   if(!t)return;
   function border(cells,color,width){
@@ -41,8 +50,19 @@ function drawTerrain(c,cs,t){
   border(t.cities,'#aab3c3',Math.max(1,cs*.07));
   border(t.mountains,'#d8b986',Math.max(1,cs*.075));
   border(t.forest,'#7fbf75',Math.max(1,cs*.075));
-  border(t.thunder,'#b999ff',Math.max(1,cs*.07));
-  border(t.wind,'#7fcee2',Math.max(1,cs*.07));
+}
+// 动态天气：每回合重新生成，另用虚线彩边叠加在棋盘最上层，避免与静态地形混淆。
+function drawWeather(c,cs,t){
+  if(!t)return;
+  function border(cells,color,width){
+    if(!cells||!cells.length)return;
+    c.save();c.strokeStyle=color;c.lineWidth=width;c.setLineDash([Math.max(2,cs*.30),Math.max(1.2,cs*.18)]);
+    for(var i=0;i<cells.length;i++){var x=cells[i][0],y=cells[i][1];c.strokeRect(x*cs+1.5,y*cs+1.5,cs-3,cs-3)}
+    c.restore();
+  }
+  border(t.thunder,'#c4a8ff',Math.max(1.3,cs*.10));
+  border(t.wind,'#7fcee2',Math.max(1.3,cs*.10));
+  border(t.coldwave,'#e6f7ff',Math.max(1.5,cs*.12));
 }
 function renderTerrainHud(v){
   var tip=$('terrainTip');if(!tip)return;
@@ -51,29 +71,44 @@ function renderTerrainHud(v){
   function num(n){return isFinite(n)?n:0}
   function summary(t,label){
     if(!t)return label+'：未设置';
-    if(t.empty)return label+'：种子 none（无地形）';
+    if(t.empty)return label+'：种子 none（无地形与天气）';
     return label+'：种子 '+escS(String(t.seedText==null?'':t.seedText))+'（城'+num((t.cities||[]).length)+' 山'+num((t.mountains||[]).length)+' 海'+num((t.ocean||[]).length)+' 林'+num((t.forest||[]).length)+'）';
   }
   var parts=['<span class="tt-side">'+summary(own,'我方地形')+'</span>','<span class="tt-side">'+summary(foe,'敌方地形')+'</span>'];
-  var any=false;
-  var flags={city:false,thunder:false,wind:false,mountain:false,ocean:false,forest:false};
-  [own,foe].forEach(function(t){if(!t)return;if((t.cities||[]).length)flags.city=true;if((t.thunder||[]).length)flags.thunder=true;if((t.wind||[]).length)flags.wind=true;if((t.mountains||[]).length)flags.mountain=true;if((t.ocean||[]).length)flags.ocean=true;if((t.forest||[]).length)flags.forest=true});
-  if(flags.city)parts.push('<b class="tt-city">城市：不可部署 · 误炸→下回合 K−1</b>');
-  if(flags.thunder)parts.push('<b class="tt-thunder">雷暴区（3×3）：攻入 +1K · 区内飞机行动 +1K</b>');
-  if(flags.wind)parts.push('<b class="tt-wind">强风带（6格）：不可攻击/侦察 · 区内飞机不可行动</b>');
-  if(flags.mountain)parts.push('<b class="tt-mountain">山地：仅单格单位可部署 · 仅战斗机可攻击</b>');
-  if(flags.ocean)parts.push('<b class="tt-ocean">海洋（0~2/3）：维修车/诱饵不可部署 · 攻击可能失败 · 机体大部分在海上的单位可能无法行动</b>');
-  if(flags.forest)parts.push('<b class="tt-forest">森林：受损后一整轮不可被侦察确认 · 森林攻击可能向四向蔓延 · 受击林格下回合消失</b>');
-  if(!flags.city&&!flags.thunder&&!flags.wind&&!flags.mountain&&!flags.ocean&&!flags.forest)parts.push('<span class="tt-none">双方本局均未生成地形</span>');
+  var tf={city:false,mountain:false,ocean:false,forest:false};
+  var wf={thunder:false,wind:false,coldwave:false};
+  [own,foe].forEach(function(t){
+    if(!t)return;
+    if((t.cities||[]).length)tf.city=true;if((t.mountains||[]).length)tf.mountain=true;if((t.ocean||[]).length)tf.ocean=true;if((t.forest||[]).length)tf.forest=true;
+    var w=t.weather||t;if((w.thunder||[]).length)wf.thunder=true;if((w.wind||[]).length)wf.wind=true;if((w.coldwave||[]).length)wf.coldwave=true;
+  });
+  var terrainAny=tf.city||tf.mountain||tf.ocean||tf.forest,weatherAny=wf.thunder||wf.wind||wf.coldwave;
+  if(!terrainAny&&!weatherAny)parts.push('<span class="tt-none">双方本局均未生成地形，本回合双方均无天气</span>');
+  else{
+    if(terrainAny){
+      parts.push('<span class="tt-group tt-group-terrain">地形</span>');
+      if(tf.city)parts.push('<b class="tt-city">城市：不可部署 · 误炸→下回合 K−1</b>');
+      if(tf.mountain)parts.push('<b class="tt-mountain">山地：仅单格单位可部署 · 仅战斗机可攻击</b>');
+      if(tf.ocean)parts.push('<b class="tt-ocean">海洋（0~2/3）：维修车/诱饵不可部署 · 攻击可能失败 · 机体大部分在海上的单位可能无法行动</b>');
+      if(tf.forest)parts.push('<b class="tt-forest">森林：受损后一整轮不可被侦察确认 · 森林攻击可能向四向蔓延 · 受击林格下回合消失</b>');
+    }
+    parts.push('<span class="tt-group tt-group-weather">天气 <small>每回合每方最多2种</small></span>');
+    if(weatherAny){
+      if(wf.thunder)parts.push('<b class="tt-thunder">雷暴区（3×3）：攻入 +1K · 区内飞机行动 +1K</b>');
+      if(wf.wind)parts.push('<b class="tt-wind">强风带（6格）：不可攻击/侦察 · 区内飞机不可行动</b>');
+      if(wf.coldwave)parts.push('<b class="tt-coldwave">寒潮（&lt;49格矩形）：区内单格单位无法行动、能力失效</b>');
+    }else parts.push('<span class="tt-none">本回合无</span>');
+  }
   var u=v.units.filter(function(z){return z.id===S.sel})[0];
   if(u&&terrainUiUnitIn(v,u,'wind'))parts.push('<span class="tt-extra">所选单位在强风带内：不可行动</span>');
+  else if(terrainUiColdwaveFrozen(v,u))parts.push('<span class="tt-extra">所选单格单位在寒潮内：无法行动、能力失效</span>');
   else if(u&&terrainUiUnitIn(v,u,'thunder'))parts.push('<span class="tt-extra">所选单位在雷暴区：行动 +1K</span>');
   tip.innerHTML=parts.join('');tip.classList.toggle('hidden',!parts.length);
-  tip.title='双方各自输入地图种子并分别开关地形；种子 none 时不生成任何地形。城市按种子分散成2×2块、不可部署，误炸城市使下回合K−1。雷暴区每回合按种子判定生成3×3、强风带每回合按种子判定生成1×6，回合结束消失。山地按种子生成且所有格四向相连，每处≤6×6；小/中图最多1处，大图最多2处；只能部署一格单位，只能由战斗机攻击。海洋按种子在0到2/3之间随机面积（可为0），生成时为一个四向相连的整体；除维修车和诱饵外可部署；攻击到海洋有3%概率整次失败（每回合最多1次，不提示原因）；机体大部分在海上的单位（所有格都在海面或最多2格不在海面）时，每回合有3%概率整回合无法行动（每回合最多1个）。森林按种子生成1–3个四向连通大块、总格数上限随地图面积等比（26×36=64 / 39×54=144 / 52×72=256）：里面的单位受损后一整轮不能被侦察确认；在森林的攻击有1/3概率向四向相邻格扩散，每个相邻格独立1/3受伤害；被攻击位置与扩散命中的森林在下一回合开始时消失。';
+  tip.title='地形（实线彩边，按种子整局生成）：城市、山地、海洋、森林。天气（虚线彩边，每回合按种子和回合序号重新判定，回合结束消失）：雷暴区、强风带、寒潮；每方每个回合最多出现两种天气，天气避开全部地形及同回合已生成的其他天气。寒潮每方每回合有12%概率出现，是面积小于49格的矩形（宽高为正整数、面积≤48格）；寒潮内的单格单位（维修车、防空导弹、防空气球、诱饵）本回合无法行动，且无法发挥作用：维修车不提供1K维修支援，防空导弹不拦截也不反击，防空气球不触发反击也不再受保护，诱饵无法移动；多格单位不受影响。雷暴区35%概率生成3×3，攻击范围覆盖它则本次攻击+1K，飞机任意一格在内则主动行动+1K，可叠加。强风带15%概率生成1条1×6横带或竖带，攻击/侦察范围含风带格整次拒绝，区内飞机不可行动、不可被修理、不能进入反击候选。城市按种子分散成2×2块、不可部署，误炸城市使下回合K−1。山地按种子生成，小/中图最多1处、大图最多2处，每处≤6×6且四向连通，只能部署单格单位、只能由战斗机攻击。海洋按种子在0到2/3面积间随机一块四向连通水域；维修车/诱饵不可部署；攻击到海洋有3%概率整次失败（每回合最多1次，不提示原因）；机体大部分在海上的单位每回合有3%概率整回合无法行动（最多1个）。森林按种子生成1–3块，格数上限小图64/中图144/大图256；内部单位受损后本轮和下一整轮不可被侦察确认；在森林的攻击有1/3概率向四向相邻格扩散，每格独立1/3受普通命中；被攻击和扩散命中的森林下回合开始消失。';
   function titleFor(side){
     if(!S.hover)return '';
     var kind=terrainUiKindAt(v,S.hover[0],S.hover[1],side);if(!kind)return '';
-    return (side===v.you?'我方地形 · ':'敌方地形 · ')+terrainUiRuleText(kind);
+    return (side===v.you?'我方':'敌方')+(terrainIsWeatherUiKind(kind)?'天气 · ':'地形 · ')+terrainUiRuleText(kind);
   }
   var hs=S.hoverSide==='enemy'?terrainUiOther(v.you):v.you;
   $('oc').title=S.hover?titleFor(v.you):'';$('ec').title=S.hover?titleFor(terrainUiOther(v.you)):'';tip.dataset.hoverSide=hs||'';
@@ -100,6 +135,7 @@ v.units.forEach(function(u){u.cells.forEach(function(cl){fill(c,cl.x,cl.y,cs,col
   if(S.tp){var pv=S.tp.preview||(!isMobile()?S.hover:null);if(pv){var tu=BG.makeUnit('tp','transport',S.tp.rot,pv[0],pv[1]);var tok=tpOk(tu,v);
     tu.cells.forEach(function(cl){fill(c,cl.x,cl.y,cs,tok?'rgba(127,214,194,.5)':'rgba(255,90,90,.42)',1);stroke(c,cl.x,cl.y,cs,tok?'#7fd6c2':'#ff5a5a',2)})}}
   if(S.mode==='tutorial'&&S.tutHL&&S.tutHL.own)S.tutHL.own.forEach(function(cl){fill(c,cl[0],cl[1],cs,'rgba(127,214,194,.22)',1);stroke(c,cl[0],cl[1],cs,'#7fd6c2',3)});
+  drawWeather(c,cs,terrainUiSide(v,v.you));
 }
 function drawEnemy(c,cs,v){
   grid(c,cs);
@@ -130,6 +166,7 @@ v.know.wrecks=v.know.wrecks||[];var wr={};v.know.wrecks.forEach(function(a){wr[a
       else{fill(c,cl[0],cl[1],cs,'rgba(255,90,90,.18)',1);stroke(c,cl[0],cl[1],cs,'#ff5a5a',S.preview?2:1)}})}
   S.counterPick.forEach(function(s){var a=s.split(',');stroke(c,+a[0],+a[1],cs,'#ffd24a',2)});
   if(S.mode==='tutorial'&&S.tutHL&&S.tutHL.enemy)S.tutHL.enemy.forEach(function(cl){fill(c,cl[0],cl[1],cs,'rgba(255,210,74,.20)',1);stroke(c,cl[0],cl[1],cs,'#ffd24a',3)});
+  drawWeather(c,cs,terrainUiSide(v,terrainUiOther(v.you)));
 }
 function preview(v,u,h){
   if(S.suicide&&(u.key==='strat'||u.key==='transport')){var so=[];for(var sdx=-3;sdx<=3;sdx++)for(var sdy=-3;sdy<=3;sdy++)if(inBoard(h[0]+sdx,h[1]+sdy))so.push([h[0]+sdx,h[1]+sdy]);return so}
@@ -207,11 +244,11 @@ function renderGame(){
   if(v.pending&&v.pending.owner==='you'&&!v.winner&&!S.counterNeed&&!S.counterWait){S.counterWait=true;startCounter(v.pending.remaining);return}
   if(v.winner&&!S.over){S.over=true;if(S.mode==='tutorial')tutorialComplete();else gameOver(v.winner)}
 }
-function unitReady(u,v){return v.canAct&&!u.acted&&!u.noAct&&!terrainUiUnitIn(v,u,'wind')&&!(u.key==='bomber'&&u.cooldown>0)&&!(u.key==='strat'&&u.prep>0)}
+function unitReady(u,v){return v.canAct&&!u.acted&&!u.noAct&&!terrainUiUnitIn(v,u,'wind')&&!terrainUiColdwaveFrozen(v,u)&&!(u.key==='bomber'&&u.cooldown>0)&&!(u.key==='strat'&&u.prep>0)}
 function renderUnits(v){
   var sel=$('gUnits');sel.innerHTML='<option value="">'+escS(TT('选择单位'))+'</option>';
   ['bomber','fighter','recon','awacs','strat','missile','decoy'].forEach(function(k){v.units.filter(function(u){return u.key===k}).forEach(function(u,i){
-var st=(u.noAct?TT('本回合不可行动'):u.acted?TT('已行动'):u.key==='bomber'&&u.cooldown>0?TT('休整 1 回合'):u.key==='strat'&&u.prep>0?TT('准备')+' '+u.prep:terrainUiUnitIn(v,u,'wind')?TT('强风带内不可行动'):TT('可用'))+(u.key==='awacs'&&u.awacsCd>0?' · '+TT('预警冷却'):'')+(!u.acted&&!u.noAct&&terrainUiUnitIn(v,u,'thunder')?' · '+TT('雷暴区行动 +1K'):'');
+var st=(u.noAct?TT('本回合不可行动'):u.acted?TT('已行动'):u.key==='bomber'&&u.cooldown>0?TT('休整 1 回合'):u.key==='strat'&&u.prep>0?TT('准备')+' '+u.prep:terrainUiUnitIn(v,u,'wind')?TT('强风带内不可行动'):terrainUiColdwaveFrozen(v,u)?TT('寒潮内无法行动'):TT('可用'))+(u.key==='awacs'&&u.awacsCd>0?' · '+TT('预警冷却'):'')+(!u.acted&&!u.noAct&&terrainUiUnitIn(v,u,'thunder')?' · '+TT('雷暴区行动 +1K'):'');
     var o=document.createElement('option');o.value=u.id;o.textContent=TT(u.name)+(i?' '+(i+1):'')+' · '+st;if(S.sel===u.id)o.selected=true;sel.appendChild(o);
   })});
   if(S.sel)sel.value=S.sel;else sel.value='';
@@ -252,8 +289,8 @@ function renderActs(v){
   }
   var repairMin=2,repairAny=false;v.units.forEach(function(x){x.cells.forEach(function(c){if(c.hit&&!repairBlockedUi(v,c.x,c.y)){repairAny=true;if(x.repairK===1)repairMin=1}})});
   $('aRepair').disabled=!v.canAct||!repairAny||v.k<repairMin;$('aRepair').textContent=repairMin===1?'修理 1K':'修理';$('aRepair').classList.toggle('on',S.repair);
-  $('aSpeed').disabled=!showSpeed||u.prep<=0||!v.canAct||u.acted||u.noAct||v.k<(1+stormTax);
-  $('aSuicide').disabled=!showSuicide||!v.canAct||u.acted||u.noAct||v.k<(2+stormTax);$('aSuicide').textContent='自杀攻击 '+(2+stormTax)+'K';$('aSuicide').classList.toggle('on',!!S.suicide);
+  $('aSpeed').disabled=!showSpeed||u.prep<=0||!v.canAct||u.acted||u.noAct||terrainUiColdwaveFrozen(v,u)||v.k<(1+stormTax);
+  $('aSuicide').disabled=!showSuicide||!v.canAct||u.acted||u.noAct||terrainUiColdwaveFrozen(v,u)||v.k<(2+stormTax);$('aSuicide').textContent='自杀攻击 '+(2+stormTax)+'K';$('aSuicide').classList.toggle('on',!!S.suicide);
   $('gEnd').disabled=!v.canAct;
   var tip=$('tpTip');
   if(tip){
@@ -284,6 +321,7 @@ function pick(u,v){
   if(u.noAct){toast('该战斗机本回合不可行动（预警反击后休整）');return}
   if(u.acted){toast('该单位已行动');return}
   if(terrainUiUnitIn(v,u,'wind')){toast('强风带内的飞机不可行动');return}
+  if(terrainUiColdwaveFrozen(v,u)){toast('寒潮内的一格单位无法行动，且无法发挥作用');return}
 if(u.key==='bomber'&&u.cooldown>0){toast('轰炸机休整中：本回合不可行动，下回合恢复');return}
   S.sel=u.id;S.repair=false;S.suicide=false;S.preview=null;S.move=(u.key==='decoy'||u.key==='repairtruck');S.jam=false;S.awacsTarget=null;S.awacsModal=false;
   if(u.key==='awacs'){S.awacsMode='recon';S.scout='basic'}else S.awacsMode=null;

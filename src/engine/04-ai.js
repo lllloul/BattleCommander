@@ -2,7 +2,7 @@
   // ---------------------------------------------------------------- AI
   // 地狱难度：AI 直接看到玩家所有单位位置（不需要侦察），目标选择优先击毁高价值/残血单位
   function hellAction(g, pid, P, F, k) {
-    var ready = P.board.units.filter(function (u) { return u.alive && u.noActRound !== g.round && !P.acted.has(u.id) && !terrainUnitIn(g, 'wind', u, pid); });
+    var ready = P.board.units.filter(function (u) { return u.alive && u.noActRound !== g.round && !P.acted.has(u.id) && !terrainUnitIn(g, 'wind', u, pid) && !terrainBoardColdwaveFrozen(P.board, u); });
     var enemy = F.board.units.filter(function (u) { return u.alive; });
     var baseVal = { strat: 5, bomber: 4, fighter: 3.2, transport: 3, recon: 2.2, repairtruck: 2.6, missile: 1.2, decoy: 1, balloon: 0.4 };
     var cellVal = {};
@@ -102,7 +102,7 @@
     action: function (g, pid, level) {
       var P = g.players[pid], F = g.players[other(pid)], k = P.k, dumb = level === 'easy', hard = level === 'hard';
       if (level === 'hell') return hellAction(g, pid, P, F, k);
-      var ready = P.board.units.filter(function (u) { return u.alive && u.noActRound !== g.round && !P.acted.has(u.id) && !terrainUnitIn(g, 'wind', u, pid); });
+      var ready = P.board.units.filter(function (u) { return u.alive && u.noActRound !== g.round && !P.acted.has(u.id) && !terrainUnitIn(g, 'wind', u, pid) && !terrainBoardColdwaveFrozen(P.board, u); });
       var rand = function (n) { return Math.floor(Math.random() * n); };
       var hitSet = P.know.hit, missSet = P.know.miss;
       var hits = Array.from(hitSet).map(parseKey).filter(function (c) { return !missSet.has(ck(c[0], c[1])); });
@@ -213,7 +213,7 @@
     },
     awacsReaction: function (g, pid, level) {
       var P = g.players[pid];
-      var fighters = P.board.units.filter(function (u) { return u.alive && u.key === 'fighter' && u.noActRound !== g.round && !terrainUnitIn(g, 'wind', u, pid); });
+      var fighters = P.board.units.filter(function (u) { return u.alive && u.key === 'fighter' && u.noActRound !== g.round && !terrainUnitIn(g, 'wind', u, pid) && !terrainBoardColdwaveFrozen(P.board, u); });
       if (!fighters.length) return { counter: false };
       if (level === 'easy' && Math.random() < 0.3) return { counter: false };
       var hits = Array.from(P.know.hit).map(parseKey).filter(function (c) { return !P.know.miss.has(ck(c[0], c[1])); });

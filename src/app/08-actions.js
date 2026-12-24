@@ -25,7 +25,7 @@ function aiPause(base){var on=!!(S.prefs&&S.prefs.aiWait);return Math.round(on?a
 function terrainAIFallback(g){
   // 雷暴会让原定攻击超出 K；强风带会让目标或单位不可行动。这里给 AI 找一个合法行动，避免它直接空过回合。
   var P=g.players.B, k=P.k;
-  var ready=P.board.units.filter(function(u){return u.alive&&u.noActRound!==g.round&&!P.acted.has(u.id)&&!BG.terrainUnitIn(g,'wind',u,'B');});
+  var ready=P.board.units.filter(function(u){return u.alive&&u.noActRound!==g.round&&!P.acted.has(u.id)&&!BG.terrainUnitIn(g,'wind',u,'B')&&!BG.terrainColdwaveFrozen(g,u,'B');});
   for(var i=0;i<ready.length;i++){
     var u=ready[i];
     if(['fighter','bomber','strat'].indexOf(u.key)<0) continue;
@@ -145,7 +145,7 @@ function doTarget(x,y){
     if(v.k<2){toast('K 不足（自杀式攻击要 2K）');return}
     doSuicideTarget(u,x,y);return;
   }
-  if(!u||!unitReady(u,v)){toast(terrainUiUnitIn(v,u,'wind')?'强风带内的飞机不可行动':'该单位不能行动');return}
+  if(!u||!unitReady(u,v)){toast(terrainUiUnitIn(v,u,'wind')?'强风带内的飞机不可行动':terrainUiColdwaveFrozen(v,u)?'寒潮内的一格单位无法行动':'该单位不能行动');return}
   if(u.key==='missile'||u.key==='decoy'||u.key==='transport'){toast('该单位不能攻击');return}
   S.preview=null;
   var cells=preview(v,u,[x,y]);
