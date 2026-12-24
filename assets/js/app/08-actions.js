@@ -79,7 +79,7 @@ function startCounter(n){S.counterNeed=n;S.counterPick=[];if(isMobile())S.tab='e
 function finishCounter(t){
   if(S.mode==='tutorial'){
     var st=tutCurrent();
-    if(!st||st.kind!=='counter'||!st.counterOk||!st.counterOk(t)){toast((st&&st.why)||'请点击高亮格选择反击目标');S.counterPick=[];renderGame();return}
+    if(!st||st.kind!=='counter'||!st.counterOk||!st.counterOk(t)){toast((st&&st.why)||tutTr('toast.counterHighlighted','请点击高亮格选择反击目标'));S.counterPick=[];renderGame();return}
     S.counterNeed=0;S.counterPick=[];S.counterWait=true;
     if(t&&t.length){FX.add('counter',t,'enemy',650);Sfx.play('counter');screenFlash()}
     var rr=S.game.act('A',{type:'counter',targets:t});
@@ -107,17 +107,25 @@ function awacsSkip(){
 function showAwacsPrompt(v){
   var tutStep=(S.mode==='tutorial'&&Tut.active)?tutCurrent():null;
   var noSkip=!!(tutStep&&tutStep.kind==='awacsReact');
-var html='<h2>预警机发现敌方侦察！</h2><p>敌方侦察进入了预警区。可在本回合开始前用 <b>1 架战斗机</b> 反击：<b>免费</b>攻击敌方任意 1 格；出击的战斗机<b>本回合不能行动</b>，我方预警反击随后<b>冷却 1 个敌方回合</b>（多架预警机共享）。若不反击，敌方不会发现触发了预警机。</p>';
-  if(noSkip)html+='<p style="color:var(--gold)">教学关卡：请选择战斗机完成一次预警反击。</p>';
-  html+='<div class="row">';
-  if(!noSkip)html+='<button id="awSkip">放弃（敌方不会发现）</button>';
-  (v.reaction.fighters||[]).forEach(function(f,i){html+='<button class="awF'+(i===0?' primary':'')+'" data-fid="'+f.id+'">用战斗机反击（HP '+f.hp+(f.noAct?' · 本回合禁动':'')+'）</button>'});
-  html+='</div>';
+  var html='';
+  if(noSkip&&tutPackActive()){
+    var fbtns='';(v.reaction.fighters||[]).forEach(function(f,i){
+      var lab=tutTrf('awacs.fighterBtn','用战斗机反击（HP {hp}{noAct}）',{hp:f.hp,noAct:f.noAct?tutTr('awacs.noAct',' · 本回合禁动'):''});
+      fbtns+='<button class="awF'+(i===0?' primary':'')+'" data-fid="'+f.id+'">'+lab+'</button>';
+    });
+    html=tutTrf('awacs.tutorialHtml','',{fighters:fbtns});
+  }else{
+    html='<h2>预警机发现敌方侦察！</h2><p>敌方侦察进入了预警区。可在本回合开始前用 <b>1 架战斗机</b> 反击：<b>免费</b>攻击敌方任意 1 格；出击的战斗机<b>本回合不能行动</b>，我方预警反击随后<b>冷却 1 个敌方回合</b>（多架预警机共享）。若不反击，敌方不会发现触发了预警机。</p>';
+    if(noSkip)html+='<p style="color:var(--gold)">教学关卡：请选择战斗机完成一次预警反击。</p>';
+    html+='<div class="row">';
+    if(!noSkip)html+='<button id="awSkip">放弃（敌方不会发现）</button>';
+    (v.reaction.fighters||[]).forEach(function(f,i){html+='<button class="awF'+(i===0?' primary':'')+'" data-fid="'+f.id+'">用战斗机反击（HP '+f.hp+(f.noAct?' · 本回合禁动':'')+'）</button>'});
+    html+='</div>';
+  }
   $('obox').innerHTML=html;$('overlay').classList.remove('hidden');try{Sfx.play('react')}catch(e){}
   var sk=$('awSkip');if(sk)sk.onclick=function(){hideOverlay();S.awacsModal=true;awacsSkip()};
-  $('obox').querySelectorAll('.awF').forEach(function(btn){btn.onclick=function(){hideOverlay();S.awacsModal=false;S.awacsTarget={fighterId:btn.dataset.fid};S.preview=null;if(isMobile())S.tab='enemy';toast('点击敌方棋盘选择 1 格反击目标');renderGame()}});
+  $('obox').querySelectorAll('.awF').forEach(function(btn){btn.onclick=function(){hideOverlay();S.awacsModal=false;S.awacsTarget={fighterId:btn.dataset.fid};S.preview=null;if(isMobile())S.tab='enemy';toast(tutTr('awacs.toast.pickTarget','点击敌方棋盘选择 1 格反击目标'));renderGame()}});
 }
-
 /* target execute (desktop immediate / mobile preview) */
 function reconWarnSig(v){
   if(!v||!v.log||!v.log.length)return '';

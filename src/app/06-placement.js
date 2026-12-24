@@ -236,9 +236,15 @@ function undoPlace(){
 function renderPlace(){
   var total=placeTotal()+placeCount(),left=placeTotal();
   var tutP=(S.mode==='tutorial'&&Tut.phase==='place');
-  $('pLeft').textContent=(tutP?'布阵教学 · ':'')+'已放 '+placeCount()+' / '+total+'（剩余 '+left+'）'+(S.place.selKey?' · 已选 '+BG.UNITS[S.place.selKey].name+' '+S.place.rot+'°':' · 请选择单位');
+  if(tutP&&tutPackActive()){
+    var psel=tutTr('place.choose','请选择单位');
+    if(S.place.selKey)psel=tutTrf('place.pickSelected','已选：{unit}',{unit:TT(BG.UNITS[S.place.selKey].name)});
+    $('pLeft').textContent=tutTrf('place.progress','布阵教学 · 已放 {placed} / {total}（剩余 {left}） · {selection}',{placed:placeCount(),total:total,left:left,selection:psel});
+  }else{
+    $('pLeft').textContent=(tutP?'布阵教学 · ':'')+'已放 '+placeCount()+' / '+total+'（剩余 '+left+'）'+(S.place.selKey?' · 已选 '+BG.UNITS[S.place.selKey].name+' '+S.place.rot+'°':' · 请选择单位');
+  }
   if(!tutP&&S.game&&BG.terrainView){var ptv=BG.terrainView(S.game,'A');if(ptv){$('pLeft').textContent+=' · 我方种子 '+(ptv.seedText||'none');if(!ptv.empty){var hints=[];if(ptv.cities.length)hints.push('城市不可部署');if(ptv.mountains.length)hints.push('山地仅部署一格单位');if(ptv.ocean.length)hints.push('海洋不可部署维修车/诱饵');if(hints.length)$('pLeft').textContent+=' · '+hints.join('；');}}}
-  $('pPick').textContent=S.place.selKey?('已选：'+BG.UNITS[S.place.selKey].name):'选择单位';
+  $('pPick').textContent=S.place.selKey?(tutPackActive()?tutTrf('place.pickSelected','已选：{unit}',{unit:TT(BG.UNITS[S.place.selKey].name)}):('已选：'+BG.UNITS[S.place.selKey].name)):tutTr('place.choose','选择单位');
   $('pUndo').disabled=!S.place.order.length;
   $('pRot').disabled=!S.place.selKey||tutP;
   $('pRand').disabled=left<=0||tutP;
@@ -265,7 +271,7 @@ function placeAt(x,y){
   if(!k){toast('请先选择单位');return false}
   if(S.mode==='tutorial'&&Tut.phase==='place'){
     var sn=tutSnap(k,[x,y]);
-    if(!sn){toast('请放在高亮的目标位置');return false}
+    if(!sn){toast(tutTr('toast.placeTargetHighlighted','请放在高亮的目标位置'));return false}
     x=sn[0];y=sn[1];
   }
   var r=S.game.place('A',k,S.place.rot,x,y);
@@ -279,7 +285,7 @@ function placeAt(x,y){
   return true;
 }
 function randomPlace(){
-  if(S.mode==='tutorial'&&Tut.phase==='place'){toast('教学布阵请按高亮位置放置');return}
+  if(S.mode==='tutorial'&&Tut.phase==='place'){toast(tutTr('toast.placeOnlyHighlighted','教学布阵请按高亮位置放置'));return}
   var g=S.game,fail=false;
   Object.keys(S.place.remaining).forEach(function(k){
     var n=S.place.remaining[k]||0;

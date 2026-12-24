@@ -17,7 +17,7 @@
       '<li><b>Settings &amp; account:</b> language (简体中文 / 繁體中文 / English / Русский), 5 themes (military green, deep sea blue, night violet, lava orange, crimson), volume, AI wait, reset, change password (no old password; enter new twice), logout (password + two confirmations; account data kept), plus top-right Switch Account. Saved per account.</li>',
       '<li><b>Online:</b> online count refreshes every second; leaderboard lists all players sorted by PvP wins. Custom PvE uses custom width/height and budget cap, and is unranked. PvP forfeit: closing or reloading the page during a live PvP game counts as surrender (opponent wins; both players get the same match result recorded). Five consecutive own turns without a successful action also auto-forfeit; simply ending the turn or the 45 s timeout counts as inactivity, while any successful attack, scout, move, repair, jam or counter resets the counter. The turn timer shows “idle n/5”.</li>',
       '</ul>',
-      '<p style="color:var(--muted)">Tips: the Tutorial (30 steps) and detailed battle log remain in Chinese for now. Switch to 简体中文 for the complete rule book.</p>'
+      '<p style="color:var(--muted)">Tips: the 30-step interactive tutorial now follows the selected interface language. The engine-generated detailed battle log remains in Chinese for now; switch to 简体中文 for the complete original rule book.</p>'
     ].join(''),
     ru: [
       '<h3>Командующий авиацией — краткие правила (Русский)</h3>',
@@ -35,7 +35,7 @@
       '<li><b>Настройки и аккаунт:</b> язык (简体中文 / 繁體中文 / English / Русский), 5 тем (хаки, глубокое море, ночной фиолет, лава, багрянец), громкость, задержка ИИ, сброс, смена пароля (без старого, новый дважды), выход (пароль + два подтверждения; данные сохраняются) и кнопка «Сменить аккаунт» справа вверху. Всё сохраняется в аккаунте.</li>',
       '<li><b>Онлайн:</b> число игроков обновляется каждую секунду; рейтинг показывает всех по победам PvP. Своя PvE: свои размеры и лимит бюджета, без рейтинга. PvP-сдача: закрытие или перезагрузка страницы во время идущего PvP-боя считается сдачей (противник побеждает, обоим записывается результат этой партии). Пять своих ходов подряд без успешного действия — тоже автоматическая сдача; просто нажатие «завершить ход» и таймаут 45 с считаются бездействием, а успешная атака, разведка, ход, ремонт, глушение или контратака сбрасывают счётчик. В таймере отображается «простой n/5».</li>',
       '</ul>',
-      '<p style="color:var(--muted)">Примечание: пошаговое обучение (30 шагов) и подробный журнал боя пока на китайском. Переключитесь на 简体中文 для полной книги правил.</p>'
+      '<p style="color:var(--muted)">Примечание: пошаговое обучение (30 шагов) теперь следует выбранному языку интерфейса. Подробный журнал боя, создаваемый движком, пока остаётся на китайском; переключитесь на 简体中文 для полной книги правил.</p>'
     ].join('')
   };
 

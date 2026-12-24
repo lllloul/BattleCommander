@@ -137,7 +137,8 @@ Net.forfeitOnLeave=function(reason){
 
 function showTransportPrompt(){
   var tut=(S.mode==='tutorial');
-  $('obox').innerHTML='<h2>运输机抵达</h2><p>第 10 回合：可在自己的棋盘放置一架运输机（可以覆盖残骸），在场时每回合 K 变为 3；被击毁后恢复 2。'+(tut?'<br><b style="color:var(--gold)">教学关卡：请放置运输机（不能跳过）。</b>':'也可以跳过。')+'</p><div class="row">'+(tut?'':'<button id="tpSkip">跳过</button>')+'<button id="tpGo" class="primary">放置运输机</button>'+(tut?'<button id="tpTutExit">退出教学</button>':'')+'</div>';
+  var tpzh='<h2>运输机抵达</h2><p>第 10 回合：可在自己的棋盘放置一架运输机（可以覆盖残骸），在场时每回合 K 变为 3；被击毁后恢复 2。'+(tut?'<br><b style="color:var(--gold)">教学关卡：请放置运输机（不能跳过）。</b>':'也可以跳过。')+'</p><div class="row">'+(tut?'':'<button id="tpSkip">跳过</button>')+'<button id="tpGo" class="primary">放置运输机</button>'+(tut?'<button id="tpTutExit">退出教学</button>':'')+'</div>';
+  $('obox').innerHTML=(tut?tutTr('transport.promptHtml',tpzh):tpzh);
   $('overlay').classList.remove('hidden');
   Sfx.play('transport');
   if(!tut)$('tpSkip').onclick=function(){hideOverlay();sendTransport(null)};
@@ -148,8 +149,8 @@ function sendTransport(p){
   if(S.mode==='tutorial'){
     var tst=tutCurrent();
     if(!tst||tst.kind!=='transport')return;
-    if(!p){toast('教学关卡请放置运输机');renderGame();return}
-    if(!tst.transportOk||!tst.transportOk(p)){toast(tst.why||'请放在高亮区域（中心 (18,18)，保持默认方向）');S.tp={rot:0,preview:null};renderGame();return}
+    if(!p){toast(tutTr('toast.transportPlace','教学关卡请放置运输机'));renderGame();return}
+    if(!tst.transportOk||!tst.transportOk(p)){toast(tst.why||tutTr('step.transport.why','请放在高亮区域（中心 (18,18)，保持默认方向）'));S.tp={rot:0,preview:null};renderGame();return}
     var rt=S.game.act('A',{type:'transport',x:p[0],y:p[1],rot:S.tp?S.tp.rot:0});
     if(!rt.ok){toast(rt.error);renderGame();return}
     S.tp=null;sync();renderGame();tutAfterTransport();return;

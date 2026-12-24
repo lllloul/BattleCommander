@@ -1,7 +1,7 @@
 /* ===== src/i18n/01-languages-en.js · 语言列表 LANGS、English 词典 ===== */
 /* 空战指挥官 i18n：简体中文 / 繁體中文 / English / Русский
    默认语言为简体中文；繁體中文用字级转换（覆盖全部界面、指南、教学与战报），
-   English / Русский 使用界面词典 + 动态文本模式；长文规则与 30 步教学提供本地化速览/保留原文。 */
+   English / Русский 使用界面词典 + 动态文本模式；长文规则提供本地化速览，30 步教学由 app/15a-tutorial-i18n.js 提供完整本地化。 */
 (function () {
   'use strict';
   var LANGS = [
@@ -234,6 +234,35 @@
     '本回合不可行动': 'Не может действовать в этом ходу', '已行动': 'Уже действовал', '休整 1 回合': 'Отдых 1 раунд', '准备': 'Подготовка', '可用': 'Готов', '预警冷却': 'Перезарядка ДРЛО'
   };
 
+/* ===== src/i18n/02b-ui-extra.js · 教学常用动态按钮/状态词补充（EN/RU）；与既有词典同闭包 ===== */
+/* 07-game-ui.js 在拼接动态 HUD 标签后调用 TT()，此处提供精确匹配，避免教学提示已翻译而按钮仍为中文。 */
+Object.assign(EN, {
+  '方向:横': 'Direction: Horizontal', '方向:纵': 'Direction: Vertical',
+  '方向:横 (R)': 'Direction: Horizontal (R)', '方向:纵 (R)': 'Direction: Vertical (R)',
+  '横': 'Horizontal', '纵': 'Vertical', '基础': 'Basic', '高级': 'Advanced', '（雷暴）': ' (thunderstorm)',
+  '侦察 2K': 'Recon 2K', '侦察 3K': 'Recon 3K',
+  '侦察 2K（雷暴）': 'Recon 2K (thunderstorm)', '侦察 3K（雷暴）': 'Recon 3K (thunderstorm)',
+  '干扰 1K': 'Jam 1K', '干扰 2K': 'Jam 2K',
+  '侦察:基础': 'Recon: Basic', '侦察:高级': 'Recon: Advanced',
+  '自杀攻击 2K': 'Suicide Attack 2K', '自杀攻击 3K': 'Suicide Attack 3K',
+  '放置运输机': 'Place Transport', '跳过': 'Skip', '用战斗机反击': 'Counter with fighter',
+  '查看完整战报': 'View Full Report', '再学一次': 'Learn Again', '开始战斗教学': 'Start Combat Tutorial',
+  '返回登录': 'Back to Login', '教学完成': 'Tutorial Complete', '教学关卡：请选择战斗机完成一次预警反击。': 'Tutorial: choose a fighter to perform one AWACS reaction.'
+});
+Object.assign(RU, {
+  '方向:横': 'Направление: Горизонтально', '方向:纵': 'Направление: Вертикально',
+  '方向:横 (R)': 'Направление: Горизонтально (R)', '方向:纵 (R)': 'Направление: Вертикально (R)',
+  '横': 'Горизонтально', '纵': 'Вертикально', '基础': 'Базовая', '高级': 'Продвинутая', '（雷暴）': ' (гроза)',
+  '侦察 2K': 'Разведка 2K', '侦察 3K': 'Разведка 3K',
+  '侦察 2K（雷暴）': 'Разведка 2K (гроза)', '侦察 3K（雷暴）': 'Разведка 3K (гроза)',
+  '干扰 1K': 'Глушение 1K', '干扰 2K': 'Глушение 2K',
+  '侦察:基础': 'Разведка: базовая', '侦察:高级': 'Разведка: продвинутая',
+  '自杀攻击 2K': 'Таран 2K', '自杀攻击 3K': 'Таран 3K',
+  '放置运输机': 'Разместить транспортник', '跳过': 'Пропустить', '用战斗机反击': 'Контратака истребителем',
+  '查看完整战报': 'Полный отчёт', '再学一次': 'Пройти снова', '开始战斗教学': 'Начать боевое обучение',
+  '返回登录': 'Вернуться ко входу', '教学完成': 'Обучение завершено', '教学关卡：请选择战斗机完成一次预警反击。': 'Обучение: выберите истребитель и выполните одну реакцию ДРЛО.'
+});
+
 /* ===== src/i18n/03-zh-hant-patterns.js · EN/RU 动态模式 PATTERNS、繁體词组优先表与逐字映射、toTrad ===== */
   var DICTS = { en: EN, ru: RU };
   var PATTERNS = {
@@ -455,7 +484,7 @@
       '<li><b>Settings &amp; account:</b> language (简体中文 / 繁體中文 / English / Русский), 5 themes (military green, deep sea blue, night violet, lava orange, crimson), volume, AI wait, reset, change password (no old password; enter new twice), logout (password + two confirmations; account data kept), plus top-right Switch Account. Saved per account.</li>',
       '<li><b>Online:</b> online count refreshes every second; leaderboard lists all players sorted by PvP wins. Custom PvE uses custom width/height and budget cap, and is unranked. PvP forfeit: closing or reloading the page during a live PvP game counts as surrender (opponent wins; both players get the same match result recorded). Five consecutive own turns without a successful action also auto-forfeit; simply ending the turn or the 45 s timeout counts as inactivity, while any successful attack, scout, move, repair, jam or counter resets the counter. The turn timer shows “idle n/5”.</li>',
       '</ul>',
-      '<p style="color:var(--muted)">Tips: the Tutorial (30 steps) and detailed battle log remain in Chinese for now. Switch to 简体中文 for the complete rule book.</p>'
+      '<p style="color:var(--muted)">Tips: the 30-step interactive tutorial now follows the selected interface language. The engine-generated detailed battle log remains in Chinese for now; switch to 简体中文 for the complete original rule book.</p>'
     ].join(''),
     ru: [
       '<h3>Командующий авиацией — краткие правила (Русский)</h3>',
@@ -473,7 +502,7 @@
       '<li><b>Настройки и аккаунт:</b> язык (简体中文 / 繁體中文 / English / Русский), 5 тем (хаки, глубокое море, ночной фиолет, лава, багрянец), громкость, задержка ИИ, сброс, смена пароля (без старого, новый дважды), выход (пароль + два подтверждения; данные сохраняются) и кнопка «Сменить аккаунт» справа вверху. Всё сохраняется в аккаунте.</li>',
       '<li><b>Онлайн:</b> число игроков обновляется каждую секунду; рейтинг показывает всех по победам PvP. Своя PvE: свои размеры и лимит бюджета, без рейтинга. PvP-сдача: закрытие или перезагрузка страницы во время идущего PvP-боя считается сдачей (противник побеждает, обоим записывается результат этой партии). Пять своих ходов подряд без успешного действия — тоже автоматическая сдача; просто нажатие «завершить ход» и таймаут 45 с считаются бездействием, а успешная атака, разведка, ход, ремонт, глушение или контратака сбрасывают счётчик. В таймере отображается «простой n/5».</li>',
       '</ul>',
-      '<p style="color:var(--muted)">Примечание: пошаговое обучение (30 шагов) и подробный журнал боя пока на китайском. Переключитесь на 简体中文 для полной книги правил.</p>'
+      '<p style="color:var(--muted)">Примечание: пошаговое обучение (30 шагов) теперь следует выбранному языку интерфейса. Подробный журнал боя, создаваемый движком, пока остаётся на китайском; переключитесь на 简体中文 для полной книги правил.</p>'
     ].join('')
   };
 

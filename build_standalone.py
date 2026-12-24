@@ -5,15 +5,15 @@
   src/index.template.html   仅 HTML 外壳（占位符 @BUILD:STYLES / @BUILD:SCRIPTS）
   src/styles/*.css          10 个样式模块
   src/engine/*.js           5 个规则引擎模块（同一闭包，构建为一个 engine bundle）
-  src/i18n/*.js             5 个多语言模块（同一闭包，构建为一个 i18n bundle）
-  src/app/*.js              19 个界面/业务模块（00-state … 17-bootstrap）
+  src/i18n/*.js             6 个多语言模块（同一闭包，构建为一个 i18n bundle；含教学 HUD 补充词）
+  src/app/*.js              20 个界面/业务模块（00-state … 17-bootstrap；含 15a 教学语言包）
 
 构建产物：
   index.html                拆分版入口：HTML 外壳 + assets/ 外部 CSS/JS（生产使用）
   assets/styles/*.css       10 个样式文件（逐个独立）
   assets/js/i18n.js         i18n 拼接产物（同一闭包）
   assets/js/engine.js       engine 拼接产物（同一闭包；与 game.js 相同）
-  assets/js/app/*.js        19 个功能文件：原 src/app 文件去掉共享外层 IIFE 后按顺序独立加载
+  assets/js/app/*.js        20 个功能文件：原 src/app 文件去掉共享外层 IIFE 后按顺序独立加载
   standalone.html           单文件版（CSS + JS 全部内联，供离线双击 / 发送；格式同旧 index.html）
   game.js / i18n.js         兼容产物（Node 测试 require('./game.js')；旧引用）
 

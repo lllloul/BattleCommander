@@ -79,7 +79,7 @@ $('lobbyCancel').onclick=function(){
   show('home');renderUserBar();
 };
 $('gSur').onclick=function(){
-  if(S.mode==='tutorial'){toast('教学关卡无需投降，可点提示条上的「退出教学」');return}
+  if(S.mode==='tutorial'){toast(tutTr('toast.surrenderDisabled','教学关卡无需投降，可点提示条上的「退出教学」'));return}
   if(!S.view||S.view.winner)return;
   askConfirm('确认投降？',function(){
     clearGamePrompts();
@@ -143,7 +143,7 @@ function resetLegalRoster(){
   renderRoster();
 }
 $('rFix').onclick=function(){resetLegalRoster();saveCurrentMapLineup('player');if(S.mode==='ai')saveCurrentMapLineup('ai');flushMapLineupSave();try{Sfx.play('reset')}catch(e){}};
-$('pRot').onclick=function(){if(S.mode==='tutorial'&&Tut.phase==='place'){toast('教学布阵请保持默认方向');return}S.place.rot=(S.place.rot+90)%360;renderPlace();try{Sfx.play('rotate')}catch(e){}};
+$('pRot').onclick=function(){if(S.mode==='tutorial'&&Tut.phase==='place'){toast(tutTr('toast.placeKeepRotation','教学布阵请保持默认方向'));return}S.place.rot=(S.place.rot+90)%360;renderPlace();try{Sfx.play('rotate')}catch(e){}};
 $('pRand').onclick=randomPlace;
 $('pUndo').onclick=undoPlace;
 $('pPick').onclick=togglePlacePanel;
@@ -179,7 +179,7 @@ pc.addEventListener('pointerdown',function(e){
   var tutP=(S.mode==='tutorial'&&Tut.phase==='place');
   if(isMobile()){
     var ap=p;
-    if(tutP){var sn=tutSnap(S.place.selKey,p);if(!sn){if(S.placePreview&&previewOk()&&S.placePreview[0]===p[0]&&S.placePreview[1]===p[1]){placeAt(p[0],p[1]);return}toast('请点击高亮位置');return}ap=sn}
+    if(tutP){var sn=tutSnap(S.place.selKey,p);if(!sn){if(S.placePreview&&previewOk()&&S.placePreview[0]===p[0]&&S.placePreview[1]===p[1]){placeAt(p[0],p[1]);return}toast(tutTr('toast.placeClickHighlighted','请点击高亮位置'));return}ap=sn}
     if(S.placePreview&&S.placePreview[0]===ap[0]&&S.placePreview[1]===ap[1]){
       if(previewOk())placeAt(ap[0],ap[1]);else toast('这里放不下');
     }else{S.placePreview=ap;renderPlace()}
@@ -252,9 +252,9 @@ window.addEventListener('keydown',function(e){
     if(!$('place').classList.contains('hidden')){e.preventDefault();undoPlace();return}
   }
   if((k==='r'||k==='R')){
-    if(S.tp){if(S.mode==='tutorial'){toast('教学关卡请保持默认方向');return}S.tp.rot=(S.tp.rot+90)%360;renderGame();return}
+    if(S.tp){if(S.mode==='tutorial'){toast(tutTr('toast.transportKeepRotation','教学关卡请保持默认方向'));return}S.tp.rot=(S.tp.rot+90)%360;renderGame();return}
     if(!$('place').classList.contains('hidden')){
-      if(S.mode==='tutorial'&&Tut.phase==='place'){toast('教学布阵请保持默认方向');return}
+      if(S.mode==='tutorial'&&Tut.phase==='place'){toast(tutTr('toast.placeKeepRotation','教学布阵请保持默认方向'));return}
       if(S.place.selKey){S.place.rot=(S.place.rot+90)%360;renderPlace()}
       return;
     }

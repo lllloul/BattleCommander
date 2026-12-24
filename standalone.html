@@ -783,12 +783,12 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
 <div id="overlay" class="hidden"><div class="box" id="obox"></div></div>
 <div id="inviteLayer" class="hidden" aria-live="polite"><div class="invite-box" id="inviteBox"></div></div>
 
-<!-- ===== 多语言（由 src/i18n 构建，5 个模块） ===== -->
+<!-- ===== 多语言（由 src/i18n 构建，6 个模块） ===== -->
 <script>
 /* ===== src/i18n/01-languages-en.js · 语言列表 LANGS、English 词典 ===== */
 /* 空战指挥官 i18n：简体中文 / 繁體中文 / English / Русский
    默认语言为简体中文；繁體中文用字级转换（覆盖全部界面、指南、教学与战报），
-   English / Русский 使用界面词典 + 动态文本模式；长文规则与 30 步教学提供本地化速览/保留原文。 */
+   English / Русский 使用界面词典 + 动态文本模式；长文规则提供本地化速览，30 步教学由 app/15a-tutorial-i18n.js 提供完整本地化。 */
 (function () {
   'use strict';
   var LANGS = [
@@ -1021,6 +1021,35 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
     '本回合不可行动': 'Не может действовать в этом ходу', '已行动': 'Уже действовал', '休整 1 回合': 'Отдых 1 раунд', '准备': 'Подготовка', '可用': 'Готов', '预警冷却': 'Перезарядка ДРЛО'
   };
 
+/* ===== src/i18n/02b-ui-extra.js · 教学常用动态按钮/状态词补充（EN/RU）；与既有词典同闭包 ===== */
+/* 07-game-ui.js 在拼接动态 HUD 标签后调用 TT()，此处提供精确匹配，避免教学提示已翻译而按钮仍为中文。 */
+Object.assign(EN, {
+  '方向:横': 'Direction: Horizontal', '方向:纵': 'Direction: Vertical',
+  '方向:横 (R)': 'Direction: Horizontal (R)', '方向:纵 (R)': 'Direction: Vertical (R)',
+  '横': 'Horizontal', '纵': 'Vertical', '基础': 'Basic', '高级': 'Advanced', '（雷暴）': ' (thunderstorm)',
+  '侦察 2K': 'Recon 2K', '侦察 3K': 'Recon 3K',
+  '侦察 2K（雷暴）': 'Recon 2K (thunderstorm)', '侦察 3K（雷暴）': 'Recon 3K (thunderstorm)',
+  '干扰 1K': 'Jam 1K', '干扰 2K': 'Jam 2K',
+  '侦察:基础': 'Recon: Basic', '侦察:高级': 'Recon: Advanced',
+  '自杀攻击 2K': 'Suicide Attack 2K', '自杀攻击 3K': 'Suicide Attack 3K',
+  '放置运输机': 'Place Transport', '跳过': 'Skip', '用战斗机反击': 'Counter with fighter',
+  '查看完整战报': 'View Full Report', '再学一次': 'Learn Again', '开始战斗教学': 'Start Combat Tutorial',
+  '返回登录': 'Back to Login', '教学完成': 'Tutorial Complete', '教学关卡：请选择战斗机完成一次预警反击。': 'Tutorial: choose a fighter to perform one AWACS reaction.'
+});
+Object.assign(RU, {
+  '方向:横': 'Направление: Горизонтально', '方向:纵': 'Направление: Вертикально',
+  '方向:横 (R)': 'Направление: Горизонтально (R)', '方向:纵 (R)': 'Направление: Вертикально (R)',
+  '横': 'Горизонтально', '纵': 'Вертикально', '基础': 'Базовая', '高级': 'Продвинутая', '（雷暴）': ' (гроза)',
+  '侦察 2K': 'Разведка 2K', '侦察 3K': 'Разведка 3K',
+  '侦察 2K（雷暴）': 'Разведка 2K (гроза)', '侦察 3K（雷暴）': 'Разведка 3K (гроза)',
+  '干扰 1K': 'Глушение 1K', '干扰 2K': 'Глушение 2K',
+  '侦察:基础': 'Разведка: базовая', '侦察:高级': 'Разведка: продвинутая',
+  '自杀攻击 2K': 'Таран 2K', '自杀攻击 3K': 'Таран 3K',
+  '放置运输机': 'Разместить транспортник', '跳过': 'Пропустить', '用战斗机反击': 'Контратака истребителем',
+  '查看完整战报': 'Полный отчёт', '再学一次': 'Пройти снова', '开始战斗教学': 'Начать боевое обучение',
+  '返回登录': 'Вернуться ко входу', '教学完成': 'Обучение завершено', '教学关卡：请选择战斗机完成一次预警反击。': 'Обучение: выберите истребитель и выполните одну реакцию ДРЛО.'
+});
+
 /* ===== src/i18n/03-zh-hant-patterns.js · EN/RU 动态模式 PATTERNS、繁體词组优先表与逐字映射、toTrad ===== */
   var DICTS = { en: EN, ru: RU };
   var PATTERNS = {
@@ -1242,7 +1271,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
       '<li><b>Settings &amp; account:</b> language (简体中文 / 繁體中文 / English / Русский), 5 themes (military green, deep sea blue, night violet, lava orange, crimson), volume, AI wait, reset, change password (no old password; enter new twice), logout (password + two confirmations; account data kept), plus top-right Switch Account. Saved per account.</li>',
       '<li><b>Online:</b> online count refreshes every second; leaderboard lists all players sorted by PvP wins. Custom PvE uses custom width/height and budget cap, and is unranked. PvP forfeit: closing or reloading the page during a live PvP game counts as surrender (opponent wins; both players get the same match result recorded). Five consecutive own turns without a successful action also auto-forfeit; simply ending the turn or the 45 s timeout counts as inactivity, while any successful attack, scout, move, repair, jam or counter resets the counter. The turn timer shows “idle n/5”.</li>',
       '</ul>',
-      '<p style="color:var(--muted)">Tips: the Tutorial (30 steps) and detailed battle log remain in Chinese for now. Switch to 简体中文 for the complete rule book.</p>'
+      '<p style="color:var(--muted)">Tips: the 30-step interactive tutorial now follows the selected interface language. The engine-generated detailed battle log remains in Chinese for now; switch to 简体中文 for the complete original rule book.</p>'
     ].join(''),
     ru: [
       '<h3>Командующий авиацией — краткие правила (Русский)</h3>',
@@ -1260,7 +1289,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
       '<li><b>Настройки и аккаунт:</b> язык (简体中文 / 繁體中文 / English / Русский), 5 тем (хаки, глубокое море, ночной фиолет, лава, багрянец), громкость, задержка ИИ, сброс, смена пароля (без старого, новый дважды), выход (пароль + два подтверждения; данные сохраняются) и кнопка «Сменить аккаунт» справа вверху. Всё сохраняется в аккаунте.</li>',
       '<li><b>Онлайн:</b> число игроков обновляется каждую секунду; рейтинг показывает всех по победам PvP. Своя PvE: свои размеры и лимит бюджета, без рейтинга. PvP-сдача: закрытие или перезагрузка страницы во время идущего PvP-боя считается сдачей (противник побеждает, обоим записывается результат этой партии). Пять своих ходов подряд без успешного действия — тоже автоматическая сдача; просто нажатие «завершить ход» и таймаут 45 с считаются бездействием, а успешная атака, разведка, ход, ремонт, глушение или контратака сбрасывают счётчик. В таймере отображается «простой n/5».</li>',
       '</ul>',
-      '<p style="color:var(--muted)">Примечание: пошаговое обучение (30 шагов) и подробный журнал боя пока на китайском. Переключитесь на 简体中文 для полной книги правил.</p>'
+      '<p style="color:var(--muted)">Примечание: пошаговое обучение (30 шагов) теперь следует выбранному языку интерфейса. Подробный журнал боя, создаваемый движком, пока остаётся на китайском; переключитесь на 简体中文 для полной книги правил.</p>'
     ].join('')
   };
 
@@ -3055,7 +3084,7 @@ body[data-theme] .pw-eye:active,.pw-eye:active{transform:translateY(-50%)!import
   else global.BG = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
-<!-- ===== 界面应用（由 src/app 构建，19 个模块） ===== -->
+<!-- ===== 界面应用（由 src/app 构建，20 个模块） ===== -->
 <script>
 /* ===== src/app/00-state.js · 状态 S、主题表、设备识别、DOM 与通用小工具 ===== */
 (function(){
@@ -3763,9 +3792,9 @@ function renderRoster(){
     if(d>0&&!S.custom&&CAPLIMITS[k]&&nc>CAPLIMITS[k]){toast(BG.UNITS[k].name+'每场最多带 '+CAPLIMITS[k]+' 个（自定义 PvE 不限制）');return}
     if(isTut){
       var okMove=(k==='strat'&&d===-1)||(k==='recon'&&d===1);
-      if(!okMove){toast('教学编队：请减少战略轰炸机、增加侦察机');return}
-      if(k==='strat'&&nc<1){toast('教学编队至少保留 1 架战略轰炸机');return}
-      if(k==='recon'&&nc>2){toast('教学编队只需 2 架侦察机');return}
+      if(!okMove){toast(tutTr('toast.rosterReduce','教学编队：请减少战略轰炸机、增加侦察机'));return}
+      if(k==='strat'&&nc<1){toast(tutTr('toast.rosterKeepStrat','教学编队至少保留 1 架战略轰炸机'));return}
+      if(k==='recon'&&nc>2){toast(tutTr('toast.rosterOnlyTwoRecon','教学编队只需 2 架侦察机'));return}
     }
     counts[k]=nc;saveCurrentMapLineup(target);renderRoster();
   }});
@@ -3777,6 +3806,7 @@ function renderRoster(){
   }else{
     statHtml=(isTut?'编队教学 · ':(S.custom?'自定义 PvE · ':''))+(target==='player'?'▸ ':'')+sizeText()+' · 我方 <b>'+st.n+'</b> 架 · 总价 <b>$'+st.total+'</b> / 预算 <b>$'+cap+'</b>'+(lg.ok?' · <span style="color:#6fd67f">合法</span>':' · <span class="bad">'+lg.errors[0]+'</span>');
   }
+  if(isTut&&tutPackActive())statHtml=tutTrf('roster.stat.desktop','编队教学 · {size} · 我方 {n} 架 · 总价 ${total} / 预算 ${cap} · {status}',{size:sizeText(),n:st.n,total:st.total,cap:cap,status:lg.ok?'<span style="color:#6fd67f">'+tutTr('ui.legal','合法')+'</span>':'<span class="bad">'+TT(lg.errors[0]||'')+'</span>'});
   $('rStat').innerHTML=statHtml;
   var okAI=true;
   if(isAI){
@@ -3808,12 +3838,12 @@ function renderRoster(){
     $('rFix').classList.add('hidden');
     var tip=$('tutRosterTip');if(tip){
       tip.classList.remove('hidden');
-      $('tutRStep').textContent='编队教学';
+      $('tutRStep').textContent=tutTr('ui.rosterTitle','编队教学');
       var tt='';
-      if(targetOk&&lg.ok)tt='编队合法！总价 $'+st.total+' / 预算 $'+cap+'。点「布阵」进入放置单位环节。';
-      else if(st.total>cap)tt='当前总价 $'+st.total+' 超过 26×36 预算 $'+cap+'。点战略轰炸机的「−」减到 1 架（每减 1 架 −$60），再把侦察机加到 2 架（+$20），最终 8 架总价 $'+BG.rosterStats(TUT_ROSTER_TARGET).total+' 即可合法，然后点「布阵」。';
-      else if((S.counts.strat||0)>1)tt='总价已低于预算，但教学阵容只需 1 架战略轰炸机；继续点战略轰炸机的「−」减到 1 架。';
-      else tt='再把侦察机加到 2 架（+$20），总价 $'+BG.rosterStats(TUT_ROSTER_TARGET).total+' 合法后点「布阵」。';
+      if(targetOk&&lg.ok)tt=tutTrf('roster.tip.ok','编队合法！总价 ${total} / 预算 ${cap}。点「布阵」进入放置单位环节。',{total:st.total,cap:cap});
+      else if(st.total>cap)tt=tutTrf('roster.tip.over','当前总价 ${total} 超过 26×36 预算 ${cap}。点战略轰炸机的「−」减到 1 架（每减 1 架 −$60），再把侦察机加到 2 架（+$20），最终 8 架总价 ${targetTotal} 即可合法，然后点「布阵」。',{total:st.total,cap:cap,targetTotal:BG.rosterStats(TUT_ROSTER_TARGET).total});
+      else if((S.counts.strat||0)>1)tt=tutTr('roster.tip.reduceStrat','总价已低于预算，但教学阵容只需 1 架战略轰炸机；继续点战略轰炸机的「−」减到 1 架。');
+      else tt=tutTrf('roster.tip.addRecon','再把侦察机加到 2 架（+$20），总价 ${targetTotal} 合法后点「布阵」。',{targetTotal:BG.rosterStats(TUT_ROSTER_TARGET).total});
       $('tutRText').textContent=tt;
     }
     document.querySelectorAll('#rList .tut-hl').forEach(function(e){e.classList.remove('tut-hl')});
@@ -4133,9 +4163,15 @@ function undoPlace(){
 function renderPlace(){
   var total=placeTotal()+placeCount(),left=placeTotal();
   var tutP=(S.mode==='tutorial'&&Tut.phase==='place');
-  $('pLeft').textContent=(tutP?'布阵教学 · ':'')+'已放 '+placeCount()+' / '+total+'（剩余 '+left+'）'+(S.place.selKey?' · 已选 '+BG.UNITS[S.place.selKey].name+' '+S.place.rot+'°':' · 请选择单位');
+  if(tutP&&tutPackActive()){
+    var psel=tutTr('place.choose','请选择单位');
+    if(S.place.selKey)psel=tutTrf('place.pickSelected','已选：{unit}',{unit:TT(BG.UNITS[S.place.selKey].name)});
+    $('pLeft').textContent=tutTrf('place.progress','布阵教学 · 已放 {placed} / {total}（剩余 {left}） · {selection}',{placed:placeCount(),total:total,left:left,selection:psel});
+  }else{
+    $('pLeft').textContent=(tutP?'布阵教学 · ':'')+'已放 '+placeCount()+' / '+total+'（剩余 '+left+'）'+(S.place.selKey?' · 已选 '+BG.UNITS[S.place.selKey].name+' '+S.place.rot+'°':' · 请选择单位');
+  }
   if(!tutP&&S.game&&BG.terrainView){var ptv=BG.terrainView(S.game,'A');if(ptv){$('pLeft').textContent+=' · 我方种子 '+(ptv.seedText||'none');if(!ptv.empty){var hints=[];if(ptv.cities.length)hints.push('城市不可部署');if(ptv.mountains.length)hints.push('山地仅部署一格单位');if(ptv.ocean.length)hints.push('海洋不可部署维修车/诱饵');if(hints.length)$('pLeft').textContent+=' · '+hints.join('；');}}}
-  $('pPick').textContent=S.place.selKey?('已选：'+BG.UNITS[S.place.selKey].name):'选择单位';
+  $('pPick').textContent=S.place.selKey?(tutPackActive()?tutTrf('place.pickSelected','已选：{unit}',{unit:TT(BG.UNITS[S.place.selKey].name)}):('已选：'+BG.UNITS[S.place.selKey].name)):tutTr('place.choose','选择单位');
   $('pUndo').disabled=!S.place.order.length;
   $('pRot').disabled=!S.place.selKey||tutP;
   $('pRand').disabled=left<=0||tutP;
@@ -4162,7 +4198,7 @@ function placeAt(x,y){
   if(!k){toast('请先选择单位');return false}
   if(S.mode==='tutorial'&&Tut.phase==='place'){
     var sn=tutSnap(k,[x,y]);
-    if(!sn){toast('请放在高亮的目标位置');return false}
+    if(!sn){toast(tutTr('toast.placeTargetHighlighted','请放在高亮的目标位置'));return false}
     x=sn[0];y=sn[1];
   }
   var r=S.game.place('A',k,S.place.rot,x,y);
@@ -4176,7 +4212,7 @@ function placeAt(x,y){
   return true;
 }
 function randomPlace(){
-  if(S.mode==='tutorial'&&Tut.phase==='place'){toast('教学布阵请按高亮位置放置');return}
+  if(S.mode==='tutorial'&&Tut.phase==='place'){toast(tutTr('toast.placeOnlyHighlighted','教学布阵请按高亮位置放置'));return}
   var g=S.game,fail=false;
   Object.keys(S.place.remaining).forEach(function(k){
     var n=S.place.remaining[k]||0;
@@ -4494,18 +4530,18 @@ function renderActs(v){
   var showJam=!!u&&u.key==='awacs';
   var showSuicide=!!u&&(u.key==='strat'||u.key==='transport')&&S.mode!=='tutorial';
   $('aDir').classList.toggle('hidden',!showDir);$('aScout').classList.toggle('hidden',!showScout);$('aSpeed').classList.toggle('hidden',!showSpeed);$('aJam').classList.toggle('hidden',!showJam);$('aSuicide').classList.toggle('hidden',!showSuicide);
-  $('aDir').disabled=!showDir||!v.canAct;$('aDir').textContent='方向:'+(S.dir==='H'?'横':'纵')+(isMobile()?'':' (R)');$('aDir').classList.toggle('on',S.dir==='V');
+  $('aDir').disabled=!showDir||!v.canAct;$('aDir').textContent=TT('方向:'+(S.dir==='H'?'横':'纵')+(isMobile()?'':' (R)'));$('aDir').classList.toggle('on',S.dir==='V');
   if(u&&u.key==='awacs'){
-    $('aScout').disabled=!v.canAct||v.k<(2+stormTax);$('aScout').textContent='侦察 '+(2+stormTax)+'K'+(stormTax?'（雷暴）':'');$('aScout').classList.toggle('on',!S.jam);
-    $('aJam').disabled=!v.canAct||u.acted||v.k<(1+stormTax);$('aJam').textContent='干扰 '+(1+stormTax)+'K';$('aJam').classList.toggle('on',!!S.jam);
+    $('aScout').disabled=!v.canAct||v.k<(2+stormTax);$('aScout').textContent=TT('侦察 '+(2+stormTax)+'K'+(stormTax?'（雷暴）':''));$('aScout').classList.toggle('on',!S.jam);
+    $('aJam').disabled=!v.canAct||u.acted||v.k<(1+stormTax);$('aJam').textContent=TT('干扰 '+(1+stormTax)+'K');$('aJam').classList.toggle('on',!!S.jam);
   }else{
-    $('aScout').disabled=!u||u.key!=='recon';$('aScout').textContent='侦察:'+(S.scout==='basic'?'基础':'高级');$('aScout').classList.toggle('on',S.scout==='advanced');
+    $('aScout').disabled=!u||u.key!=='recon';$('aScout').textContent=TT('侦察:'+(S.scout==='basic'?'基础':'高级'));$('aScout').classList.toggle('on',S.scout==='advanced');
     $('aJam').disabled=true;$('aJam').classList.remove('on');
   }
   var repairMin=2,repairAny=false;v.units.forEach(function(x){x.cells.forEach(function(c){if(c.hit&&!repairBlockedUi(v,c.x,c.y)){repairAny=true;if(x.repairK===1)repairMin=1}})});
-  $('aRepair').disabled=!v.canAct||!repairAny||v.k<repairMin;$('aRepair').textContent=repairMin===1?'修理 1K':'修理';$('aRepair').classList.toggle('on',S.repair);
+  $('aRepair').disabled=!v.canAct||!repairAny||v.k<repairMin;$('aRepair').textContent=TT(repairMin===1?'修理 1K':'修理');$('aRepair').classList.toggle('on',S.repair);
   $('aSpeed').disabled=!showSpeed||u.prep<=0||!v.canAct||u.acted||u.noAct||terrainUiColdwaveFrozen(v,u)||v.k<(1+stormTax);
-  $('aSuicide').disabled=!showSuicide||!v.canAct||u.acted||u.noAct||terrainUiColdwaveFrozen(v,u)||v.k<(2+stormTax);$('aSuicide').textContent='自杀攻击 '+(2+stormTax)+'K';$('aSuicide').classList.toggle('on',!!S.suicide);
+  $('aSuicide').disabled=!showSuicide||!v.canAct||u.acted||u.noAct||terrainUiColdwaveFrozen(v,u)||v.k<(2+stormTax);$('aSuicide').textContent=TT('自杀攻击 '+(2+stormTax)+'K');$('aSuicide').classList.toggle('on',!!S.suicide);
   $('gEnd').disabled=!v.canAct;
   var tip=$('tpTip');
   if(tip){
@@ -4518,7 +4554,7 @@ function renderActs(v){
   }
   if(S.counterNeed){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>反击 <b>'+S.counterNeed+'</b> 格（已选 '+S.counterPick.length+'）</span><button id="bSkip">放弃</button>';$('bSkip').onclick=function(){finishCounter([])}}
   else if(S.tp){$('bar2').classList.add('hidden');$('bar2').innerHTML=''}
-  else if(S.awacsTarget){var tutR=(S.mode==='tutorial'&&Tut.active&&tutCurrent()&&tutCurrent().kind==='awacsReact');$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>预警机反击：点击敌方棋盘选择 1 格目标</span>'+(tutR?'':'<button id="bAwSkip">放弃</button>');if(!tutR)$('bAwSkip').onclick=function(){awacsSkip()}}
+  else if(S.awacsTarget){var tutR=(S.mode==='tutorial'&&Tut.active&&tutCurrent()&&tutCurrent().kind==='awacsReact');$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>'+tutTr('awacs.bar','预警机反击：点击敌方棋盘选择 1 格目标')+'</span>'+(tutR?'':'<button id="bAwSkip">放弃</button>');if(!tutR)$('bAwSkip').onclick=function(){awacsSkip()}}
   else if(S.suicide&&u&&(u.key==='strat'||u.key==='transport')){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>自杀式攻击：点敌方棋盘选择 7×7 中心（消耗 2K，该单位攻击后消失）</span><button id="bSuicideOff">取消</button>';$('bSuicideOff').onclick=function(){S.suicide=false;S.preview=null;renderGame()}}
   else if(S.repair){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>修理：点击受损格'+(repairMin===1?'（维修车 7×7 范围内 1K，其余 2K）':'（2K）')+(v.repairBlocked&&v.repairBlocked.length?' · 被炸格本回合禁修':'')+'</span>'}
   else if(u&&u.key==='fighter'&&v.fighterIntel){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>战斗机攻击 '+v.fighterAttackCost+'K · 攻击后立即确认命中 / 未命中'+(v.fighterAttackCost===1?'（轰炸机、侦察机全灭，−1K）':'（轰炸机或侦察机已全灭）')+'</span>'}
@@ -4529,8 +4565,8 @@ function renderActs(v){
 function pick(u,v){
   if(S.mode==='tutorial'&&Tut.active){
     var tst=tutCurrent();
-    if(!tst||tst.kind!=='act'||!tst.unitKey){toast('请按教学提示操作');return}
-    if(u.key!==tst.unitKey){toast('本步请选择「'+BG.UNITS[tst.unitKey].name+'」');return}
+    if(!tst||tst.kind!=='act'||!tst.unitKey){toast(tutTr('toast.followPrompt','请按教学提示操作'));return}
+    if(u.key!==tst.unitKey){toast(tutTrf('toast.pickUnit','本步请选择「{unit}」',{unit:TT(BG.UNITS[tst.unitKey].name)}));return}
   }
   if(!v.canAct){toast(v.turn!==v.you?'还没轮到你':'现在不能操作');return}
   if(u.noAct){toast('该战斗机本回合不可行动（预警反击后休整）');return}
@@ -4633,7 +4669,7 @@ function startCounter(n){S.counterNeed=n;S.counterPick=[];if(isMobile())S.tab='e
 function finishCounter(t){
   if(S.mode==='tutorial'){
     var st=tutCurrent();
-    if(!st||st.kind!=='counter'||!st.counterOk||!st.counterOk(t)){toast((st&&st.why)||'请点击高亮格选择反击目标');S.counterPick=[];renderGame();return}
+    if(!st||st.kind!=='counter'||!st.counterOk||!st.counterOk(t)){toast((st&&st.why)||tutTr('toast.counterHighlighted','请点击高亮格选择反击目标'));S.counterPick=[];renderGame();return}
     S.counterNeed=0;S.counterPick=[];S.counterWait=true;
     if(t&&t.length){FX.add('counter',t,'enemy',650);Sfx.play('counter');screenFlash()}
     var rr=S.game.act('A',{type:'counter',targets:t});
@@ -4661,17 +4697,25 @@ function awacsSkip(){
 function showAwacsPrompt(v){
   var tutStep=(S.mode==='tutorial'&&Tut.active)?tutCurrent():null;
   var noSkip=!!(tutStep&&tutStep.kind==='awacsReact');
-var html='<h2>预警机发现敌方侦察！</h2><p>敌方侦察进入了预警区。可在本回合开始前用 <b>1 架战斗机</b> 反击：<b>免费</b>攻击敌方任意 1 格；出击的战斗机<b>本回合不能行动</b>，我方预警反击随后<b>冷却 1 个敌方回合</b>（多架预警机共享）。若不反击，敌方不会发现触发了预警机。</p>';
-  if(noSkip)html+='<p style="color:var(--gold)">教学关卡：请选择战斗机完成一次预警反击。</p>';
-  html+='<div class="row">';
-  if(!noSkip)html+='<button id="awSkip">放弃（敌方不会发现）</button>';
-  (v.reaction.fighters||[]).forEach(function(f,i){html+='<button class="awF'+(i===0?' primary':'')+'" data-fid="'+f.id+'">用战斗机反击（HP '+f.hp+(f.noAct?' · 本回合禁动':'')+'）</button>'});
-  html+='</div>';
+  var html='';
+  if(noSkip&&tutPackActive()){
+    var fbtns='';(v.reaction.fighters||[]).forEach(function(f,i){
+      var lab=tutTrf('awacs.fighterBtn','用战斗机反击（HP {hp}{noAct}）',{hp:f.hp,noAct:f.noAct?tutTr('awacs.noAct',' · 本回合禁动'):''});
+      fbtns+='<button class="awF'+(i===0?' primary':'')+'" data-fid="'+f.id+'">'+lab+'</button>';
+    });
+    html=tutTrf('awacs.tutorialHtml','',{fighters:fbtns});
+  }else{
+    html='<h2>预警机发现敌方侦察！</h2><p>敌方侦察进入了预警区。可在本回合开始前用 <b>1 架战斗机</b> 反击：<b>免费</b>攻击敌方任意 1 格；出击的战斗机<b>本回合不能行动</b>，我方预警反击随后<b>冷却 1 个敌方回合</b>（多架预警机共享）。若不反击，敌方不会发现触发了预警机。</p>';
+    if(noSkip)html+='<p style="color:var(--gold)">教学关卡：请选择战斗机完成一次预警反击。</p>';
+    html+='<div class="row">';
+    if(!noSkip)html+='<button id="awSkip">放弃（敌方不会发现）</button>';
+    (v.reaction.fighters||[]).forEach(function(f,i){html+='<button class="awF'+(i===0?' primary':'')+'" data-fid="'+f.id+'">用战斗机反击（HP '+f.hp+(f.noAct?' · 本回合禁动':'')+'）</button>'});
+    html+='</div>';
+  }
   $('obox').innerHTML=html;$('overlay').classList.remove('hidden');try{Sfx.play('react')}catch(e){}
   var sk=$('awSkip');if(sk)sk.onclick=function(){hideOverlay();S.awacsModal=true;awacsSkip()};
-  $('obox').querySelectorAll('.awF').forEach(function(btn){btn.onclick=function(){hideOverlay();S.awacsModal=false;S.awacsTarget={fighterId:btn.dataset.fid};S.preview=null;if(isMobile())S.tab='enemy';toast('点击敌方棋盘选择 1 格反击目标');renderGame()}});
+  $('obox').querySelectorAll('.awF').forEach(function(btn){btn.onclick=function(){hideOverlay();S.awacsModal=false;S.awacsTarget={fighterId:btn.dataset.fid};S.preview=null;if(isMobile())S.tab='enemy';toast(tutTr('awacs.toast.pickTarget','点击敌方棋盘选择 1 格反击目标'));renderGame()}});
 }
-
 /* target execute (desktop immediate / mobile preview) */
 function reconWarnSig(v){
   if(!v||!v.log||!v.log.length)return '';
@@ -4870,7 +4914,8 @@ Net.forfeitOnLeave=function(reason){
 
 function showTransportPrompt(){
   var tut=(S.mode==='tutorial');
-  $('obox').innerHTML='<h2>运输机抵达</h2><p>第 10 回合：可在自己的棋盘放置一架运输机（可以覆盖残骸），在场时每回合 K 变为 3；被击毁后恢复 2。'+(tut?'<br><b style="color:var(--gold)">教学关卡：请放置运输机（不能跳过）。</b>':'也可以跳过。')+'</p><div class="row">'+(tut?'':'<button id="tpSkip">跳过</button>')+'<button id="tpGo" class="primary">放置运输机</button>'+(tut?'<button id="tpTutExit">退出教学</button>':'')+'</div>';
+  var tpzh='<h2>运输机抵达</h2><p>第 10 回合：可在自己的棋盘放置一架运输机（可以覆盖残骸），在场时每回合 K 变为 3；被击毁后恢复 2。'+(tut?'<br><b style="color:var(--gold)">教学关卡：请放置运输机（不能跳过）。</b>':'也可以跳过。')+'</p><div class="row">'+(tut?'':'<button id="tpSkip">跳过</button>')+'<button id="tpGo" class="primary">放置运输机</button>'+(tut?'<button id="tpTutExit">退出教学</button>':'')+'</div>';
+  $('obox').innerHTML=(tut?tutTr('transport.promptHtml',tpzh):tpzh);
   $('overlay').classList.remove('hidden');
   Sfx.play('transport');
   if(!tut)$('tpSkip').onclick=function(){hideOverlay();sendTransport(null)};
@@ -4881,8 +4926,8 @@ function sendTransport(p){
   if(S.mode==='tutorial'){
     var tst=tutCurrent();
     if(!tst||tst.kind!=='transport')return;
-    if(!p){toast('教学关卡请放置运输机');renderGame();return}
-    if(!tst.transportOk||!tst.transportOk(p)){toast(tst.why||'请放在高亮区域（中心 (18,18)，保持默认方向）');S.tp={rot:0,preview:null};renderGame();return}
+    if(!p){toast(tutTr('toast.transportPlace','教学关卡请放置运输机'));renderGame();return}
+    if(!tst.transportOk||!tst.transportOk(p)){toast(tst.why||tutTr('step.transport.why','请放在高亮区域（中心 (18,18)，保持默认方向）'));S.tp={rot:0,preview:null};renderGame();return}
     var rt=S.game.act('A',{type:'transport',x:p[0],y:p[1],rot:S.tp?S.tp.rot:0});
     if(!rt.ok){toast(rt.error);renderGame();return}
     S.tp=null;sync();renderGame();tutAfterTransport();return;
@@ -5886,7 +5931,7 @@ $('lobbyCancel').onclick=function(){
   show('home');renderUserBar();
 };
 $('gSur').onclick=function(){
-  if(S.mode==='tutorial'){toast('教学关卡无需投降，可点提示条上的「退出教学」');return}
+  if(S.mode==='tutorial'){toast(tutTr('toast.surrenderDisabled','教学关卡无需投降，可点提示条上的「退出教学」'));return}
   if(!S.view||S.view.winner)return;
   askConfirm('确认投降？',function(){
     clearGamePrompts();
@@ -5950,7 +5995,7 @@ function resetLegalRoster(){
   renderRoster();
 }
 $('rFix').onclick=function(){resetLegalRoster();saveCurrentMapLineup('player');if(S.mode==='ai')saveCurrentMapLineup('ai');flushMapLineupSave();try{Sfx.play('reset')}catch(e){}};
-$('pRot').onclick=function(){if(S.mode==='tutorial'&&Tut.phase==='place'){toast('教学布阵请保持默认方向');return}S.place.rot=(S.place.rot+90)%360;renderPlace();try{Sfx.play('rotate')}catch(e){}};
+$('pRot').onclick=function(){if(S.mode==='tutorial'&&Tut.phase==='place'){toast(tutTr('toast.placeKeepRotation','教学布阵请保持默认方向'));return}S.place.rot=(S.place.rot+90)%360;renderPlace();try{Sfx.play('rotate')}catch(e){}};
 $('pRand').onclick=randomPlace;
 $('pUndo').onclick=undoPlace;
 $('pPick').onclick=togglePlacePanel;
@@ -5986,7 +6031,7 @@ pc.addEventListener('pointerdown',function(e){
   var tutP=(S.mode==='tutorial'&&Tut.phase==='place');
   if(isMobile()){
     var ap=p;
-    if(tutP){var sn=tutSnap(S.place.selKey,p);if(!sn){if(S.placePreview&&previewOk()&&S.placePreview[0]===p[0]&&S.placePreview[1]===p[1]){placeAt(p[0],p[1]);return}toast('请点击高亮位置');return}ap=sn}
+    if(tutP){var sn=tutSnap(S.place.selKey,p);if(!sn){if(S.placePreview&&previewOk()&&S.placePreview[0]===p[0]&&S.placePreview[1]===p[1]){placeAt(p[0],p[1]);return}toast(tutTr('toast.placeClickHighlighted','请点击高亮位置'));return}ap=sn}
     if(S.placePreview&&S.placePreview[0]===ap[0]&&S.placePreview[1]===ap[1]){
       if(previewOk())placeAt(ap[0],ap[1]);else toast('这里放不下');
     }else{S.placePreview=ap;renderPlace()}
@@ -6059,9 +6104,9 @@ window.addEventListener('keydown',function(e){
     if(!$('place').classList.contains('hidden')){e.preventDefault();undoPlace();return}
   }
   if((k==='r'||k==='R')){
-    if(S.tp){if(S.mode==='tutorial'){toast('教学关卡请保持默认方向');return}S.tp.rot=(S.tp.rot+90)%360;renderGame();return}
+    if(S.tp){if(S.mode==='tutorial'){toast(tutTr('toast.transportKeepRotation','教学关卡请保持默认方向'));return}S.tp.rot=(S.tp.rot+90)%360;renderGame();return}
     if(!$('place').classList.contains('hidden')){
-      if(S.mode==='tutorial'&&Tut.phase==='place'){toast('教学布阵请保持默认方向');return}
+      if(S.mode==='tutorial'&&Tut.phase==='place'){toast(tutTr('toast.placeKeepRotation','教学布阵请保持默认方向'));return}
       if(S.place.selKey){S.place.rot=(S.place.rot+90)%360;renderPlace()}
       return;
     }
@@ -6106,10 +6151,10 @@ function tutUpdateTip(){
   if(!Tut.active||Tut.done||!Tut.steps[Tut.step]){tip.classList.add('hidden');return}
   var st=Tut.steps[Tut.step];
   tip.classList.remove('hidden');
-  $('tutStep').textContent='教学 '+(Tut.step+1)+'/'+Tut.steps.length+' · '+st.title;
-  $('tutText').textContent=st.text||'';
+  $('tutStep').textContent=tutTrf('tip.header','教学 {n}/{total} · {title}',{n:Tut.step+1,total:Tut.steps.length,title:st.title});
+  $('tutText').textContent=tutTr('step.'+st.key+'.text',st.text||'');
 }
-function tutTapHint(){return isMobile()?'（手机：点目标格预览，再点一次或点「确认」）':''}
+function tutTapHint(){return isMobile()?tutTr('hint.mobile','（手机：点目标格预览，再点一次或点「确认」）'):''}
 function tutGoto(i){
   if(!Tut.active)return;
   var st=Tut.steps[i];if(!st)return;
@@ -6122,9 +6167,9 @@ function tutGoto(i){
   tutSetHL(st.hl||null,st.ui||[]);
   tutUpdateTip();
   if(st.kind==='info'){
-    $('obox').innerHTML='<h2>'+st.title+'</h2>'+st.html+'<div class="row"><button id="tutQuit2">退出教学</button><button id="tutNext" class="primary">'+(st.btn||'继续')+'</button></div>';
+    $('obox').innerHTML='<h2>'+st.title+'</h2>'+st.html+'<div class="row"><button id="tutQuit2">'+tutTr('ui.exit','退出教学')+'</button><button id="tutNext" class="primary">'+(st.btn||tutTr('ui.continue','继续'))+'</button></div>';
     $('overlay').classList.remove('hidden');
-    if(st.wide){var tutBox=$('overlay').querySelector('.box');if(tutBox){tutBox.classList.add('terrain-box');tutBox.scrollTop=0}}
+    var tutBox=$('overlay').querySelector('.box');if(tutBox){tutBox.classList.toggle('terrain-box',!!(st.wide||st.kind==='info'));tutBox.scrollTop=0}
     $('tutQuit2').onclick=tutExit;
     $('tutNext').onclick=function(){hideOverlay();if(st.onNext)st.onNext();else tutGoto(i+1)};
     if(S.view)renderGame();
@@ -6137,11 +6182,11 @@ function tutCheckAct(a){
   var st=tutCurrent();
   if(st&&st.kind==='awacsReact'){
     if(a.type==='awacs'&&st.match&&st.match(a))return true;
-    toast(st.why||'请按教学提示完成预警反击');return false;
+    toast(st.why||tutTr('toast.followReaction','请按教学提示完成预警反击'));return false;
   }
-  if(!st||st.kind!=='act'||!st.match){toast((st&&st.why)||'请按教学提示操作');return false}
+  if(!st||st.kind!=='act'||!st.match){toast((st&&st.why)||tutTr('toast.followPrompt','请按教学提示操作'));return false}
   if(st.match(a))return true;
-  toast(st.why||'请按教学提示操作');return false;
+  toast(st.why||tutTr('toast.followPrompt','请按教学提示操作'));return false;
 }
 function tutAfterAct(a){
   if(!Tut.active||Tut.done)return;
@@ -6185,8 +6230,9 @@ function tutRunB(){
   else tutAfterB();
 }
 function tutShowComplete(){
-  var back=S.user?'返回主页':'返回登录';
-  $('obox').innerHTML='<h2>教学完成</h2>'+
+  var backRaw=S.user?'返回主页':'返回登录';
+  var back=tutTr(S.user?'ui.backHome':'ui.backLogin',backRaw);
+  var zh='<h2>教学完成</h2>'+
     '<div class="tut-legend">你已走完这场固定对局：完成侦察确认、反击、导弹拦截、修理、诱饵机动、战略轰炸机准备与范围攻击、运输机经济、预警机干扰/静默侦察/预警反击，并击毁对手全部攻击机获胜。教学不记录积分与战绩。</div>'+
     '<ul class="tut-list">'+
     '<li><b>已补齐规则卡：</b>地图种子与各模式规则、四类地形与三类天气、森林、维修车、防空气球、自杀式攻击、战斗机立即确认。</li>'+
@@ -6194,12 +6240,15 @@ function tutShowComplete(){
     '<li><b>已体验操作：</b>编队调整（预算限制）、任选单位布阵、撤销/取消放置、选择单位、切换方向、攻击（无反馈、? 标记）、侦察确认、反击选目标、修理、诱饵移动、结束回合、运输机放置、预警机干扰与预警反击、查看完整战报。</li>'+
     '<li>想复习时随时可以再进教学；正常对局请从主页选择人机、自定义 PvE 或 PvP。</li>'+
     '</ul>'+
-    '<div class="row"><button id="tutReport">查看完整战报</button><button id="tutAgain">再学一次</button><button id="tutHome" class="primary">'+back+'</button></div>';
+    '<div class="row"><button id="tutReport">查看完整战报</button><button id="tutAgain">再学一次</button><button id="tutHome" class="primary">{back}</button></div>';
+  $('obox').innerHTML=tutTr('complete.html',zh).replace('{back}',back);
   $('overlay').classList.remove('hidden');
+  var tutBox=$('overlay').querySelector('.box');if(tutBox){tutBox.classList.add('terrain-box');tutBox.scrollTop=0}
   $('tutReport').onclick=function(){hideOverlay();openReview('log')};
   $('tutAgain').onclick=function(){hideOverlay();tutStart()};
   $('tutHome').onclick=function(){hideOverlay();tutExit()};
 }
+
 function tutorialComplete(){
   if(Tut.done)return;
   Tut.done=true;Tut.active=false;
@@ -6219,8 +6268,8 @@ function tutJump10(){
   var bs=g.players.B.board.byId(ids.bStrat);if(bs)bs.prep=0;
   var ab=g.players.A.board.byId(ids.aBomber);if(ab)ab.cooldown=0;
   S.tp=null;S.tpPrompted=false;S.counterNeed=0;S.counterPick=[];S.counterWait=false;
-  g.addLog('—— 第 10 回合 ——','round');
-  g.addLog('运输机抵达：可在自己棋盘手动放置（可覆盖残骸），在场时每回合 K=3','round');
+  g.addLog(tutTr('log.round10','—— 第 10 回合 ——'),'round');
+  g.addLog(tutTr('log.transportArrived','运输机抵达：可在自己棋盘手动放置（可覆盖残骸），在场时每回合 K=3'),'round');
   sync();
 }
 function tutBuildSteps(){
@@ -6414,6 +6463,7 @@ function tutBuildSteps(){
       why:'请选择「战略轰炸机」，再点击敌方高亮区域中心 (12,14)',
       onSuccess:function(){}}
   ];
+  tutLocalizeSteps(arr);
   Tut.steps=arr;Tut.idx={};arr.forEach(function(s,i){Tut.idx[s.key]=i});
 }
 function tutRosterConfirm(){
@@ -6421,7 +6471,7 @@ function tutRosterConfirm(){
   var want=TUT_ROSTER_TARGET,ok=true;
   Object.keys(want).forEach(function(k){if((S.counts[k]||0)!==want[k])ok=false});
   Object.keys(S.counts).forEach(function(k){if(S.counts[k]&&want[k]!==S.counts[k])ok=false});
-  if(!ok){toast('请按提示把侦察机加到 2 架');return}
+  if(!ok){toast(tutTr('toast.rosterAddReconGoal','请按提示把侦察机加到 2 架'));return}
   var lg=BG.rosterLegal(S.counts,S.size.c,S.size.r);
   if(!lg.ok){toast(lg.errors[0]);return}
   tutStartPlacement();
@@ -6440,18 +6490,18 @@ function tutRenderPlaceTip(){
   var el=$('tutPlaceTip');if(!el)return;
   if(!(S.mode==='tutorial'&&Tut.active&&Tut.phase==='place')){el.classList.add('hidden');return}
   el.classList.remove('hidden');
-  $('tutPStep').textContent='布阵教学';
+  $('tutPStep').textContent=tutTr('ui.placeTitle','布阵教学');
   var left=placeTotal();
-  var txt='任选一个剩余单位，放到棋盘上对应的高亮位置（同色半透明形状）；可点右侧列表 / 「选择单位」换机，可「撤销」、右键已放置单位取消（手机：「选择单位」→「取消放置」）。全部放好后点「确认」。';
-  if(S.place.selKey&&left)txt='已选「'+BG.UNITS[S.place.selKey].name+'」：点棋盘上对应的高亮位置放置。'+txt;
-  if(!left)txt='8 个单位已按目标位置放好！点「确认」进入固定对局战斗教学。';
+  var txt=tutTr('place.tip.general','任选一个剩余单位，放到棋盘上对应的高亮位置（同色半透明形状）；可点右侧列表 / 「选择单位」换机，可「撤销」、右键已放置单位取消（手机：「选择单位」→「取消放置」）。全部放好后点「确认」。');
+  if(S.place.selKey&&left)txt=tutTrf('place.tip.selected','已选「{unit}」：点棋盘上对应的高亮位置放置。',{unit:TT(BG.UNITS[S.place.selKey].name)})+txt;
+  if(!left)txt=tutTr('place.tip.done','8 个单位已按目标位置放好！点「确认」进入固定对局战斗教学。');
   $('tutPText').textContent=txt;
 }
 function tutPlacementConfirm(){
   if(!(S.mode==='tutorial'&&Tut.active&&Tut.phase==='place'))return;
-  if(placeTotal()){toast('还有单位没放');return}
+  if(placeTotal()){toast(tutTr('toast.placeSomeLeft','还有单位没放'));return}
   var ok=Tut.targets.every(function(t){return S.game.players.A.board.units.some(function(u){return u.key===t.key&&u.ax===t.ax&&u.ay===t.ay&&u.rot===t.rot})});
-  if(!ok){toast('请按高亮位置放置所有单位');return}
+  if(!ok){toast(tutTr('toast.placeAll','请按高亮位置放置所有单位'));return}
   tutStartCombat();
 }
 function tutStartCombat(){
@@ -6468,7 +6518,7 @@ function tutStartCombat(){
   g.players.A.k=2;g.players.B.k=2;
   g.players.A.board.byId(ids.aStrat).prep=0;
   g.players.B.board.byId(ids.bStrat).prep=0;
-  g.addLog('教学关卡开始：固定对局，请按屏幕上方提示操作','info');
+  g.addLog(tutTr('log.start','教学关卡开始：固定对局，请按屏幕上方提示操作'),'info');
   S.game=g;S.view=g.viewFor('A');Tut.ids=ids;Tut.active=true;Tut.done=false;Tut.bQueue=[];Tut.afterB=null;Tut.step=0;
   Tut.transportCells=BG.makeUnit('tp','transport',0,18,18).cells.map(function(c){return [c.x,c.y]});
   Tut.aStratCells=BG.makeUnit('g','strat',0,7,19).cells.map(function(c){return [c.x,c.y]});
@@ -6502,6 +6552,323 @@ $('bTutorial').onclick=tutStart;
 $('tutExit').onclick=tutExit;
 $('tutRExit').onclick=tutExit;
 $('tutPExit').onclick=tutExit;
+
+/* ===== src/app/15a-tutorial-i18n.js · 教学关卡多语言包（English / Русский）及文本选择辅助 ===== */
+/* 简体中文原文保留在 15-tutorial.js；繁體中文由 I18N.toTrad 自动转换；英文/俄文使用本语言包。 */
+var TUT_I18N = {
+  en: {
+    'tip.header': `Tutorial {n}/{total} · {title}`,
+    'hint.mobile': ` (Mobile: tap the target cell to preview, then tap again or tap Confirm.)`,
+    'ui.exit': `Exit Tutorial`, 'ui.continue': `Continue`, 'ui.backHome': `Back to Home`, 'ui.backLogin': `Back to Login`,
+    'ui.rosterTitle': `Squad Tutorial`, 'ui.placeTitle': `Deploy Tutorial`, 'ui.legal': `Legal`,
+    'ui.report': `View Full Report`, 'ui.again': `Learn Again`, 'ui.begin': `Start Combat Tutorial`,
+    'toast.followPrompt': `Follow the tutorial prompt.`,
+    'toast.followReaction': `Complete the AWACS reaction as instructed.`,
+    'toast.pickUnit': `This step requires: {unit}.`,
+    'toast.rosterReduce': `Squad tutorial: remove Strategic Bombers and add Recon aircraft.`,
+    'toast.rosterKeepStrat': `The tutorial squad must keep at least 1 Strategic Bomber.`,
+    'toast.rosterOnlyTwoRecon': `The tutorial squad only needs 2 Recon aircraft.`,
+    'toast.rosterAddReconGoal': `Add Recon aircraft to 2 as shown in the prompt.`,
+    'toast.placeAll': `Place every unit on its highlighted position.`,
+    'toast.placeSomeLeft': `Some units are not placed yet.`,
+    'toast.placeOnlyHighlighted': `In the deployment tutorial, place units only on highlighted positions.`,
+    'toast.placeClickHighlighted': `Click a highlighted position.`,
+    'toast.placeKeepRotation': `Keep the default rotation during the deployment tutorial.`,
+    'toast.placeTargetHighlighted': `Place the unit on a highlighted target position.`,
+    'toast.transportPlace': `The tutorial requires placing the Transport.`,
+    'toast.transportKeepRotation': `Keep the default rotation in the tutorial.`,
+    'toast.surrenderDisabled': `No surrender in the tutorial. Use Exit Tutorial in the prompt bar to leave.`,
+    'toast.awacsPickTarget': `Click the enemy board to choose 1 counterattack target.`,
+    'toast.counterHighlighted': `Click a highlighted cell to choose a counterattack target.`,
+    'log.round10': `—— Round 10 ——`,
+    'log.transportArrived': `Transport arrived: you may place one on your own board (it may cover a wreck). While present, you gain 3K per round.`,
+    'log.start': `Tutorial begins: fixed match. Follow the prompts at the top of the screen.`,
+    'roster.tip.ok': `Squad is legal! Total \${total} / budget \${cap}. Click Deploy to place your units.`,
+    'roster.tip.over': `Current total \${total} exceeds the 26×36 budget of \${cap}. Click the Strategic Bomber's − button until 1 remains (each removed saves $60), then add Recon to 2 (+$20). The final 8 units cost \${targetTotal} and are legal; then click Deploy.`,
+    'roster.tip.reduceStrat': `The total is now below budget, but the tutorial squad only needs 1 Strategic Bomber. Keep clicking its − button until 1 remains.`,
+    'roster.tip.addRecon': `Now add Recon to 2 (+$20). Once the total is \${targetTotal} and legal, click Deploy.`,
+    'roster.stat.desktop': `Squad Tutorial · ▸ {size} · My <b>{n}</b> aircraft · Total <b>\${total}</b> / Budget <b>\${cap}</b> · {status}`,
+    'place.tip.general': `Pick any remaining unit and place it on its matching highlighted position (same-color translucent outline). Use the list or Select unit to switch units, Undo to revert, or right-click a placed unit to remove it (Mobile: Select unit → Remove). Click Confirm when all are placed.`,
+    'place.tip.selected': `Selected {unit}: click its highlighted position on the board. `,
+    'place.tip.done': `All 8 units are in their target positions! Click Confirm to enter the fixed-match combat tutorial.`,
+    'place.progress': `Deploy Tutorial · Placed {placed} / {total} ({left} left) · {selection}`,
+    'place.pickSelected': `Selected: {unit}`,
+    'place.choose': `Select unit`,
+    'transport.promptHtml': `<h2>Transport Arrives</h2><p>Round 10: you may place one Transport on your own board (it may cover a wreck). While present, K per round becomes 3; if destroyed it returns to 2.<br><b style="color:var(--gold)">Tutorial: you must place the Transport (skipping is not allowed).</b></p><div class="row"><button id="tpGo" class="primary">Place Transport</button><button id="tpTutExit">Exit Tutorial</button></div>`,
+    'awacs.fighterBtn': `Counter with fighter (HP {hp}{noAct})`,
+    'awacs.noAct': ` · cannot act this turn`,
+    'awacs.bar': `AWACS reaction: click the enemy board to choose 1 target`,
+    'awacs.tutorialHtml': `<h2>AWACS detected enemy recon!</h2><p>Enemy recon entered the AWACS zone. Before this turn begins you may counter with <b>1 fighter</b>: a <b>free</b> attack on any 1 enemy cell. The fighter that sorties <b>cannot act this turn</b>, and your AWACS reaction then enters a <b>1 enemy-turn cooldown</b> (shared by all AWACS). If you do not counter, the enemy will not learn that AWACS detected them.</p><p style="color:var(--gold)">Tutorial: choose a fighter to perform one AWACS reaction.</p><div class="row">{fighters}</div>`,
+    'complete.html': `<h2>Tutorial Complete</h2><div class="tut-legend">You have completed this fixed match: recon confirmation, counterattacks, SAM interception, repair, Decoy movement, Strategic Bomber preparation and area attack, Transport economy, AWACS jamming / silent recon / AWACS reaction, and you destroyed all enemy attackers to win. Tutorial results do not affect rating or match history.</div><ul class="tut-list"><li><b>Rule cards covered:</b> map seeds and mode rules, four terrain types and three weather types, Forest, Repair Truck, Barrage Balloon, suicide attack and immediate fighter confirmation.</li><li><b>Units tried:</b> Bomber (3-cell line), Fighter (single cell + 7×7 counter), Recon (basic / advanced recon), AWACS (3×3 jam, stealth basic recon, 7×7 reaction), Strategic Bomber (boost + 21-cell area), SAM (9×9 interception + 1-cell counter), Decoy (movement + 3 hits), Transport (K=3 / back to 2K when destroyed).</li><li><b>Actions tried:</b> adjusting the squad (budget limits), choosing and placing any unit, undo / remove, selecting units, switching direction, attacking (no feedback, ? marks), recon confirmation, choosing counter targets, repair, Decoy movement, ending the turn, placing the Transport, AWACS jamming and reaction, and viewing the full battle report.</li><li>Replay the tutorial any time; for normal matches choose AI, Custom PvE or PvP from the home screen.</li></ul><div class="row"><button id="tutReport">View Full Report</button><button id="tutAgain">Learn Again</button><button id="tutHome" class="primary">{back}</button></div>`,
+
+    'step.intro.title': `Tutorial · Combat Training`,
+    'step.intro.btn': `Start Combat Tutorial`,
+    'step.intro.html': `<p>Welcome to the tutorial of Air Combat Commander. You have just completed <b>squad assembly</b> and <b>deployment</b>: 8 units are placed on fixed positions, and the opponent uses a fixed roster. Next is the <b>fixed-match combat tutorial</b>. You command Side A; follow the prompts at the top of the screen step by step.</p><div class="tut-legend">Normal match flow: Log in → AI / Random Match / Create Room / Join Room → choose a map (AI also requires a difficulty) → assemble a squad (at least 4 aircraft, including 1 Bomber + 1 Recon; total must not exceed the budget) → deploy (choose any unit, place it, undo or right-click to cancel) → battle.</div><ul class="tut-list"><li><b>Complete the rule cards first:</b> map seeds, terrain and weather toggles, four terrain types and three weather types, Repair Truck, Barrage Balloon, suicide attack, fighter confirmation and other added rules.</li><li><b>Try 8 unit types in a real fight:</b> Bomber, Fighter, Recon, AWACS, Strategic Bomber, SAM, Decoy and Transport.</li><li><b>Battle actions you will learn:</b> selecting units, switching direction, attacking (no feedback), basic / advanced recon, fighter counterattack, fighter attack, SAM interception and counterattack, repair, Decoy movement, Strategic Bomber boost and 21-cell attack, ending the turn, Transport (3K while present / 2K if destroyed), AWACS jamming / silent recon / AWACS reaction, victory settlement and the full battle report.</li><li>Highlighted cells are the positions to click in each step. Click Exit Tutorial on the prompt bar to leave at any time without affecting rating or match history.</li></ul>`,
+
+    'step.seedTerrainInfo.title': `Rule Card 1 · Map Seed, Terrain and Weather Options`,
+    'step.seedTerrainInfo.html': `<p>Before a normal match starts, you set the <b>map seed</b> and <b>terrain and weather options</b>. The tutorial board is fixed and generates no terrain, so you can focus on the controls.</p><ul class="tut-list"><li><b>AI battle:</b> you enter only your own seed; the enemy AI seed is generated randomly by the system and cannot be changed; terrain and weather options follow you and the same toggles are used for both maps.</li><li><b>Room PvP:</b> each player enters only their own seed; options follow the host and are synced to the guest as read-only; both maps use the host's toggles.</li><li><b>Random Match:</b> both seeds are random; each player chooses terrain and weather options before matchmaking, and only options checked by both sides (the intersection) take effect.</li><li><b>Custom PvE:</b> set the seed and options for your side and for the AI separately.</li><li>A seed can be any text; enter <b>none</b> and that side generates no terrain. Seven options are on by default: terrain is City, Mountain, Ocean and Forest (deterministically generated for the whole match from the seed); weather is Thunderstorm, Strong Wind and Cold Wave (rerolled each round from the seed and round number). The same seed, map size and toggles produce the same initial layout, and both sides can see both seeds, terrains and current weather.</li></ul><div class="tut-legend">Borders separate the two categories. Terrain uses solid colored outlines: City gray, Mountain ochre, Forest green, Ocean blue. Weather uses dashed colored outlines drawn above units: Thunderstorm purple, Strong Wind cyan, Cold Wave ice-white (no fills, no text).</div>`,
+
+    'step.weatherCityInfo.title': `Rule Card 2 · Weather and Cities`,
+    'step.weatherCityInfo.btn': `Next: Mountains, Ocean and Forest`,
+    'step.weatherCityInfo.html': `<ul class="tut-list"><li><b>Terrain and weather are two rule categories:</b> City, Mountain, Ocean and Forest are terrain, generated for the whole match from the seed. Thunderstorm, Strong Wind and Cold Wave are weather; each round they are rerolled from the seed and disappear at round end. Each side gets at most two weather types per round, and weather avoids all terrain and other weather already present that round.</li><li><b>Thunderstorm:</b> each round, a seeded 35% chance creates one 3×3 zone. An attack whose area covers it costs +1K; an aircraft with any cell inside it pays +1K for active actions (stackable). Free counterattacks and AWACS reactions pay no extra.</li><li><b>Strong Wind:</b> each round, a seeded 15% chance creates one horizontal or vertical 1×6 band. An attack or recon whose area contains a wind cell is rejected entirely; an aircraft with any cell inside cannot act, cannot be repaired and cannot be a counterattack candidate.</li><li><b>Cold Wave:</b> each round, a seeded 12% roll creates a rectangle of area below 49 cells (positive integer width and height, area up to 48). Single-cell units inside — Repair Truck, SAM, Barrage Balloon, Decoy — cannot act or use their abilities this round: Repair Truck gives no 1K repair support, SAM neither intercepts nor counters, Barrage Balloon cannot counter and loses its non-center protection, Decoy cannot move. Multi-cell units are unaffected.</li><li><b>City:</b> scattered seeded 2×2 blocks (2 on small maps, 3 on medium, 5 on large), where deployment is forbidden. An attack whose area covers a city cell causes collateral damage: that attacker has K−1 on their next own turn; multiple hits in the same turn stack.</li></ul>`,
+
+    'step.landSeaForestInfo.title': `Rule Card 3 · Mountains, Ocean and Forest`,
+    'step.landSeaForestInfo.html': `<ul class="tut-list"><li><b>Mountain:</b> seeded, at most 1 patch on small/medium maps and 2 on large maps; each patch is 4-connected and fits within 6×6. Only single-cell units may be deployed there (Repair Truck, SAM, Barrage Balloon, Decoy). Only Fighters may attack mountain cells; Bomber, Strategic Bomber and Transport suicide attacks and missile counterattacks whose area contains a mountain are rejected entirely.</li><li><b>Ocean:</b> seeded, one 4-connected region between 0 and 2/3 of the map area (possibly 0 cells), at most one per side. All units except Repair Truck and Decoy may deploy there. If an attack area contains an ocean cell, there is a 3% chance the whole attack does nothing (at most once per full round, reason never shown). At the start of each full round, units mostly at sea (all cells at sea, or at most 2 cells not at sea) enter a pool; with 3% chance one random such unit cannot act for the round (at most 1 per round).</li><li><b>Forest:</b> seeded, 1–3 large 4-connected patches; the total-cell cap scales with map area (26×36 = 64, 39×54 = 144, 52×72 = 256; standard maps start at 32 cells). A unit damaged inside forest cannot be confirmed by recon for the rest of this round and all of the next. Attacks whose area includes forest have a 1/3 chance to spread to each 4-neighbor outside the original area, each neighbor independently taking a normal hit with 1/3 chance. Attacked forest cells and forest cells hit by spread disappear at the start of the next round.</li></ul>`,
+
+    'step.unitsExtrasInfo.title': `Rule Card 4 · Repair Truck, Barrage Balloon and Suicide Attack`,
+    'step.unitsExtrasInfo.html': `<ul class="tut-list"><li><b>Repair Truck:</b> single cell 1/1, not an attacker. While alive, if any cell of the target lies within its centered 7×7, repair costs only 1K (2K outside). It may spend 2K to move to any empty cell, may cover a wreck, has no path limit, and moving uses its action for the turn.</li><li><b>Barrage Balloon:</b> single cell 1/1. It is destroyed only when selected as the center of an active attack — area splash, counterattacks and AWACS reactions cannot destroy it. When selected as the center it disappears immediately and randomly damages one undamaged wing cell of the attacker: Bomber −3, Fighter −6, Strategic Bomber −2. This triggers before SAM interception.</li><li><b>Suicide Attack:</b> Transport or Strategic Bomber may spend 2K for a full 7×7 attack; the Strategic Bomber does not need to finish preparation. Afterward the attacker disappears without a wreck and the enemy has K−1 on their next own turn (stackable). If it was your last attacker, you lose.</li><li><b>Fighter confirmation:</b> when all your Bombers or all your Recon aircraft are destroyed, a Fighter attack is confirmed as hit or miss immediately. When both classes are wiped out, Fighter attacks cost only 1K.</li></ul>`,
+
+    'step.bomber.title': `Bomber Attack`,
+    'step.bomber.text': `① In Select unit select Bomber; ② click Direction to switch to Horizontal; ③ click the center (6,8) of the highlighted three enemy cells to attack. Costs 1K. An attack does not tell you whether it hit; it only leaves a ?.`,
+    'step.bomber.why': `Select Bomber, click Direction to switch to Horizontal, then click the highlighted center (6,8).`,
+    'step.basicRecon.title': `Basic Recon`,
+    'step.basicRecon.text': `① Select Recon; ② keep Recon: Basic and Direction: Horizontal; ③ click the highlighted cell (6,8). Basic recon checks every previously attacked cell in that row for hit or miss. Costs 1K.`,
+    'step.basicRecon.why': `Select Recon, keep Basic / Horizontal, then click the highlighted cell (6,8).`,
+    'step.fighterCounter.title': `Fighter Counterattack`,
+    'step.fighterCounter.text': `The enemy Bomber attacked your Bomber! Fighters within 7×7 can counterattack for free. On the enemy board, click the highlighted cell (6,9) (the nose at (6,6) or core at (6,7) also work). A counterattack costs no K.`,
+    'step.fighterCounter.why': `Click the highlighted enemy cell (6,9) as the counterattack target.`,
+    'step.advRecon.title': `Advanced Recon`,
+    'step.advRecon.text': `① Select Recon; ② click Recon: Basic to switch to Advanced; ③ click the highlighted cell (17,8). Advanced recon costs 2K, covers 7×7, and reports whether any undamaged targets are inside.`,
+    'step.advRecon.why': `Select Recon, click Recon: Basic to switch to Advanced, then click the highlighted cell (17,8).`,
+    'step.fighterAttack.title': `Fighter Attack`,
+    'step.fighterAttack.text': `① Select Fighter; ② click the highlighted cell (17,8). A Fighter attacks only 1 cell for 2K and does not trigger enemy counterattacks.`,
+    'step.fighterAttack.why': `Select Fighter, then click the highlighted cell (17,8).`,
+    'step.missileCounter.title': `SAM Interception and Counterattack`,
+    'step.missileCounter.text': `The enemy Strategic Bomber attacked, and your SAM automatically intercepted it within 9×9, giving you a free 1-cell counterattack. Click the highlighted enemy cell (12,14). A SAM is single-use.`,
+    'step.missileCounter.why': `Click the highlighted enemy cell (12,14) as the missile counterattack target.`,
+    'step.repair.title': `Repair`,
+    'step.repair.text': `One cell of your Bomber is damaged (your highlighted cell (6,28)). ① Click Repair; ② click that highlighted cell. Costs 2K and restores that cell's durability.`,
+    'step.repair.why': `Click Repair first, then click your highlighted damaged cell (6,28).`,
+    'step.decoy.title': `Decoy Movement`,
+    'step.decoy.text': `① In Select unit select Decoy; ② click your highlighted empty cell (22,30) to move there. Costs 0K (each Decoy can move only once per turn). A Decoy moves along its row or column, cannot pass through units, and needs 3 hits to be destroyed.`,
+    'step.decoy.why': `Select Decoy, then click your highlighted empty cell (22,30).`,
+    'step.endTurn1.title': `End Turn`,
+    'step.endTurn1.text': `You still have 2K this turn. Click End Turn above to hand the turn to the opponent; after they act, the turn returns to you.`,
+    'step.endTurn1.why': `Click End Turn above.`,
+    'step.speedup.title': `Strategic Bomber: Boost`,
+    'step.speedup.text': `A Strategic Bomber needs 4 rounds of preparation (this step assumes 1 round remains). ① Select Strategic Bomber; ② click Boost and spend 1K to reduce preparation by 1 round. It can attack next turn once preparation reaches 0.`,
+    'step.speedup.why': `Select Strategic Bomber, then click Boost.`,
+    'step.endTurn2.title': `End Turn`,
+    'step.endTurn2.text': `1K remains. Click End Turn above to hand the turn to the opponent.`,
+    'step.endTurn2.why': `Click End Turn above.`,
+    'step.stratAttack.title': `Strategic Bomber Attack (21 cells)`,
+    'step.stratAttack.text': `① Select Strategic Bomber; ② click the center (22,13) of the highlighted enemy area. A 5×5 minus the four corners gives 21 cells and costs 2K. It only confirms hit / miss. The attacked area cannot be repaired during the enemy's next turn; other areas repair normally. This hit lands on a Decoy once (the Decoy will not die yet).`,
+    'step.stratAttack.why': `Select Strategic Bomber, then click the center (22,13) of the highlighted enemy area.`,
+    'step.jump10.title': `Fast-forward to Round 10`,
+    'step.jump10.btn': `Enter Round 10`,
+    'step.jump10.html': `<p>You have mastered the basics. Now time fast-forwards to <b>Round 10</b>: the Transport arrives and both sides may place one.</p><ul class="tut-list"><li>The Transport has 28 cells, cannot attack, and may cover a wreck;</li><li>While present, K per round changes from 2 to 3;</li><li>When destroyed it returns to 2K; if not placed by the end of Round 10, it is forfeited.</li></ul><div class="tut-legend">Next, place the Transport on your highlighted area (center (18,18), keep the default rotation).</div>`,
+    'step.transport.title': `Transport`,
+    'step.transport.text': `Round 10: click Place Transport, then click the center (18,18) of your highlighted area (on mobile tap the same cell twice to confirm; keep the default rotation). Once placed, K becomes 3 this turn.`,
+    'step.transport.why': `Place the Transport at the center (18,18) of the highlighted area, keeping the default rotation.`,
+    'step.r10Bomber.title': `Transport's 3K: Bomber attacks the Decoy`,
+    'step.r10Bomber.text': `After placing the Transport you have 3K this turn. ① Select Bomber; ② click the center (22,11) of the highlighted three enemy cells to hit the Decoy once more. Costs 1K. A Decoy needs 3 hits to die; this is its 2nd hit in total (1 more remains).`,
+    'step.r10Bomber.why': `Select Bomber, then click the highlighted enemy center (22,11).`,
+    'step.r10Fighter.title': `Second strike with 3K: Fighter attack`,
+    'step.r10Fighter.text': `① Select Fighter; ② click the highlighted enemy cell (12,13) for 2K (1K + 2K = 3K spent, the turn ends automatically). The opponent will then attack your Transport with a Strategic Bomber.`,
+    'step.r10Fighter.why': `Select Fighter, then click the highlighted enemy cell (12,13).`,
+    'step.transportDown.title': `Transport Destroyed`,
+    'step.transportDown.btn': `Continue`,
+    'step.transportDown.html': `<p>The enemy Strategic Bomber destroyed your Transport. <b>Without the Transport on the board, K per round drops from 3 back to 2.</b></p><p>Next you will learn the 8th unit type — <b>AWACS</b>: jamming, silent recon, and the AWACS reaction against detected enemy recon.</p>`,
+    'step.awacsJam.title': `AWACS: Jam (1K)`,
+    'step.awacsJam.text': `① In Select unit select AWACS; ② click Jam 1K; ③ click the center (8,28) of your highlighted 3×3 area. For 1K, during the immediately following enemy turn, if enemy basic recon scans this area, previously attacked cells inside appear as misses (blue dots) with no hint of jamming; outside the area recon works normally.`,
+    'step.awacsJam.why': `Select AWACS → click Jam 1K → click the center (8,28) of your highlighted area.`,
+    'step.endTurn3.title': `End Turn`,
+    'step.endTurn3.text': `Jamming is deployed and 1K remains. Click End Turn above; the opponent will scan this area with a Recon aircraft and you can see whether jamming worked.`,
+    'step.endTurn3.why': `Click End Turn above.`,
+    'step.awacsJamDone.title': `Jamming Works`,
+    'step.awacsJamDone.btn': `Continue`,
+    'step.awacsJamDone.html': `<p>The enemy's basic recon swept the 3×3 area you jammed: cells it had attacked now show as <b>blue dots</b> meaning miss, with <b>no hint that jamming was used</b> — the opponent cannot know you jammed them.</p><ul class="tut-list"><li>Jamming lasts only until the end of this enemy turn;</li><li>Recon outside the area works normally; jamming does not prevent enemy AWACS from triggering;</li><li>If the opponent uses advanced recon, it reports “part of the area is jammed, results incomplete”.</li></ul><div class="tut-legend">Next, use AWACS for a “silent basic recon”: it will not be detected by enemy AWACS.</div>`,
+    'step.awacsRecon.title': `AWACS: Silent Basic Recon (2K)`,
+    'step.awacsRecon.text': `① Select AWACS; ② click Recon 2K (keep direction Horizontal); ③ click the highlighted enemy cell (22,30) — the center of the enemy AWACS zone. On this 26×36 map, AWACS basic recon scans 7 whole rows / 5 whole columns (basic recon range scales with map size), costs 2K, and is not detected by enemy AWACS.`,
+    'step.awacsRecon.why': `Select AWACS → click Recon 2K → click the highlighted enemy cell (22,30).`,
+    'step.awacsReconDone.title': `Silent Recon Complete`,
+    'step.awacsReconDone.btn': `Continue`,
+    'step.awacsReconDone.html': `<p>Your AWACS has completed basic recon; the log notes that <b>enemy AWACS will not notice this scan</b>.</p><p>If a normal Recon aircraft scans into an enemy AWACS zone, the opponent gets an AWACS reaction opportunity — you will experience that next.</p>`,
+    'step.awacsEndTurn.title': `End Turn`,
+    'step.awacsEndTurn.text': `You have spent all 2K this turn. Click End Turn to let the opponent act; this enemy turn they will send a Recon aircraft to scan around your AWACS.`,
+    'step.awacsEndTurn.why': `Click End Turn above.`,
+    'step.awacsReact.title': `AWACS Reaction`,
+    'step.awacsReact.text': `Enemy recon has entered an AWACS zone! After the opponent's turn ends a prompt will appear: choose Counter with fighter, then click the highlighted enemy cell (10,31) to destroy the enemy Recon. The counter is free; that Fighter cannot act this turn; your AWACS reaction then cools down for 1 enemy turn (shared by all your AWACS).`,
+    'step.awacsReact.why': `Use the fighter to counterattack and click the highlighted enemy cell (10,31).`,
+    'step.finalStrat.title': `Destroy the Last Attackers and Win!`,
+    'step.finalStrat.text': `The Fighter used for the AWACS reaction cannot act this turn. Finish the enemy with your Strategic Bomber: ① select Strategic Bomber; ② click the center (12,14) of the highlighted enemy area. Bombers, Fighters and Strategic Bombers are all of the enemy's attackers — destroy them all to win!`,
+    'step.finalStrat.why': `Select Strategic Bomber, then click the center (12,14) of the highlighted enemy area.`
+  },
+
+  ru: {
+    'tip.header': `Обучение {n}/{total} · {title}`,
+    'hint.mobile': ` (Телефон: коснитесь целевой клетки для предпросмотра, затем коснитесь ещё раз или нажмите «Готово».)`,
+    'ui.exit': `Выйти из обучения`, 'ui.continue': `Продолжить`, 'ui.backHome': `На главную`, 'ui.backLogin': `Вернуться ко входу`,
+    'ui.rosterTitle': `Обучение отряду`, 'ui.placeTitle': `Обучение расстановке`, 'ui.legal': `Допустимо`,
+    'ui.report': `Полный отчёт`, 'ui.again': `Пройти снова`, 'ui.begin': `Начать боевое обучение`,
+    'toast.followPrompt': `Следуйте подсказке обучения.`,
+    'toast.followReaction': `Выполните реакцию ДРЛО, как указано в подсказке.`,
+    'toast.pickUnit': `На этом шаге нужен юнит: {unit}.`,
+    'toast.rosterReduce': `Обучение отряду: уберите стратегические бомбардировщики и добавьте разведчиков.`,
+    'toast.rosterKeepStrat': `В учебном отряде должен остаться хотя бы 1 стратегический бомбардировщик.`,
+    'toast.rosterOnlyTwoRecon': `Для учебного отряда нужно только 2 разведчика.`,
+    'toast.rosterAddReconGoal': `Добавьте разведчиков до 2, как указано в подсказке.`,
+    'toast.placeAll': `Расставьте все юниты на подсвеченные позиции.`,
+    'toast.placeSomeLeft': `Ещё остались нерасставленные юниты.`,
+    'toast.placeOnlyHighlighted': `В обучении расстановке ставьте юниты только на подсвеченные позиции.`,
+    'toast.placeClickHighlighted': `Нажмите на подсвеченную позицию.`,
+    'toast.placeKeepRotation': `В обучении расстановке сохраняйте исходный поворот.`,
+    'toast.placeTargetHighlighted': `Поставьте юнит на подсвеченную целевую позицию.`,
+    'toast.transportPlace': `В обучении нужно разместить транспортник.`,
+    'toast.transportKeepRotation': `В обучении сохраняйте исходный поворот.`,
+    'toast.surrenderDisabled': `В обучении сдаться нельзя. Чтобы выйти, нажмите «Выйти из обучения» на панели подсказки.`,
+    'toast.awacsPickTarget': `Нажмите на доску противника, чтобы выбрать 1 клетку для контратаки.`,
+    'toast.counterHighlighted': `Нажмите на подсвеченную клетку, чтобы выбрать цель контратаки.`,
+    'log.round10': `—— Раунд 10 ——`,
+    'log.transportArrived': `Прибыл транспортник: его можно вручную разместить на своей доске (можно поверх обломков). Пока он в игре, каждый раунд вы получаете 3K.`,
+    'log.start': `Обучение началось: фиксированный бой. Следуйте подсказкам в верхней части экрана.`,
+    'roster.tip.ok': `Отряд легален! Сумма \${total} / бюджет \${cap}. Нажмите «Расставить», чтобы перейти к размещению юнитов.`,
+    'roster.tip.over': `Текущая сумма \${total} превышает бюджет карты 26×36 (\${cap}). Нажимайте «−» у стратегического бомбардировщика, пока не останется 1 (каждое сокращение −$60), затем добавьте разведчиков до 2 (+$20). Итоговые 8 юнитов за \${targetTotal} будут легальны — нажмите «Расставить».`,
+    'roster.tip.reduceStrat': `Сумма уже ниже бюджета, но для учебного отряда нужен всего 1 стратегический бомбардировщик; продолжайте нажимать «−», пока не останется 1.`,
+    'roster.tip.addRecon': `Теперь добавьте разведчиков до 2 (+$20). Когда сумма составит \${targetTotal} и станет легальной, нажмите «Расставить».`,
+    'roster.stat.desktop': `Обучение отряду · ▸ {size} · Мои <b>{n}</b> ед. · Сумма <b>\${total}</b> / бюджет <b>\${cap}</b> · {status}`,
+    'place.tip.general': `Выберите любой оставшийся юнит и поставьте его на соответствующую подсвеченную позицию (полупрозрачный контур того же цвета). Можно переключать юниты через список или «Выбрать юнит», отменять ходы кнопкой «Отменить», а правый клик по поставленному юниту снимает его (телефон: «Выбрать юнит» → «Убрать»). Когда всё расставлено, нажмите «Готово».`,
+    'place.tip.selected': `Выбран «{unit}»: нажмите на соответствующую подсвеченную позицию на доске. `,
+    'place.tip.done': `Все 8 юнитов стоят на целевых позициях! Нажмите «Готово», чтобы перейти к боевому обучению.`,
+    'place.progress': `Обучение расстановке · размещено {placed} / {total} (осталось {left}) · {selection}`,
+    'place.pickSelected': `Выбран: {unit}`,
+    'place.choose': `Выберите юнита`,
+    'transport.promptHtml': `<h2>Прибыл транспортник</h2><p>Раунд 10: можно разместить один транспортник на своей доске (допустимо поверх обломков). Пока он в игре, K за раунд становится 3; после уничтожения возвращается 2.<br><b style="color:var(--gold)">Обучение: транспортник нужно разместить (пропуск запрещён).</b></p><div class="row"><button id="tpGo" class="primary">Разместить транспортник</button><button id="tpTutExit">Выйти из обучения</button></div>`,
+    'awacs.fighterBtn': `Контратака истребителем (HP {hp}{noAct})`,
+    'awacs.noAct': ` · не может действовать в этом ходу`,
+    'awacs.bar': `Реакция ДРЛО: нажмите на доску противника, чтобы выбрать 1 цель`,
+    'awacs.tutorialHtml': `<h2>ДРЛО заметил разведку противника!</h2><p>Вражеский разведчик вошёл в зону ДРЛО. До начала этого хода можно контратаковать <b>1 истребителем</b>: <b>бесплатный</b> удар по любой 1 клетке противника. Вылетевший истребитель <b>не может действовать в этом ходу</b>, после чего реакция ДРЛО получает <b>перезарядку на 1 ход противника</b> (общую для всех ДРЛО). Если не контратаковать, противник не узнает, что ДРЛО его обнаружил.</p><p style="color:var(--gold)">Обучение: выберите истребитель и выполните одну реакцию ДРЛО.</p><div class="row">{fighters}</div>`,
+    'complete.html': `<h2>Обучение завершено</h2><div class="tut-legend">Вы прошли этот фиксированный бой: подтверждение разведки, контратаки, перехват ЗРК, ремонт, манёвр приманки, подготовка и площадная атака стратегического бомбардировщика, экономика транспортника, глушение / скрытая разведка / реакция ДРЛО — и уничтожили всех атакующих противника. Обучение не влияет на рейтинг и историю матчей.</div><ul class="tut-list"><li><b>Пройденные карточки правил:</b> семя карты и правила режимов, четыре типа местности и три типа погоды, лес, ремонтная машина, аэростат заграждения, самоубийственная атака и немедленное подтверждение истребителя.</li><li><b>Изученные юниты:</b> бомбардировщик (линия из 3 клеток), истребитель (1 клетка + контратака 7×7), разведчик (базовая / продвинутая разведка), ДРЛО (глушение 3×3, скрытая базовая разведка, реакция 7×7), стратегический бомбардировщик (ускорение + 21 клетка), ЗРК (перехват 9×9 + контратака по 1 клетке), приманка (манёвр + 3 попадания), транспортник (K=3 / снова 2K после уничтожения).</li><li><b>Освоенные действия:</b> настройка отряда (лимит бюджета), выбор и размещение юнитов, отмена / снятие, выбор юнита, смена направления, атака (без обратной связи, метка ?), подтверждение разведки, выбор цели контратаки, ремонт, манёвр приманки, завершение хода, размещение транспортника, глушение и реакция ДРЛО, просмотр полного отчёта.</li><li>Обучение можно пройти снова в любой момент; для обычных боёв выбирайте ИИ, свою PvE или PvP на главном экране.</li></ul><div class="row"><button id="tutReport">Полный отчёт</button><button id="tutAgain">Пройти снова</button><button id="tutHome" class="primary">{back}</button></div>`,
+
+    'step.intro.title': `Обучение · Вход в боевое обучение`,
+    'step.intro.btn': `Начать боевое обучение`,
+    'step.intro.html': `<p>Добро пожаловать в обучение «Командующего авиацией». Вы только что вручную прошли <b>сборку отряда</b> и <b>расстановку</b>: 8 юнитов стоят на фиксированных позициях, у противника фиксированный состав. Далее начинается <b>боевое обучение в фиксированном бою</b>: вы командуете стороной A и просто выполняете подсказки вверху экрана.</p><div class="tut-legend">Обычный ход боя: вход → ИИ / случайный подбор / создать комнату / войти в комнату → выбор карты (для ИИ ещё сложность) → отряд (не менее 4 ед., обязательно 1 бомбардировщик + 1 разведчик, сумма не выше бюджета) → расстановка (выберите любой юнит, поставьте, отмена или правый клик) → бой.</div><ul class="tut-list"><li><b>Сначала карточки правил:</b> семя карты, переключатели местности и погоды, четыре типа местности и три типа погоды, ремонтная машина, аэростат, самоубийственная атака, подтверждение истребителя и другие новые правила.</li><li><b>8 типов юнитов в реальном бою:</b> бомбардировщик, истребитель, разведчик, ДРЛО, стратегический бомбардировщик, ЗРК, приманка и транспортник.</li><li><b>Чему вы научитесь:</b> выбор юнита, смена направления, атака (без обратной связи), базовая / продвинутая разведка, контратака истребителя, атака истребителя, перехват и контратака ЗРК, ремонт, манёвр приманки, ускорение и атака 21 клетки стратегического бомбардировщика, завершение хода, транспортник (K=3 / снова 2K после уничтожения), глушение / скрытая разведка / реакция ДРЛО, итоги и полный отчёт.</li><li>Подсвеченные клетки — места, куда нужно нажать на текущем шаге. Кнопка «Выйти из обучения» на панели подсказок позволяет выйти в любой момент без влияния на рейтинг и статистику.</li></ul>`,
+
+    'step.seedTerrainInfo.title': `Карточка 1 · Семя карты, местность и погода`,
+    'step.seedTerrainInfo.html': `<p>Перед обычным боем задаются <b>семя карты</b> и <b>параметры местности и погоды</b>. В обучении доска фиксирована и местность не создаётся, чтобы спокойно освоить управление.</p><ul class="tut-list"><li><b>Бой с ИИ:</b> вы вводите только своё семя; семя вражеского ИИ генерируется случайно и не настраивается; параметры местности и погоды следуют за вами и общие для обеих карт.</li><li><b>PvP-комната:</b> каждый игрок вводит только своё семя; параметры задаёт хозяин и передаёт гостю только для чтения; обе карты используют переключатели хозяина.</li><li><b>Случайный подбор:</b> оба семени случайны; перед подбором каждый выбирает параметры, и действует только пересечение выбранных обоими.</li><li><b>Своя PvE:</b> семя и параметры для своей стороны и для ИИ задаются отдельно.</li><li>Семя — любая строка; введите <b>none</b>, и на этой стороне не будет местности. Семь параметров включены по умолчанию: местность — город, горы, океан и лес (детерминированно на весь матч по семени); погода — гроза, сильный ветер и холодная волна (пересчитываются каждый раунд по семени и номеру раунда). Одинаковое семя, размер карты и переключатели дают одинаковую начальную раскладку; обе стороны видят семена, местность и текущую погоду.</li></ul><div class="tut-legend">Рамки разделяют категории: местность — сплошные цветные контуры (город серый, горы охра, лес зелёный, океан синий); погода — пунктирные цветные контуры поверх юнитов (гроза фиолетовая, сильный ветер голубой, холодная волна ледяная белая). Без заливки и текста.</div>`,
+
+    'step.weatherCityInfo.title': `Карточка 2 · Погода и города`,
+    'step.weatherCityInfo.btn': `Далее: горы, океан и лес`,
+    'step.weatherCityInfo.html': `<ul class="tut-list"><li><b>Местность и погода — две категории правил:</b> город, горы, океан и лес — местность, создаётся на весь матч по семени. Гроза, сильный ветер и холодная волна — погода; каждый раунд пересчитывается по семени и исчезает в конце раунда. На каждой стороне за раунд бывает не более двух видов погоды; погода избегает местности и другой погоды этого раунда.</li><li><b>Гроза:</b> шанс 35% создать зону 3×3. Атака, чья область её накрывает, стоит +1K; самолёт с любой клеткой в зоне платит +1K за активное действие (может суммироваться). Бесплатные контратаки и реакция ДРЛО доплаты не требуют.</li><li><b>Сильный ветер:</b> шанс 15% создать горизонтальную или вертикальную полосу 1×6. Атака или разведка, чья область содержит клетку ветра, отклоняется целиком; самолёт с клеткой в полосе не может действовать, не ремонтируется и не попадает в кандидаты контратаки.</li><li><b>Холодная волна:</b> шанс 12% создать прямоугольник площадью меньше 49 клеток (целые положительные ширина и высота, площадь до 48). Одноклеточные юниты внутри — ремонтная машина, ЗРК, аэростат, приманка — в этом раунде не могут действовать и применять способности: ремонтная машина не даёт ремонт за 1K, ЗРК не перехватывает и не контратакует, аэростат не контратакует и теряет защиту от нецентральных попаданий, приманка не может двигаться. Многоклеточные юниты не затрагиваются.</li><li><b>Город:</b> разбросанные по семени блоки 2×2 (2 на малой карте, 3 на средней, 5 на большой); размещать там нельзя. Если область атаки накрывает город, это урон городу: у атакующего на его следующем ходу K−1; несколько попаданий в один ход суммируются.</li></ul>`,
+
+    'step.landSeaForestInfo.title': `Карточка 3 · Горы, океан и лес`,
+    'step.landSeaForestInfo.html': `<ul class="tut-list"><li><b>Горы:</b> по семени, не более 1 участка на малой/средней карте и 2 на большой; каждый участок связен по четырём направлениям и вписан в 6×6. Там можно ставить только одноклеточные юниты (ремонтная машина, ЗРК, аэростат, приманка). Атаковать горы могут только истребители: самоубийственные атаки бомбардировщика, стратегического бомбардировщика и транспортника, а также контратаки ракет с областью, включающей горы, отклоняются целиком.</li><li><b>Океан:</b> по семени одна связная по четырём направлениям область площадью от 0 до 2/3 карты (возможно 0 клеток), не более одной на сторону. Разрешены все, кроме ремонтной машины и приманки. Если область атаки содержит океан, с шансом 3% вся атака не наносит урона (не более раза за полный раунд, причина не показывается). В начале каждого полного раунда юниты, большей частью находящиеся в море (все клетки в море или не более 2 клеток вне моря), попадают в пул; с шансом 3% один случайный такой юнит не может действовать этот раунд (не более одного за раунд).</li><li><b>Лес:</b> по семени 1–3 крупных связных участка; предел общего числа клеток растёт с площадью карты (26×36 = 64, 39×54 = 144, 52×72 = 256; на стандартных картах минимум 32 клетки). Повреждённый юнит в лесу не подтверждается разведкой до конца этого и всего следующего раунда. Атака, область которой включает лес, с шансом 1/3 распространяется на каждую соседнюю по четырём направлениям клетку вне исходной области; каждая соседняя клетка независимо получает обычное попадание с шансом 1/3. Атакованные клетки леса и клетки, задетые распространением, исчезают в начале следующего раунда.</li></ul>`,
+
+    'step.unitsExtrasInfo.title': `Карточка 4 · Ремонтная машина, аэростат и самоубийственная атака`,
+    'step.unitsExtrasInfo.html': `<ul class="tut-list"><li><b>Ремонтная машина:</b> одна клетка 1/1, не атакующий юнит. Пока жива, если любая клетка цели входит в квадрат 7×7 с центром на машине, ремонт стоит всего 1K (вне зоны — 2K). За 2K может переехать на любую пустую клетку, в том числе поверх обломков, без ограничения пути; переезд расходует её действие на ход.</li><li><b>Аэростат заграждения:</b> одна клетка 1/1. Уничтожается только когда выбран центром активной атаки — площадь, контратаки и реакция ДРЛО его не уничтожают. При выборе центром сразу исчезает и случайно повреждает одну неповреждённую клетку крыла атакующего: бомбардировщик −3, истребитель −6, стратегический бомбардировщик −2. Срабатывает раньше перехвата ЗРК.</li><li><b>Самоубийственная атака:</b> транспортник или стратегический бомбардировщик за 2K атакует всю область 7×7; стратегическому бомбардировщику не нужно завершать подготовку. Атакующий исчезает без обломков, а у противника на его следующем ходу K−1 (суммируется). Если это был ваш последний атакующий юнит, вы проигрываете.</li><li><b>Подтверждение истребителя:</b> когда уничтожены все ваши бомбардировщики ИЛИ все разведчики, атака истребителя сразу подтверждает попадание / промах. Когда уничтожены оба класса, атака истребителя стоит всего 1K.</li></ul>`,
+
+    'step.bomber.title': `Атака бомбардировщика`,
+    'step.bomber.text': `① В «Выбрать юнит» выберите «Бомбардировщик»; ② нажмите «Направление», чтобы переключить на «Горизонтально»; ③ нажмите на центр (6,8) трёх подсвеченных вражеских клеток для атаки. Стоит 1K; атака не сообщает, попала ли она, и оставляет только ?.`,
+    'step.bomber.why': `Выберите «Бомбардировщик», нажмите «Направление» до «Горизонтально», затем нажмите на подсвеченный центр (6,8).`,
+    'step.basicRecon.title': `Базовая разведка`,
+    'step.basicRecon.text': `① Выберите «Разведчик»; ② оставьте «Разведка: базовая» и «Направление: Горизонтально»; ③ нажмите на подсвеченную клетку (6,8). Базовая разведка проверяет все ранее атакованные клетки этого ряда: попадание или промах. Стоит 1K.`,
+    'step.basicRecon.why': `Выберите «Разведчик», оставьте базовую / горизонтальную, затем нажмите на подсвеченную клетку (6,8).`,
+    'step.fighterCounter.title': `Контратака истребителя`,
+    'step.fighterCounter.text': `Вражеский бомбардировщик атаковал ваш бомбардировщик! Истребители в радиусе 7×7 могут бесплатно контратаковать. На доске противника нажмите на подсвеченную клетку (6,9) (также подходят нос (6,6) или центр (6,7)). Контратака не тратит K.`,
+    'step.fighterCounter.why': `Нажмите на подсвеченную вражескую клетку (6,9) как цель контратаки.`,
+    'step.advRecon.title': `Продвинутая разведка`,
+    'step.advRecon.text': `① Выберите «Разведчик»; ② нажмите «Разведка: базовая», чтобы переключить на «продвинутая»; ③ нажмите на подсвеченную клетку (17,8). Продвинутая разведка стоит 2K, охватывает 7×7 и сообщает, есть ли в области неповреждённые цели.`,
+    'step.advRecon.why': `Выберите «Разведчик», переключите «Разведка: базовая» на «продвинутая» и нажмите на подсвеченную клетку (17,8).`,
+    'step.fighterAttack.title': `Атака истребителя`,
+    'step.fighterAttack.text': `① Выберите «Истребитель»; ② нажмите на подсвеченную клетку (17,8). Истребитель атакует только 1 клетку за 2K и не вызывает контратаку противника.`,
+    'step.fighterAttack.why': `Выберите «Истребитель», затем нажмите на подсвеченную клетку (17,8).`,
+    'step.missileCounter.title': `Перехват и контратака ЗРК`,
+    'step.missileCounter.text': `Вражеский стратегический бомбардировщик атаковал, и ваш ЗРК автоматически перехватил его в радиусе 9×9, дав вам бесплатную контратаку по 1 клетке. Нажмите на подсвеченную вражескую клетку (12,14). ЗРК одноразовый.`,
+    'step.missileCounter.why': `Нажмите на подсвеченную вражескую клетку (12,14) как цель контратаки ракеты.`,
+    'step.repair.title': `Ремонт`,
+    'step.repair.text': `Одна клетка вашего бомбардировщика повреждена (подсвечена ваша клетка (6,28)). ① Нажмите «Ремонт»; ② нажмите на эту подсвеченную клетку. Стоит 2K и восстанавливает прочность клетки.`,
+    'step.repair.why': `Сначала нажмите «Ремонт», затем нажмите на свою подсвеченную повреждённую клетку (6,28).`,
+    'step.decoy.title': `Манёвр приманки`,
+    'step.decoy.text': `① В «Выбрать юнит» выберите «Приманка»; ② нажмите на свою подсвеченную пустую клетку (22,30), чтобы переместиться. Стоит 0K (каждая приманка может двигаться только раз за ход); приманка идёт по своей строке или столбцу, не может перелетать через юниты и выдерживает 3 попадания.`,
+    'step.decoy.why': `Выберите «Приманка», затем нажмите на свою подсвеченную пустую клетку (22,30).`,
+    'step.endTurn1.title': `Завершить ход`,
+    'step.endTurn1.text': `В этом ходу у вас осталось 2K. Нажмите «Завершить ход» вверху, чтобы передать ход противнику; после его действий ход вернётся к вам.`,
+    'step.endTurn1.why': `Нажмите «Завершить ход» вверху.`,
+    'step.speedup.title': `Стратегический бомбардировщик: ускорение`,
+    'step.speedup.text': `Стратегическому бомбардировщику нужно 4 раунда подготовки (в этом шаге остался 1). ① Выберите «Стратегический бомбардировщик»; ② нажмите «Ускорить» и потратьте 1K, чтобы сократить подготовку на 1 раунд. Атаковать он сможет со следующего хода после окончания подготовки.`,
+    'step.speedup.why': `Выберите «Стратегический бомбардировщик», затем нажмите «Ускорить».`,
+    'step.endTurn2.title': `Завершить ход`,
+    'step.endTurn2.text': `Осталось 1K. Нажмите «Завершить ход» вверху, чтобы передать ход противнику.`,
+    'step.endTurn2.why': `Нажмите «Завершить ход» вверху.`,
+    'step.stratAttack.title': `Атака стратегического бомбардировщика (21 клетка)`,
+    'step.stratAttack.text': `① Выберите «Стратегический бомбардировщик»; ② нажмите на центр (22,13) подсвеченной вражеской области. Квадрат 5×5 без четырёх углов — 21 клетка, стоит 2K; подтверждается только попадание / промах. Атакованную область нельзя ремонтировать в следующий ход противника, остальные области ремонтируются как обычно. Это попадание приходится по приманке 1 раз (приманка ещё не погибнет).`,
+    'step.stratAttack.why': `Выберите «Стратегический бомбардировщик», затем нажмите на центр (22,13) подсвеченной вражеской области.`,
+    'step.jump10.title': `Перемотка в раунд 10`,
+    'step.jump10.btn': `Перейти в раунд 10`,
+    'step.jump10.html': `<p>Вы освоили основы. Теперь время перематывается в <b>раунд 10</b>: прибывает транспортник, и обе стороны могут его разместить.</p><ul class="tut-list"><li>Транспортник занимает 28 клеток, не может атаковать и может лечь поверх обломков;</li><li>Пока он в игре, K за раунд меняется с 2 на 3;</li><li>После уничтожения возвращается 2K; если не разместить до конца раунда 10, он считается пропущенным.</li></ul><div class="tut-legend">Теперь разместите транспортник на своей подсвеченной области (центр (18,18), исходный поворот).</div>`,
+    'step.transport.title': `Транспортник`,
+    'step.transport.text': `Раунд 10: нажмите «Разместить транспортник», затем нажмите на центр (18,18) своей подсвеченной области (на телефоне дважды коснитесь одной клетки; сохраняйте исходный поворот). После размещения K в этом ходу становится 3.`,
+    'step.transport.why': `Разместите транспортник в центре (18,18) подсвеченной области, сохраняя исходный поворот.`,
+    'step.r10Bomber.title': `3K от транспортника: бомбардировщик бьёт приманку`,
+    'step.r10Bomber.text': `После размещения транспортника в этом ходу у вас 3K. ① Выберите «Бомбардировщик»; ② нажмите на центр (22,11) трёх подсвеченных вражеских клеток и попадите по приманке ещё раз. Стоит 1K. Приманка погибает от 3 попаданий; это её 2-е попадание (осталось ещё 1).`,
+    'step.r10Bomber.why': `Выберите «Бомбардировщик», затем нажмите на подсвеченный вражеский центр (22,11).`,
+    'step.r10Fighter.title': `Второй удар за 3K: атака истребителя`,
+    'step.r10Fighter.text': `① Выберите «Истребитель»; ② нажмите на подсвеченную вражескую клетку (12,13) за 2K (1K + 2K = 3K израсходовано, ход завершится автоматически). Затем противник атакует ваш транспортник стратегическим бомбардировщиком.`,
+    'step.r10Fighter.why': `Выберите «Истребитель», затем нажмите на подсвеченную вражескую клетку (12,13).`,
+    'step.transportDown.title': `Транспортник уничтожен`,
+    'step.transportDown.btn': `Продолжить`,
+    'step.transportDown.html': `<p>Вражеский стратегический бомбардировщик уничтожил ваш транспортник. <b>Без транспортника на доске K за раунд снова падает с 3 до 2.</b></p><p>Теперь вы изучите 8-й тип юнита — <b>ДРЛО</b>: глушение, скрытую разведку и реакцию ДРЛО на обнаруженную вражескую разведку.</p>`,
+    'step.awacsJam.title': `ДРЛО: глушение (1K)`,
+    'step.awacsJam.text': `① В «Выбрать юнит» выберите «ДРЛО»; ② нажмите «Глушение 1K»; ③ нажмите на центр (8,28) своей подсвеченной области 3×3. За 1K в течение следующего хода противника, если его обычная разведка просканирует эту область, ранее атакованные клетки внутри покажутся как промахи (синие точки), без подсказки о глушении; вне области разведка работает как обычно.`,
+    'step.awacsJam.why': `Выберите «ДРЛО» → нажмите «Глушение 1K» → нажмите на центр (8,28) подсвеченной области.`,
+    'step.endTurn3.title': `Завершить ход`,
+    'step.endTurn3.text': `Глушение развёрнуто, осталось 1K. Нажмите «Завершить ход» вверху; противник просканирует эту область разведчиком, и вы увидите, сработало ли глушение.`,
+    'step.endTurn3.why': `Нажмите «Завершить ход» вверху.`,
+    'step.awacsJamDone.title': `Глушение сработало`,
+    'step.awacsJamDone.btn': `Продолжить`,
+    'step.awacsJamDone.html': `<p>Обычная разведка противника прошла по вашей области 3×3 с глушением: атакованные им клетки теперь показаны как <b>синие точки</b> — «промах», <b>без подсказки о глушении</b>; противник не узнает, что вы применили помехи.</p><ul class="tut-list"><li>Глушение действует только до конца этого хода противника;</li><li>Разведка вне области работает как обычно; глушение не мешает срабатыванию вражеского ДРЛО;</li><li>При продвинутой разведке противник увидит «часть области заглушена, результат неполный».</li></ul><div class="tut-legend">Теперь выполните «скрытую базовую разведку» самолётом ДРЛО: вражеский ДРЛО её не обнаружит.</div>`,
+    'step.awacsRecon.title': `ДРЛО: скрытая базовая разведка (2K)`,
+    'step.awacsRecon.text': `① Выберите «ДРЛО»; ② нажмите «Разведка 2K» (направление оставьте горизонтальным); ③ нажмите на подсвеченную вражескую клетку (22,30) — центр вражеской зоны ДРЛО. На карте 26×36 базовая разведка ДРЛО занимает 7 целых строк / 5 столбцов (радиус базовой разведки зависит от размера карты), стоит 2K и не обнаруживается вражеским ДРЛО.`,
+    'step.awacsRecon.why': `Выберите «ДРЛО» → нажмите «Разведка 2K» → нажмите на подсвеченную вражескую клетку (22,30).`,
+    'step.awacsReconDone.title': `Скрытая разведка выполнена`,
+    'step.awacsReconDone.btn': `Продолжить`,
+    'step.awacsReconDone.html': `<p>Ваш ДРЛО выполнил базовую разведку; журнал сообщает, что <b>вражеский ДРЛО не заметит этот скан</b>.</p><p>Если обычный разведчик войдёт в зону вражеского ДРЛО, противник получит возможность реакции ДРЛО — сейчас вы это испытаете.</p>`,
+    'step.awacsEndTurn.title': `Завершить ход`,
+    'step.awacsEndTurn.text': `Вы израсходовали все 2K этого хода. Нажмите «Завершить ход», чтобы противник действовал; в этот его ход разведчик просканирует район вашего ДРЛО.`,
+    'step.awacsEndTurn.why': `Нажмите «Завершить ход» вверху.`,
+    'step.awacsReact.title': `Реакция ДРЛО`,
+    'step.awacsReact.text': `Вражеская разведка вошла в зону ДРЛО! После окончания хода противника появится окно: выберите «Контратака истребителем» → нажмите на подсвеченную вражескую клетку (10,31), чтобы уничтожить разведчик. Контратака бесплатна; этот истребитель не сможет действовать в этом ходу; затем реакция вашего ДРЛО уходит на перезарядку на 1 ход противника (общую для всех ДРЛО).`,
+    'step.awacsReact.why': `Контратакуйте истребителем и нажмите на подсвеченную вражескую клетку (10,31).`,
+    'step.finalStrat.title': `Уничтожьте последних атакующих и победите!`,
+    'step.finalStrat.text': `Истребитель, потраченный на реакцию ДРЛО, не может действовать в этом ходу. Завершите бой стратегическим бомбардировщиком: ① выберите «Стратегический бомбардировщик»; ② нажмите на центр (12,14) подсвеченной вражеской области. Бомбардировщики, истребители и стратегические бомбардировщики — все атакующие противника; уничтожьте их всех, и вы победите!`,
+    'step.finalStrat.why': `Выберите «Стратегический бомбардировщик», затем нажмите на центр (12,14) подсвеченной вражеской области.`
+  }
+};
+
+function tutLangCode() {
+  try { return (window.I18N && window.I18N.getLang) ? window.I18N.getLang() : 'zh-Hans'; } catch (e) { return 'zh-Hans'; }
+}
+function tutPackActive() {
+  var l = tutLangCode();
+  return l === 'en' || l === 'ru';
+}
+function tutTr(key, fallback) {
+  fallback = fallback == null ? '' : String(fallback);
+  var l = tutLangCode();
+  if (l === 'en' || l === 'ru') {
+    var pack = TUT_I18N[l] || {};
+    if (Object.prototype.hasOwnProperty.call(pack, key)) return pack[key];
+    return (window.I18N && window.I18N.t) ? window.I18N.t(fallback) : fallback;
+  }
+  return (window.I18N && window.I18N.t) ? window.I18N.t(fallback) : fallback;
+}
+function tutTrf(key, fallback, vars) {
+  var s = tutTr(key, fallback);
+  if (vars) s = s.replace(/\{(\w+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m; });
+  return s;
+}
+function tutLocalizeSteps(arr) {
+  if (!tutPackActive()) return arr;
+  var pack = TUT_I18N[tutLangCode()] || {};
+  arr.forEach(function (s) {
+    ['title', 'text', 'why', 'btn', 'html'].forEach(function (f) {
+      if (typeof s[f] !== 'string') return;
+      var k = 'step.' + s.key + '.' + f;
+      if (Object.prototype.hasOwnProperty.call(pack, k)) s[f] = pack[k];
+    });
+  });
+  return arr;
+}
 
 /* ===== src/app/16-admin.js · 管理员菜单（仅 isAdmin 账号显示；查看/更改/删除玩家；删除需再次输入管理员密码） ===== */
 var ADMIN = { users: [], q: '', loading: false, msg: '', msgKind: '' };
@@ -7308,6 +7675,7 @@ window.BPSocial = {
 
 /* ===== src/app/16-bootstrap.js · 窗口 __DBG 调试接口、初始化、?demo=game 演示入口 ===== */
 window.__DBG={S:S,Net:Net,sync:sync,show:show,renderRoster:renderRoster,renderSettings:renderSettings,applyTheme:applyTheme,THEMES:THEMES,DEFAULT_PREFS:DEFAULT_PREFS,I18N:window.I18N,gameOver:gameOver,sendTransport:sendTransport,FX:FX,Sfx:Sfx,Bgm:Bgm,doTarget:doTarget,preview:preview,renderGame:renderGame,AI_POINTS:AI_POINTS,Store:Store,startRoster:startRoster,startPlacement:startPlacement,resetLegalRoster:resetLegalRoster,autoFillRemaining:autoFillRemaining,reportText:reportText,copyReport:copyReport,fullLogEntries:fullLogEntries,humanAct:humanAct,finishCounter:finishCounter,pick:pick,placeAt:placeAt,selectPlane:selectPlane,cancelPlaced:cancelPlaced,placeInfo:function(){return {remaining:Object.assign({},S.place.remaining),order:S.place.order.slice(),placed:placeCount(),left:placeTotal(),board:S.game&&S.game.players&&S.game.players.A?S.game.players.A.board.units.length:0}},aiDelayMs:aiDelayMs,setAiDelay:function(ms){S.aiDelayOverride=(ms==null?null:ms)},tutStart:tutStart,tutExit:tutExit,tutGoto:tutGoto,tutStartPlacement:tutStartPlacement,tutStartCombat:tutStartCombat,Tut:Tut,tutState:function(){return {active:Tut.active,step:Tut.step,key:Tut.steps[Tut.step]&&Tut.steps[Tut.step].key,done:Tut.done,total:Tut.steps.length,phase:Tut.phase}},setTimers:function(r,p,t){ROSTER_MS=r;PLACE_MS=p;if(t)TURN_MS=t;timerOverride=true},device:function(){return {phone:IS_PHONE,mobile:isMobile(),roster:ROSTER_MS,place:PLACE_MS,turn:TURN_MS,aiWait:!!(S.prefs&&S.prefs.aiWait)}},openSetup:openSetup,openRandomMatchOptions:openRandomMatchOptions,beginMatch:beginMatch,onNet:onNet,tryStartRandomMatchHost:tryStartRandomMatchHost,beginRandomMatchPlacement:beginRandomMatchPlacement,terrainOptionsIntersect:terrainOptionsIntersect};
+Object.assign(window.__DBG,{hideOverlay:hideOverlay,renderPlace:renderPlace,showTransportPrompt:showTransportPrompt,showAwacsPrompt:showAwacsPrompt,tutShowComplete:tutShowComplete,TT:TT,tutTr:tutTr,tutTrf:tutTrf,tutPackActive:tutPackActive});
 window.__DBG.Social=window.BPSocial||null;
 S.level=S.level||'normal';
 applyDevice(IS_PHONE);

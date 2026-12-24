@@ -91,9 +91,9 @@ function renderRoster(){
     if(d>0&&!S.custom&&CAPLIMITS[k]&&nc>CAPLIMITS[k]){toast(BG.UNITS[k].name+'每场最多带 '+CAPLIMITS[k]+' 个（自定义 PvE 不限制）');return}
     if(isTut){
       var okMove=(k==='strat'&&d===-1)||(k==='recon'&&d===1);
-      if(!okMove){toast('教学编队：请减少战略轰炸机、增加侦察机');return}
-      if(k==='strat'&&nc<1){toast('教学编队至少保留 1 架战略轰炸机');return}
-      if(k==='recon'&&nc>2){toast('教学编队只需 2 架侦察机');return}
+      if(!okMove){toast(tutTr('toast.rosterReduce','教学编队：请减少战略轰炸机、增加侦察机'));return}
+      if(k==='strat'&&nc<1){toast(tutTr('toast.rosterKeepStrat','教学编队至少保留 1 架战略轰炸机'));return}
+      if(k==='recon'&&nc>2){toast(tutTr('toast.rosterOnlyTwoRecon','教学编队只需 2 架侦察机'));return}
     }
     counts[k]=nc;saveCurrentMapLineup(target);renderRoster();
   }});
@@ -105,6 +105,7 @@ function renderRoster(){
   }else{
     statHtml=(isTut?'编队教学 · ':(S.custom?'自定义 PvE · ':''))+(target==='player'?'▸ ':'')+sizeText()+' · 我方 <b>'+st.n+'</b> 架 · 总价 <b>$'+st.total+'</b> / 预算 <b>$'+cap+'</b>'+(lg.ok?' · <span style="color:#6fd67f">合法</span>':' · <span class="bad">'+lg.errors[0]+'</span>');
   }
+  if(isTut&&tutPackActive())statHtml=tutTrf('roster.stat.desktop','编队教学 · {size} · 我方 {n} 架 · 总价 ${total} / 预算 ${cap} · {status}',{size:sizeText(),n:st.n,total:st.total,cap:cap,status:lg.ok?'<span style="color:#6fd67f">'+tutTr('ui.legal','合法')+'</span>':'<span class="bad">'+TT(lg.errors[0]||'')+'</span>'});
   $('rStat').innerHTML=statHtml;
   var okAI=true;
   if(isAI){
@@ -136,12 +137,12 @@ function renderRoster(){
     $('rFix').classList.add('hidden');
     var tip=$('tutRosterTip');if(tip){
       tip.classList.remove('hidden');
-      $('tutRStep').textContent='编队教学';
+      $('tutRStep').textContent=tutTr('ui.rosterTitle','编队教学');
       var tt='';
-      if(targetOk&&lg.ok)tt='编队合法！总价 $'+st.total+' / 预算 $'+cap+'。点「布阵」进入放置单位环节。';
-      else if(st.total>cap)tt='当前总价 $'+st.total+' 超过 26×36 预算 $'+cap+'。点战略轰炸机的「−」减到 1 架（每减 1 架 −$60），再把侦察机加到 2 架（+$20），最终 8 架总价 $'+BG.rosterStats(TUT_ROSTER_TARGET).total+' 即可合法，然后点「布阵」。';
-      else if((S.counts.strat||0)>1)tt='总价已低于预算，但教学阵容只需 1 架战略轰炸机；继续点战略轰炸机的「−」减到 1 架。';
-      else tt='再把侦察机加到 2 架（+$20），总价 $'+BG.rosterStats(TUT_ROSTER_TARGET).total+' 合法后点「布阵」。';
+      if(targetOk&&lg.ok)tt=tutTrf('roster.tip.ok','编队合法！总价 ${total} / 预算 ${cap}。点「布阵」进入放置单位环节。',{total:st.total,cap:cap});
+      else if(st.total>cap)tt=tutTrf('roster.tip.over','当前总价 ${total} 超过 26×36 预算 ${cap}。点战略轰炸机的「−」减到 1 架（每减 1 架 −$60），再把侦察机加到 2 架（+$20），最终 8 架总价 ${targetTotal} 即可合法，然后点「布阵」。',{total:st.total,cap:cap,targetTotal:BG.rosterStats(TUT_ROSTER_TARGET).total});
+      else if((S.counts.strat||0)>1)tt=tutTr('roster.tip.reduceStrat','总价已低于预算，但教学阵容只需 1 架战略轰炸机；继续点战略轰炸机的「−」减到 1 架。');
+      else tt=tutTrf('roster.tip.addRecon','再把侦察机加到 2 架（+$20），总价 ${targetTotal} 合法后点「布阵」。',{targetTotal:BG.rosterStats(TUT_ROSTER_TARGET).total});
       $('tutRText').textContent=tt;
     }
     document.querySelectorAll('#rList .tut-hl').forEach(function(e){e.classList.remove('tut-hl')});

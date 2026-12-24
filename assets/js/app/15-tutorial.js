@@ -25,10 +25,10 @@ function tutUpdateTip(){
   if(!Tut.active||Tut.done||!Tut.steps[Tut.step]){tip.classList.add('hidden');return}
   var st=Tut.steps[Tut.step];
   tip.classList.remove('hidden');
-  $('tutStep').textContent='教学 '+(Tut.step+1)+'/'+Tut.steps.length+' · '+st.title;
-  $('tutText').textContent=st.text||'';
+  $('tutStep').textContent=tutTrf('tip.header','教学 {n}/{total} · {title}',{n:Tut.step+1,total:Tut.steps.length,title:st.title});
+  $('tutText').textContent=tutTr('step.'+st.key+'.text',st.text||'');
 }
-function tutTapHint(){return isMobile()?'（手机：点目标格预览，再点一次或点「确认」）':''}
+function tutTapHint(){return isMobile()?tutTr('hint.mobile','（手机：点目标格预览，再点一次或点「确认」）'):''}
 function tutGoto(i){
   if(!Tut.active)return;
   var st=Tut.steps[i];if(!st)return;
@@ -41,9 +41,9 @@ function tutGoto(i){
   tutSetHL(st.hl||null,st.ui||[]);
   tutUpdateTip();
   if(st.kind==='info'){
-    $('obox').innerHTML='<h2>'+st.title+'</h2>'+st.html+'<div class="row"><button id="tutQuit2">退出教学</button><button id="tutNext" class="primary">'+(st.btn||'继续')+'</button></div>';
+    $('obox').innerHTML='<h2>'+st.title+'</h2>'+st.html+'<div class="row"><button id="tutQuit2">'+tutTr('ui.exit','退出教学')+'</button><button id="tutNext" class="primary">'+(st.btn||tutTr('ui.continue','继续'))+'</button></div>';
     $('overlay').classList.remove('hidden');
-    if(st.wide){var tutBox=$('overlay').querySelector('.box');if(tutBox){tutBox.classList.add('terrain-box');tutBox.scrollTop=0}}
+    var tutBox=$('overlay').querySelector('.box');if(tutBox){tutBox.classList.toggle('terrain-box',!!(st.wide||st.kind==='info'));tutBox.scrollTop=0}
     $('tutQuit2').onclick=tutExit;
     $('tutNext').onclick=function(){hideOverlay();if(st.onNext)st.onNext();else tutGoto(i+1)};
     if(S.view)renderGame();
@@ -56,11 +56,11 @@ function tutCheckAct(a){
   var st=tutCurrent();
   if(st&&st.kind==='awacsReact'){
     if(a.type==='awacs'&&st.match&&st.match(a))return true;
-    toast(st.why||'请按教学提示完成预警反击');return false;
+    toast(st.why||tutTr('toast.followReaction','请按教学提示完成预警反击'));return false;
   }
-  if(!st||st.kind!=='act'||!st.match){toast((st&&st.why)||'请按教学提示操作');return false}
+  if(!st||st.kind!=='act'||!st.match){toast((st&&st.why)||tutTr('toast.followPrompt','请按教学提示操作'));return false}
   if(st.match(a))return true;
-  toast(st.why||'请按教学提示操作');return false;
+  toast(st.why||tutTr('toast.followPrompt','请按教学提示操作'));return false;
 }
 function tutAfterAct(a){
   if(!Tut.active||Tut.done)return;
@@ -104,8 +104,9 @@ function tutRunB(){
   else tutAfterB();
 }
 function tutShowComplete(){
-  var back=S.user?'返回主页':'返回登录';
-  $('obox').innerHTML='<h2>教学完成</h2>'+
+  var backRaw=S.user?'返回主页':'返回登录';
+  var back=tutTr(S.user?'ui.backHome':'ui.backLogin',backRaw);
+  var zh='<h2>教学完成</h2>'+
     '<div class="tut-legend">你已走完这场固定对局：完成侦察确认、反击、导弹拦截、修理、诱饵机动、战略轰炸机准备与范围攻击、运输机经济、预警机干扰/静默侦察/预警反击，并击毁对手全部攻击机获胜。教学不记录积分与战绩。</div>'+
     '<ul class="tut-list">'+
     '<li><b>已补齐规则卡：</b>地图种子与各模式规则、四类地形与三类天气、森林、维修车、防空气球、自杀式攻击、战斗机立即确认。</li>'+
@@ -113,12 +114,15 @@ function tutShowComplete(){
     '<li><b>已体验操作：</b>编队调整（预算限制）、任选单位布阵、撤销/取消放置、选择单位、切换方向、攻击（无反馈、? 标记）、侦察确认、反击选目标、修理、诱饵移动、结束回合、运输机放置、预警机干扰与预警反击、查看完整战报。</li>'+
     '<li>想复习时随时可以再进教学；正常对局请从主页选择人机、自定义 PvE 或 PvP。</li>'+
     '</ul>'+
-    '<div class="row"><button id="tutReport">查看完整战报</button><button id="tutAgain">再学一次</button><button id="tutHome" class="primary">'+back+'</button></div>';
+    '<div class="row"><button id="tutReport">查看完整战报</button><button id="tutAgain">再学一次</button><button id="tutHome" class="primary">{back}</button></div>';
+  $('obox').innerHTML=tutTr('complete.html',zh).replace('{back}',back);
   $('overlay').classList.remove('hidden');
+  var tutBox=$('overlay').querySelector('.box');if(tutBox){tutBox.classList.add('terrain-box');tutBox.scrollTop=0}
   $('tutReport').onclick=function(){hideOverlay();openReview('log')};
   $('tutAgain').onclick=function(){hideOverlay();tutStart()};
   $('tutHome').onclick=function(){hideOverlay();tutExit()};
 }
+
 function tutorialComplete(){
   if(Tut.done)return;
   Tut.done=true;Tut.active=false;
@@ -138,8 +142,8 @@ function tutJump10(){
   var bs=g.players.B.board.byId(ids.bStrat);if(bs)bs.prep=0;
   var ab=g.players.A.board.byId(ids.aBomber);if(ab)ab.cooldown=0;
   S.tp=null;S.tpPrompted=false;S.counterNeed=0;S.counterPick=[];S.counterWait=false;
-  g.addLog('—— 第 10 回合 ——','round');
-  g.addLog('运输机抵达：可在自己棋盘手动放置（可覆盖残骸），在场时每回合 K=3','round');
+  g.addLog(tutTr('log.round10','—— 第 10 回合 ——'),'round');
+  g.addLog(tutTr('log.transportArrived','运输机抵达：可在自己棋盘手动放置（可覆盖残骸），在场时每回合 K=3'),'round');
   sync();
 }
 function tutBuildSteps(){
@@ -333,6 +337,7 @@ function tutBuildSteps(){
       why:'请选择「战略轰炸机」，再点击敌方高亮区域中心 (12,14)',
       onSuccess:function(){}}
   ];
+  tutLocalizeSteps(arr);
   Tut.steps=arr;Tut.idx={};arr.forEach(function(s,i){Tut.idx[s.key]=i});
 }
 function tutRosterConfirm(){
@@ -340,7 +345,7 @@ function tutRosterConfirm(){
   var want=TUT_ROSTER_TARGET,ok=true;
   Object.keys(want).forEach(function(k){if((S.counts[k]||0)!==want[k])ok=false});
   Object.keys(S.counts).forEach(function(k){if(S.counts[k]&&want[k]!==S.counts[k])ok=false});
-  if(!ok){toast('请按提示把侦察机加到 2 架');return}
+  if(!ok){toast(tutTr('toast.rosterAddReconGoal','请按提示把侦察机加到 2 架'));return}
   var lg=BG.rosterLegal(S.counts,S.size.c,S.size.r);
   if(!lg.ok){toast(lg.errors[0]);return}
   tutStartPlacement();
@@ -359,18 +364,18 @@ function tutRenderPlaceTip(){
   var el=$('tutPlaceTip');if(!el)return;
   if(!(S.mode==='tutorial'&&Tut.active&&Tut.phase==='place')){el.classList.add('hidden');return}
   el.classList.remove('hidden');
-  $('tutPStep').textContent='布阵教学';
+  $('tutPStep').textContent=tutTr('ui.placeTitle','布阵教学');
   var left=placeTotal();
-  var txt='任选一个剩余单位，放到棋盘上对应的高亮位置（同色半透明形状）；可点右侧列表 / 「选择单位」换机，可「撤销」、右键已放置单位取消（手机：「选择单位」→「取消放置」）。全部放好后点「确认」。';
-  if(S.place.selKey&&left)txt='已选「'+BG.UNITS[S.place.selKey].name+'」：点棋盘上对应的高亮位置放置。'+txt;
-  if(!left)txt='8 个单位已按目标位置放好！点「确认」进入固定对局战斗教学。';
+  var txt=tutTr('place.tip.general','任选一个剩余单位，放到棋盘上对应的高亮位置（同色半透明形状）；可点右侧列表 / 「选择单位」换机，可「撤销」、右键已放置单位取消（手机：「选择单位」→「取消放置」）。全部放好后点「确认」。');
+  if(S.place.selKey&&left)txt=tutTrf('place.tip.selected','已选「{unit}」：点棋盘上对应的高亮位置放置。',{unit:TT(BG.UNITS[S.place.selKey].name)})+txt;
+  if(!left)txt=tutTr('place.tip.done','8 个单位已按目标位置放好！点「确认」进入固定对局战斗教学。');
   $('tutPText').textContent=txt;
 }
 function tutPlacementConfirm(){
   if(!(S.mode==='tutorial'&&Tut.active&&Tut.phase==='place'))return;
-  if(placeTotal()){toast('还有单位没放');return}
+  if(placeTotal()){toast(tutTr('toast.placeSomeLeft','还有单位没放'));return}
   var ok=Tut.targets.every(function(t){return S.game.players.A.board.units.some(function(u){return u.key===t.key&&u.ax===t.ax&&u.ay===t.ay&&u.rot===t.rot})});
-  if(!ok){toast('请按高亮位置放置所有单位');return}
+  if(!ok){toast(tutTr('toast.placeAll','请按高亮位置放置所有单位'));return}
   tutStartCombat();
 }
 function tutStartCombat(){
@@ -387,7 +392,7 @@ function tutStartCombat(){
   g.players.A.k=2;g.players.B.k=2;
   g.players.A.board.byId(ids.aStrat).prep=0;
   g.players.B.board.byId(ids.bStrat).prep=0;
-  g.addLog('教学关卡开始：固定对局，请按屏幕上方提示操作','info');
+  g.addLog(tutTr('log.start','教学关卡开始：固定对局，请按屏幕上方提示操作'),'info');
   S.game=g;S.view=g.viewFor('A');Tut.ids=ids;Tut.active=true;Tut.done=false;Tut.bQueue=[];Tut.afterB=null;Tut.step=0;
   Tut.transportCells=BG.makeUnit('tp','transport',0,18,18).cells.map(function(c){return [c.x,c.y]});
   Tut.aStratCells=BG.makeUnit('g','strat',0,7,19).cells.map(function(c){return [c.x,c.y]});

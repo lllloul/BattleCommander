@@ -278,18 +278,18 @@ function renderActs(v){
   var showJam=!!u&&u.key==='awacs';
   var showSuicide=!!u&&(u.key==='strat'||u.key==='transport')&&S.mode!=='tutorial';
   $('aDir').classList.toggle('hidden',!showDir);$('aScout').classList.toggle('hidden',!showScout);$('aSpeed').classList.toggle('hidden',!showSpeed);$('aJam').classList.toggle('hidden',!showJam);$('aSuicide').classList.toggle('hidden',!showSuicide);
-  $('aDir').disabled=!showDir||!v.canAct;$('aDir').textContent='方向:'+(S.dir==='H'?'横':'纵')+(isMobile()?'':' (R)');$('aDir').classList.toggle('on',S.dir==='V');
+  $('aDir').disabled=!showDir||!v.canAct;$('aDir').textContent=TT('方向:'+(S.dir==='H'?'横':'纵')+(isMobile()?'':' (R)'));$('aDir').classList.toggle('on',S.dir==='V');
   if(u&&u.key==='awacs'){
-    $('aScout').disabled=!v.canAct||v.k<(2+stormTax);$('aScout').textContent='侦察 '+(2+stormTax)+'K'+(stormTax?'（雷暴）':'');$('aScout').classList.toggle('on',!S.jam);
-    $('aJam').disabled=!v.canAct||u.acted||v.k<(1+stormTax);$('aJam').textContent='干扰 '+(1+stormTax)+'K';$('aJam').classList.toggle('on',!!S.jam);
+    $('aScout').disabled=!v.canAct||v.k<(2+stormTax);$('aScout').textContent=TT('侦察 '+(2+stormTax)+'K'+(stormTax?'（雷暴）':''));$('aScout').classList.toggle('on',!S.jam);
+    $('aJam').disabled=!v.canAct||u.acted||v.k<(1+stormTax);$('aJam').textContent=TT('干扰 '+(1+stormTax)+'K');$('aJam').classList.toggle('on',!!S.jam);
   }else{
-    $('aScout').disabled=!u||u.key!=='recon';$('aScout').textContent='侦察:'+(S.scout==='basic'?'基础':'高级');$('aScout').classList.toggle('on',S.scout==='advanced');
+    $('aScout').disabled=!u||u.key!=='recon';$('aScout').textContent=TT('侦察:'+(S.scout==='basic'?'基础':'高级'));$('aScout').classList.toggle('on',S.scout==='advanced');
     $('aJam').disabled=true;$('aJam').classList.remove('on');
   }
   var repairMin=2,repairAny=false;v.units.forEach(function(x){x.cells.forEach(function(c){if(c.hit&&!repairBlockedUi(v,c.x,c.y)){repairAny=true;if(x.repairK===1)repairMin=1}})});
-  $('aRepair').disabled=!v.canAct||!repairAny||v.k<repairMin;$('aRepair').textContent=repairMin===1?'修理 1K':'修理';$('aRepair').classList.toggle('on',S.repair);
+  $('aRepair').disabled=!v.canAct||!repairAny||v.k<repairMin;$('aRepair').textContent=TT(repairMin===1?'修理 1K':'修理');$('aRepair').classList.toggle('on',S.repair);
   $('aSpeed').disabled=!showSpeed||u.prep<=0||!v.canAct||u.acted||u.noAct||terrainUiColdwaveFrozen(v,u)||v.k<(1+stormTax);
-  $('aSuicide').disabled=!showSuicide||!v.canAct||u.acted||u.noAct||terrainUiColdwaveFrozen(v,u)||v.k<(2+stormTax);$('aSuicide').textContent='自杀攻击 '+(2+stormTax)+'K';$('aSuicide').classList.toggle('on',!!S.suicide);
+  $('aSuicide').disabled=!showSuicide||!v.canAct||u.acted||u.noAct||terrainUiColdwaveFrozen(v,u)||v.k<(2+stormTax);$('aSuicide').textContent=TT('自杀攻击 '+(2+stormTax)+'K');$('aSuicide').classList.toggle('on',!!S.suicide);
   $('gEnd').disabled=!v.canAct;
   var tip=$('tpTip');
   if(tip){
@@ -302,7 +302,7 @@ function renderActs(v){
   }
   if(S.counterNeed){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>反击 <b>'+S.counterNeed+'</b> 格（已选 '+S.counterPick.length+'）</span><button id="bSkip">放弃</button>';$('bSkip').onclick=function(){finishCounter([])}}
   else if(S.tp){$('bar2').classList.add('hidden');$('bar2').innerHTML=''}
-  else if(S.awacsTarget){var tutR=(S.mode==='tutorial'&&Tut.active&&tutCurrent()&&tutCurrent().kind==='awacsReact');$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>预警机反击：点击敌方棋盘选择 1 格目标</span>'+(tutR?'':'<button id="bAwSkip">放弃</button>');if(!tutR)$('bAwSkip').onclick=function(){awacsSkip()}}
+  else if(S.awacsTarget){var tutR=(S.mode==='tutorial'&&Tut.active&&tutCurrent()&&tutCurrent().kind==='awacsReact');$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>'+tutTr('awacs.bar','预警机反击：点击敌方棋盘选择 1 格目标')+'</span>'+(tutR?'':'<button id="bAwSkip">放弃</button>');if(!tutR)$('bAwSkip').onclick=function(){awacsSkip()}}
   else if(S.suicide&&u&&(u.key==='strat'||u.key==='transport')){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>自杀式攻击：点敌方棋盘选择 7×7 中心（消耗 2K，该单位攻击后消失）</span><button id="bSuicideOff">取消</button>';$('bSuicideOff').onclick=function(){S.suicide=false;S.preview=null;renderGame()}}
   else if(S.repair){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>修理：点击受损格'+(repairMin===1?'（维修车 7×7 范围内 1K，其余 2K）':'（2K）')+(v.repairBlocked&&v.repairBlocked.length?' · 被炸格本回合禁修':'')+'</span>'}
   else if(u&&u.key==='fighter'&&v.fighterIntel){$('bar2').classList.remove('hidden');$('bar2').innerHTML='<span>战斗机攻击 '+v.fighterAttackCost+'K · 攻击后立即确认命中 / 未命中'+(v.fighterAttackCost===1?'（轰炸机、侦察机全灭，−1K）':'（轰炸机或侦察机已全灭）')+'</span>'}
@@ -313,8 +313,8 @@ function renderActs(v){
 function pick(u,v){
   if(S.mode==='tutorial'&&Tut.active){
     var tst=tutCurrent();
-    if(!tst||tst.kind!=='act'||!tst.unitKey){toast('请按教学提示操作');return}
-    if(u.key!==tst.unitKey){toast('本步请选择「'+BG.UNITS[tst.unitKey].name+'」');return}
+    if(!tst||tst.kind!=='act'||!tst.unitKey){toast(tutTr('toast.followPrompt','请按教学提示操作'));return}
+    if(u.key!==tst.unitKey){toast(tutTrf('toast.pickUnit','本步请选择「{unit}」',{unit:TT(BG.UNITS[tst.unitKey].name)}));return}
   }
   if(!v.canAct){toast(v.turn!==v.you?'还没轮到你':'现在不能操作');return}
   if(u.noAct){toast('该战斗机本回合不可行动（预警反击后休整）');return}
