@@ -99,7 +99,7 @@ var Sfx={
     reconAdv:['assets/audio/recon-adv.ogg?v=323'],
     reconHit:['assets/audio/recon-hit.ogg?v=323'],
     click:['assets/audio/click-1.ogg?v=323','assets/audio/click-2.ogg?v=323'],
-    airRaid:['assets/audio/air-raid.ogg?v=325'],
+    airRaid:['assets/audio/air-raid.ogg?v=3345'],
     repair:['assets/audio/gear-clank.ogg?v=323'],
     speedup:['assets/audio/windup.ogg?v=323'],
     move:['assets/audio/tractor.ogg?v=323'],
