@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){if(
 window.addEventListener('focus',function(){refreshOnline()});
 
 /* PvP 计时器：电脑选机 30 秒 / 布阵 2 分钟；手机端 45 秒 / 3 分钟（按设备识别）；每回合固定 45 秒 */
-var ROSTER_MS=IS_PHONE?45000:30000,PLACE_MS=IS_PHONE?180000:120000,TURN_MS=45000,timerRoster=null,timerPlace=null,timerTurn=null,turnKey='',turnDeadline=0,timerOverride=false;
+var ROSTER_MS=IS_PHONE?45000:30000,PLACE_MS=IS_PHONE?180000:120000,TURN_MS=50000,timerRoster=null,timerPlace=null,timerTurn=null,turnKey='',turnDeadline=0,timerOverride=false;
 function applyDevice(mobile){
   var was=IS_PHONE;
   if(mobile)IS_PHONE=true;
